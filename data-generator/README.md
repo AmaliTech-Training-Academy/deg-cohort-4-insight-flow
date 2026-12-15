@@ -6,21 +6,25 @@ Owner: Prince Dushimimana (Data Engineer C: Data Quality & Sample Data)
 
 ```
 data-generator/
-├── README.md                 this file
-├── docker-compose.yml        the source database (postgres-source)
+├── README.md                  this file
+├── requirements.txt           Faker (pinned, so every laptop gets the same data)
+├── docker-compose.yml         the source database (postgres-source)
+├── .env.example               settings for the source database (copy to .env)
 ├── generator/
-│   └── sample_data.py        the generator (run this)
-├── files/                    CSV files (generated)
-│   ├── sample_sales.csv      Source 1: POS sales
-│   ├── sample_feedback.csv   customer feedback
-│   └── inventory.csv         weekly stock levels
-├── source_db/                blueprint for the postgres-source container
-│   ├── 01-schema.sql         tables (written by hand)
-│   ├── 02-seed-internal-sales.sql   Source 3 (generated)
-│   └── 03-seed-online-orders.sql    Source 2 (generated)
-└── expected/                 answer keys (generated)
-    ├── manifest.json         expected counts and revenue per source
-    └── injected_issues.csv   every bad record + expected action
+│   └── sample_data.py         the generator
+├── files/                     CSV files (generated)
+│   ├── products.csv           product catalogue
+│   ├── sample_sales.csv       Source 1: POS sales
+│   ├── sample_feedback.csv    customer feedback
+│   └── inventory.csv          weekly stock per product and region
+├── source_db/                 loaded by postgres-source on first start
+│   ├── 01-schema.sql          tables (written by hand)
+│   ├── 02-seed-internal-sales.sql   Source 3: bulk business sales (generated)
+│   ├── 03-seed-online-orders.sql    Source 2: online orders (generated)
+│   └── 04-seed-customers.sql        Source 3: customer master / CRM (generated)
+└── expected/                  answer keys (generated)
+    ├── manifest.json          expected counts and revenue per source
+    └── injected_issues.csv    every bad record + expected action
 ```
 
 ## Requirement
@@ -32,30 +36,48 @@ data-generator/
 | 500+ sales | 557 rows in the sources, **534 valid** after cleaning |
 | 200+ feedback | 223 rows, **214 valid** after cleaning |
 | 90 days | 2026-09-15 to 2026-12-13 (fixed dates) |
-| 5 products | Widget A, Widget B, Gadget X, Gadget Y, Service Pro |
+| 5 products | Samsung Galaxy A15, Tecno Spark 20, HP 250 G9 Laptop, JBL Flip 6 Speaker, Anker PowerCore 20000 |
 | 4 regions | Ghana-Accra, Ghana-Kumasi, Rwanda-Kigali, Rwanda-Huye |
 
-The generator checks these with `assert`s, so a future change cannot silently break them.
+The generator builds everything in memory, checks these requirements, and only then
+writes the files, so a failed run never leaves bad files behind.
 
-## How to generate
+## Generating the data
+
+The generated files are committed. **`git pull` is enough**: you only need to run the
+generator if you change it.
 
 ```bash
+pip install -r data-generator/requirements.txt
 python data-generator/generator/sample_data.py    # seed 42 (the team's shared dataset)
 ```
 
-Only the Python standard library is used: nothing to install.
+Fixed seed + fixed dates + pinned Faker version = identical files on every laptop.
+After running it, `git status` should show no changes to the generated files.
 
-Fixed seed + fixed dates = the same files on every laptop. The generated files are
-committed to Git, so teammates do not need to run the generator; `git pull` is enough.
-Only run it again when the data design changes, then commit the new files.
+## Reference data
+
+- **Products:** 5 real products sold by an electronics retailer (`files/products.csv`).
+  Prices are approximate list prices in **USD**. All products are physical goods, so all
+  of them have stock in `inventory.csv`.
+- **Customers:** 300 customers made with Faker: 260 individuals (Ghanaian names from the
+  `tw_GH` locale, Rwandan names from a list of common names, since Faker has no Kinyarwanda
+  locale) and 40 businesses. Emails use the reserved `example.com` domain, so none is a real
+  inbox; phone numbers use the +233 (Ghana) and +250 (Rwanda) formats but are random.
+  Individuals buy in store and online; businesses place the bulk orders.
+- **Dates and time zones:** online `ordered_at` is **UTC**; the ETL uses the UTC date for
+  online orders. POS and internal dates are business dates as recorded by the store.
+- **Order status:** every online order is `completed`. Cancelled orders are out of scope
+  unless the team decides otherwise.
 
 ## Where the data goes (one dataset, split, no overlap)
 
 | Source | What it represents | Stored in | Read by the pipeline via |
 |---|---|---|---|
-| 1. POS | 300 in-store sales (`POS-0001`...) | `files/sample_sales.csv` | file (CSV ingestion) |
-| 2. Online store | 150 web orders (`ON-0001`...), nested JSON | `online_store.orders` (JSONB) in `postgres-source`, seeded by `source_db/03-seed-online-orders.sql` | **mock REST API only** |
-| 3. Internal DB | 100 bulk/corporate sales (`DB-0001`...), 10% bulk discount | `internal_sales` in `postgres-source`, seeded by `source_db/02-seed-internal-sales.sql` | SQL (database connector) |
+| 1. POS | 300 in-store sales (`POS-0001`...), individuals | `files/sample_sales.csv` | file (CSV ingestion) |
+| 2. Online store | 150 web orders (`ON-0001`...), nested JSON, individuals | `online_store.orders` (JSONB) in `postgres-source` | **mock REST API only** |
+| 3. Internal DB | 100 bulk sales (`DB-0001`...), businesses, 10% bulk discount | `internal_sales` in `postgres-source` | SQL (database connector) |
+| 3. Internal DB | 300 customers (CRM) | `customers` in `postgres-source` | SQL (database connector) |
 
 Each sale exists in exactly one source, so the warehouse total is the sum of the three.
 The pipeline must **not** read `online_store.orders` directly, only through the API,
@@ -65,9 +87,10 @@ Other files:
 
 | File | Rows | Used for |
 |---|---|---|
-| `files/sample_feedback.csv` | 223 | customer satisfaction (linked to real valid sales) |
-| `files/inventory.csv` | 260 | inventory turnover (13 weekly snapshots x 5 products x 4 regions) |
-| `expected/injected_issues.csv` | 47 | answer key: every bad record and the expected action |
+| `files/products.csv` | 5 | product dimension |
+| `files/sample_feedback.csv` | 223 | customer satisfaction; each record has the `sale_ref` it is about |
+| `files/inventory.csv` | 260 | inventory turnover (13 weekly rows x 5 products x 4 regions) |
+| `expected/injected_issues.csv` | 53 | answer key: every bad record and the expected action |
 | `expected/manifest.json` | - | answer key: expected counts and revenue per source |
 
 ## Field formats per source
@@ -75,50 +98,66 @@ Other files:
 | Field | POS CSV | Online API (JSON) | Internal DB |
 |---|---|---|---|
 | id | `sale_id` | `order_id` | `sale_ref` |
-| date | `date` (`YYYY-MM-DD` text) | `ordered_at` (ISO 8601 UTC) | `sale_date` (DATE) |
+| date | `date` (`YYYY-MM-DD` text) | `ordered_at` (ISO 8601, UTC) | `sale_date` (DATE) |
 | product | `product` | `item.name` (+ `item.sku`) | `product_name` |
 | region | `region` | `shipping_region` | `region` |
 | quantity | `quantity` | `item.qty` | `quantity` |
 | unit price | `unit_price` | `item.price` | `unit_price` |
-| customer | `customer_id` | `customer.id` | `customer_id` |
+| customer | `customer_id` | `customer.id` (+ `name`, `email`) | `customer_id` |
 | total | `total` | `order_total` | (not stored: quantity x unit_price) |
 
-Feedback columns: `feedback_id, date, customer_id, product, rating (1-5), channel, comment`.
-Inventory columns: `snapshot_date, product, region, stock_on_hand, units_received`.
+- **Customers:** `customer_id, customer_name, segment (Individual/Business), email, phone, region, signup_date`.
+- **Feedback:** `feedback_id, sale_ref, date, customer_id, product, rating (1-5), channel, comment`.
+  An **empty comment is valid**.
+- **Inventory:** `snapshot_date, product, region, opening_stock, units_received, units_sold, closing_stock`.
+  - `opening_stock`: stock at the start of the week
+  - `units_received`: delivered at the **start** of the week, before that week's sales
+  - `units_sold`: the valid sales of that week (all sources)
+  - `closing_stock = opening_stock + units_received - units_sold`, never negative;
+    it is the next week's `opening_stock`
 
 ## Data quality rules (expected actions)
 
 | Action | Meaning |
 |---|---|
 | `reject` | record cannot be trusted; write it to the rejected-record log, do not load |
-| `fix` | standardise and load (trim/title-case names, ISO dates, recompute totals) |
+| `fix` | standardise and load |
 | `drop_duplicate` | keep the first copy, drop the rest, log the drop |
+
+Standardising product names: trim, then match **case-insensitively** to `products.csv`
+(title case would break names such as "HP" and "JBL").
 
 | Source | Issue | Action |
 |---|---|---|
-| POS CSV | `dd/mm/yyyy` date | fix |
+| POS CSV | `dd/mm/yyyy` date | fix (to ISO) |
 | POS CSV | unparseable date (`not-a-date`) | reject |
 | POS CSV | quantity is text (`three`) | reject |
 | POS CSV | missing product | reject |
-| POS CSV | untidy product name (`"  widget a "`) | fix |
+| POS CSV | untidy product name (`"  tecno spark 20 "`) | fix (catalogue name) |
 | POS CSV | missing total | fix (quantity x unit_price) |
 | POS CSV | exact duplicate row | drop_duplicate |
-| Online API | missing `shipping_region` | reject |
-| Online API | unknown product (`Gizmo Z`) | reject |
+| Online API | `shipping_region` key **missing** (not null): read it with `.get()` | reject |
+| Online API | unknown product (`iPhone 15 Pro`) | reject |
 | Online API | missing customer id | reject |
 | Online API | `order_total` != qty x price | fix (trust qty x price) |
 | Online API | lowercase region | fix |
 | Online API | same `order_id` twice | drop_duplicate |
 | Internal DB | NULL product / NULL region | reject |
 | Internal DB | negative quantity | reject |
-| Internal DB | future date | reject |
+| Internal DB | date after the dataset end (`END_DATE`, 2026-12-13); the test record uses 2099-01-01 | reject |
 | Internal DB | region with trailing spaces | fix |
 | Internal DB | duplicate `sale_ref` | drop_duplicate |
+| Customers | email without `@` | fix (set email to NULL, keep the customer) |
+| Customers | untidy name (`"  JEAN UWIMANA "`) | fix (trim, title case) |
+| Customers | duplicate `customer_id` | drop_duplicate |
 | Feedback | rating outside 1-5 | reject |
 | Feedback | missing customer id | reject |
 | Feedback | unparseable date | reject |
-| Feedback | product in wrong case | fix |
+| Feedback | product in wrong case | fix (catalogue name) |
 | Feedback | exact duplicate row | drop_duplicate |
+
+The `detail` column of `injected_issues.csv` holds the raw bad value, exactly as written
+in the source (including spaces).
 
 ## Reconciliation
 
@@ -126,33 +165,31 @@ After each ETL run, compare the warehouse with `expected/manifest.json`:
 
 - per source: `rows_in_source` = loaded + rejected + duplicates dropped
 - per source: loaded rows = `expected_valid_rows`, revenue = `expected_revenue`
-- warehouse total: 534 sales, revenue 262,870.50, 4,330 units (seed 42)
+- warehouse total (seed 42): **534 sales, revenue 398,285.00 USD, 2,526 units, 300 customers**
 
 If a number differs, `expected/injected_issues.csv` shows which records should have been
 rejected, fixed or dropped.
 
 ## Running the source database (Docker)
 
-The source database has its own compose file, `data-generator/docker-compose.yml`, so the
-root `docker-compose.yml` is not changed. Run everything from the repo root.
+The source database has its own compose file, `data-generator/docker-compose.yml`.
+The root `docker-compose.yml` is not changed. Run everything from the repo root.
 
 ```bash
-python data-generator/generator/sample_data.py              # 1. generate first
-docker compose -f data-generator/docker-compose.yml up -d   # 2. start postgres-source
+cp data-generator/.env.example data-generator/.env           # once: set your own password
+docker compose -f data-generator/docker-compose.yml up -d
 docker exec insightflow-source-db psql -U source_user -d insightflow_source -c "SELECT count(*) FROM internal_sales;"
-# expected: 102 (100 sales + 2 deliberate duplicates); online_store.orders: 152
+# expected: internal_sales 102, customers 302, online_store.orders 152 (including deliberate duplicates)
 ```
 
 | Setting | Value |
 |---|---|
 | Container | `insightflow-source-db` |
-| Database | `insightflow_source` |
-| User / password | from `data-generator/.env` (copy `data-generator/.env.example`) |
+| Database / user / password | `SOURCE_DB_NAME` / `SOURCE_DB_USER` / `SOURCE_DB_PASSWORD` in `data-generator/.env` |
 | From your laptop | `localhost:5434` |
-| From another container on the same Docker network | `postgres-source:5432` |
+| From another container | `postgres-source:5432`, **only** for containers on the same Docker network. Services in the root stack cannot reach it until the two stacks are linked (for example with `include:`; a separate decision with DevOps). |
 
-Postgres runs `source_db/*.sql` only on the **first** start (empty volume). Always run the
-generator before the first `up`.
+Postgres loads `source_db/*.sql` only on the **first** start (empty volume).
 
 ## Resetting the source database
 
@@ -162,9 +199,3 @@ After pulling new seed files (this only affects the source database):
 docker compose -f data-generator/docker-compose.yml down -v
 docker compose -f data-generator/docker-compose.yml up -d
 ```
-
-## For the team
-
-To start the source database together with the rest of the stack, the root
-`docker-compose.yml` can later add `include: [data-generator/docker-compose.yml]`.
-That is a team decision (DevOps); until then the root file is untouched.
