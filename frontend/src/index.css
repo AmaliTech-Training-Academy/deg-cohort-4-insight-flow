@@ -1,0 +1,79 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: #1f2937;
+  background-color: #f9fafb;
+}
+
+/* Page grid: header across the top, sidebar on the left, content on the right */
+.layout {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  grid-template-rows: 56px 1fr;
+  min-height: 100vh;
+}
+
+.header {
+  grid-column: 1 / 3;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  background-color: #1e3a8a;
+  color: white;
+}
+
+.logo {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.sidebar {
+  padding: 16px;
+  background-color: white;
+  border-right: 1px solid #e5e7eb;
+}
+
+.nav-link {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 6px;
+  color: #1f2937;
+  text-decoration: none;
+}
+
+.nav-link.active {
+  background-color: #dbeafe;
+  font-weight: bold;
+}
+
+.content {
+  padding: 24px;
+}
+
+/* Metric cards sit side by side and wrap on small screens */
+.card-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.metric-card {
+  flex: 1;
+  min-width: 180px;
+  padding: 16px;
+  background-color: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.metric-title {
+  margin: 0;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.metric-value {
+  margin: 8px 0 0;
+  font-size: 28px;
+  font-weight: bold;
+}
