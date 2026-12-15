@@ -34,4 +34,5 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+app.include_router(auth.public_router, prefix="/api")
 app.include_router(auth.router, prefix="/api")
