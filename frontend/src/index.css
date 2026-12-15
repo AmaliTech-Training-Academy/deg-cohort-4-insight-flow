@@ -49,3 +49,31 @@ body {
 .content {
   padding: 24px;
 }
+
+/* Metric cards sit side by side and wrap on small screens */
+.card-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.metric-card {
+  flex: 1;
+  min-width: 180px;
+  padding: 16px;
+  background-color: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.metric-title {
+  margin: 0;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.metric-value {
+  margin: 8px 0 0;
+  font-size: 28px;
+  font-weight: bold;
+}
