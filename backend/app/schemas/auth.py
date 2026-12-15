@@ -14,6 +14,10 @@ class TokenResponse(BaseModel):
     token_type: Literal["bearer"] = "bearer"
 
 
+class RefreshRequest(BaseModel):
+    refresh_token: str
+
+
 class UserResponse(BaseModel):
     """Public view of a user: only these fields ever leave the API (never password_hash)."""
 
