@@ -1,224 +1,224 @@
-feedback_id,date,customer_id,product,rating,channel,comment
-FB-0016,2026-11-16,2200,Gadget Y,3,online,Okay overall
-FB-0218,2026-10-02,2674,Widget A,4,online,Would recommend
-FB-0066,2026-12-06,2832,Gadget X,5,in-store,Would recommend
-FB-0140,2026-09-27,4981,Widget B,4,email,Excellent service
-FB-0184,2026-10-31,6635,Widget B,2,online,Delivery was slow
-FB-0109,2026-09-25,7543,Widget B,4,in-store,Good value for money
-FB-0211,2026-09-25,9830,Service Pro,3,in-store,
-FB-0044,2026-11-22,9645,Widget B,3,in-store,Average experience
-FB-0217,2026-09-22,2612,Service Pro,2,online,Needs improvement
-FB-0076,2026-10-12,9085,Widget A,2,in-store,Delivery was slow
-FB-0054,2026-10-14,3045,Gadget Y,3,in-store,Average experience
-FB-0001,2026-12-07,9928,Widget A,3,in-store,
-FB-0138,2026-11-13,1931,Gadget Y,5,in-store,Great product
-FB-0179,2026-10-30,9288,Widget B,3,email,Average experience
-FB-0027,2026-11-26,1821,Widget A,5,in-store,Excellent service
-FB-0023,2026-09-20,5345,Widget A,4,in-store,Good value for money
-FB-0043,2026-10-29,6573,Gadget X,3,online,Okay overall
-FB-0186,2026-11-11,6539,Gadget X,4,in-store,Great product
-FB-0020,2026-12-02,6155,Widget A,3,in-store,
-FB-0010,2026-10-06,2827,Widget A,4,in-store,Would recommend
-FB-0104,2026-10-05,4872,Gadget Y,5,in-store,Would recommend
-FB-0063,2026-10-30,1949,Service Pro,4,email,Good value for money
-FB-0117,2026-11-08,5808,Gadget X,4,email,Good value for money
-FB-0026,2026-10-03,3677,Widget A,3,email,Average experience
-FB-0215,2026-10-21,7543,Widget A,3,in-store,
-FB-0103,2026-12-01,,Widget A,4,email,Would recommend
-FB-0199,2026-10-01,3144,Gadget Y,3,email,Average experience
-FB-0170,2026-11-08,2160,Service Pro,4,in-store,Great product
-FB-0075,2026-09-24,2638,Widget B,5,in-store,Excellent service
-FB-0097,2026-10-10,7924,Widget A,4,email,Good value for money
-FB-0056,2026-10-12,9317,Widget A,5,in-store,Good value for money
-FB-0144,2026-10-16,4981,Service Pro,3,in-store,
-FB-0003,2026-10-01,1117,Widget B,2,email,Stopped working quickly
-FB-0152,2026-09-30,4981,Widget B,4,email,Would recommend
-FB-0214,2026-11-10,1488,Gadget X,5,online,Great product
-FB-0116,2026-12-13,7658,Gadget Y,2,in-store,Needs improvement
-FB-0033,2026-10-28,5422,Widget B,2,in-store,Delivery was slow
-FB-0087,2026-10-31,5333,Widget B,4,in-store,Excellent service
-FB-0169,2026-10-20,1514,Widget A,3,online,
-FB-0191,2026-12-01,2743,Gadget Y,2,online,Not satisfied
-FB-0118,2026-11-18,4598,Gadget Y,4,online,Great product
-FB-0125,2026-10-10,2291,Widget A,5,email,Would recommend
-FB-0029,2026-09-24,8123,Gadget Y,4,in-store,Great product
-FB-0148,2026-09-25,4346,Widget A,4,in-store,Good value for money
-FB-0112,2026-11-12,6107,Widget B,4,in-store,Good value for money
-FB-0180,2026-10-12,2235,Widget A,3,online,
-FB-0047,2026-11-16,9479,Widget A,5,online,Excellent service
-FB-0203,2026-11-19,8491,Widget B,3,online,Okay overall
-FB-0011,2026-11-12,6313,Gadget Y,4,online,Would recommend
-FB-0099,2026-11-26,5371,Service Pro,3,in-store,Okay overall
-FB-0173,not-a-date,6573,Gadget X,5,in-store,Excellent service
-FB-0045,2026-12-02,2743,Gadget Y,3,online,
-FB-0154,2026-12-08,5552,Widget A,5,in-store,Good value for money
-FB-0132,2026-11-18,6804,Widget B,4,in-store,Great product
-FB-0210,2026-10-22,9928,Widget B,3,email,Average experience
-FB-0061,2026-11-18,1128,Widget B,3,online,
-FB-0013,2026-10-03,8454,Widget B,4,online,Excellent service
-FB-0131,2026-10-17,4432,Widget A,4,online,Good value for money
-FB-0064,2026-12-12,5915,Widget B,4,in-store,Would recommend
-FB-0119,2026-10-21,1711,Widget A,5,online,Great product
-FB-0030,2026-10-19,2790,Widget B,4,in-store,Would recommend
-FB-0212,2026-10-17,1514,Widget A,3,online,Average experience
-FB-0002,2026-10-11,4608,Gadget X,3,in-store,
-FB-0073,2026-12-03,5351,Widget A,4,email,Would recommend
-FB-0187,2026-10-14,1750,Service Pro,4,online,Great product
-FB-0133,2026-11-21,9645,Widget B,2,in-store,Delivery was slow
-FB-0128,2026-12-10,8517,Gadget Y,5,online,Excellent service
-FB-0188,2026-09-21,5345,Widget A,3,in-store,Okay overall
-FB-0024,2026-09-22,4899,GADGET Y,3,online,
-FB-0015,2026-11-16,7924,Service Pro,3,in-store,Okay overall
-FB-0065,2026-12-13,2312,Gadget Y,3,online,Average experience
-FB-0012,2026-10-03,9837,Gadget Y,4,in-store,Good value for money
-FB-0150,2026-09-28,9785,Gadget Y,4,in-store,Great product
-FB-0089,2026-11-10,,Widget A,4,in-store,Good value for money
-FB-0019,2026-11-28,2403,Service Pro,3,online,Average experience
-FB-0090,2026-11-09,5371,Gadget Y,3,in-store,Okay overall
-FB-0088,2026-10-28,2188,Widget A,4,online,Great product
-FB-0086,2026-09-27,6310,Gadget X,5,in-store,Excellent service
-FB-0159,2026-11-27,7209,Widget A,4,in-store,Excellent service
-FB-0022,2026-10-23,8454,Gadget Y,2,in-store,Delivery was slow
-FB-0194,2026-10-23,9320,Gadget Y,3,in-store,Average experience
-FB-0037,2026-10-22,7939,WIDGET A,5,in-store,Great product
-FB-0172,2026-09-19,5345,Widget A,4,in-store,Would recommend
-FB-0094,2026-10-17,6573,Widget A,4,in-store,Would recommend
-FB-0196,2026-10-09,4116,Widget A,5,in-store,Good value for money
-FB-0197,2026-11-03,7482,Gadget X,4,online,Great product
-FB-0025,2026-10-07,2291,Widget A,4,email,Excellent service
-FB-0163,2026-09-30,6925,Widget B,4,in-store,Would recommend
-FB-0081,2026-11-26,4006,Widget A,5,online,Would recommend
-FB-0127,2026-10-05,2291,Widget A,4,email,Excellent service
-FB-0142,2026-11-01,5422,Widget B,3,in-store,Average experience
-FB-0072,2026-10-06,7227,Widget A,5,in-store,Great product
-FB-0098,2026-09-18,7252,Widget B,2,online,Stopped working quickly
-FB-0130,2026-10-27,5669,Widget A,4,in-store,Great product
-FB-0108,2026-11-08,5002,Widget A,5,email,Would recommend
-FB-0102,2026-11-19,4044,Service Pro,2,in-store,Needs improvement
-FB-0124,2026-11-24,6635,Gadget Y,5,email,Great product
-FB-0120,2026-10-18,1960,Widget A,2,in-store,Needs improvement
-FB-0151,2026-11-21,1821,Widget A,4,in-store,Good value for money
-FB-0141,2026-10-24,4733,Widget A,4,online,Excellent service
-FB-0014,2026-10-28,3646,Service Pro,5,online,Good value for money
-FB-0067,2026-11-10,3504,Gadget X,4,in-store,Excellent service
-FB-0005,2026-10-01,7537,Widget A,5,online,Great product
-FB-0101,2026-10-15,4981,Service Pro,5,in-store,Would recommend
-FB-0091,2026-10-16,2654,Widget A,3,in-store,Okay overall
-FB-0083,2026-11-11,5557,Gadget X,4,in-store,Good value for money
-FB-0068,2026-11-01,8260,Gadget X,5,in-store,Great product
-FB-0140,2026-09-27,4981,Widget B,4,email,Excellent service
-FB-0077,2026-09-26,1958,Gadget Y,2,online,Stopped working quickly
-FB-0074,2026-11-11,2200,Gadget Y,4,online,Good value for money
-FB-0204,2026-12-01,5351,Widget A,5,email,Great product
-FB-0079,2026-12-08,4150,Widget A,5,email,Would recommend
-FB-0051,2026-10-16,2654,Widget A,4,in-store,Good value for money
-FB-0190,2026-11-29,2743,Gadget Y,4,online,Great product
-FB-0093,2026-11-19,6539,Widget A,4,in-store,Excellent service
-FB-0171,2026-10-30,7126,Service Pro,5,email,Would recommend
-FB-0136,2026-09-22,2790,Widget A,4,in-store,Would recommend
-FB-0095,2026-11-19,1128,Widget B,2,online,Delivery was slow
-FB-0202,2026-09-19,5554,Widget B,3,in-store,Average experience
-FB-0006,2026-10-05,4346,Service Pro,2,online,Delivery was slow
-FB-0216,2026-10-30,6573,Gadget X,4,in-store,Excellent service
-FB-0134,2026-10-01,4598,Widget A,4,in-store,Would recommend
-FB-0055,2026-12-13,5808,Widget B,3,email,Average experience
-FB-0032,2026-10-29,7126,Service Pro,3,email,
-FB-0175,2026-10-18,4257,Service Pro,4,online,Excellent service
-FB-0219,2026-12-02,5808,Gadget Y,2,online,Delivery was slow
-FB-0194,2026-10-23,9320,Gadget Y,3,in-store,Average experience
-FB-0084,2026-10-23,3536,Widget B,3,online,
-FB-0162,2026-11-04,1053,Gadget Y,4,email,Good value for money
-FB-0113,2026-12-04,2049,Service Pro,4,in-store,Great product
-FB-0046,2026-11-10,7939,Widget A,3,in-store,Okay overall
-FB-0017,2026-11-30,7484,Service Pro,4,in-store,Excellent service
-FB-0207,2026-10-28,9883,Gadget X,3,in-store,Average experience
-FB-0201,2026-10-21,2654,Widget A,4,in-store,Great product
-FB-0057,2026-11-09,3144,Widget B,5,email,Excellent service
-FB-0198,2026-09-21,2612,Service Pro,5,online,Would recommend
-FB-0070,2026-11-10,7065,Widget A,4,email,Would recommend
-FB-0004,2026-12-09,2832,Gadget X,5,in-store,Good value for money
-FB-0105,2026-10-24,7868,Widget A,5,in-store,Excellent service
-FB-0009,2026-12-07,1434,Service Pro,3,in-store,Okay overall
-FB-0058,2026-11-21,2612,Gadget Y,3,email,
-FB-0050,2026-09-24,4111,Gadget Y,4,in-store,Would recommend
-FB-0042,2026-12-12,4681,Widget A,4,in-store,Good value for money
-FB-0200,2026-12-10,9669,Widget B,4,in-store,Would recommend
-FB-0122,2026-09-27,4770,Widget B,5,in-store,Excellent service
-FB-0126,2026-10-14,3060,Widget B,4,online,Great product
-FB-0100,2026-10-18,2654,Widget A,7,in-store,Great product
-FB-0192,2026-10-01,4566,Gadget Y,4,email,Excellent service
-FB-0096,2026-09-28,5345,Widget B,4,email,Excellent service
-FB-0121,2026-11-28,1916,Widget B,4,email,Good value for money
-FB-0129,2026-10-05,4116,Widget A,4,in-store,Excellent service
-FB-0195,2026-10-18,1960,Widget A,3,in-store,Average experience
-FB-0123,2026-12-13,4492,Gadget Y,3,online,Average experience
-FB-0021,2026-12-06,4111,Widget A,5,in-store,Good value for money
-FB-0092,2026-12-07,2832,Gadget X,3,in-store,
-FB-0167,2026-11-21,2545,Gadget X,4,email,Excellent service
-FB-0165,2026-11-03,6539,Widget A,5,email,Would recommend
-FB-0160,2026-11-24,9645,Widget B,5,in-store,Excellent service
-FB-0153,2026-12-04,4733,Widget B,4,in-store,Great product
-FB-0060,2026-10-19,8508,Widget A,4,online,Great product
-FB-0166,2026-11-18,4598,Gadget Y,3,online,
-FB-0146,2026-11-07,3664,Widget A,4,in-store,Great product
-FB-0156,2026-12-13,9808,Widget A,4,online,Great product
-FB-0069,2026-09-22,6038,Widget A,1,in-store,Delivery was slow
-FB-0158,2026-11-29,9669,Widget A,4,in-store,Great product
-FB-0104,2026-10-05,4872,Gadget Y,5,in-store,Would recommend
-FB-0007,2026-11-14,9666,Gadget Y,4,email,Good value for money
-FB-0183,2026-09-22,2489,Widget B,4,in-store,Great product
-FB-0208,2026-10-30,9348,Widget B,3,in-store,Average experience
-FB-0028,2026-11-21,8062,Widget A,4,in-store,Excellent service
-FB-0049,2026-11-29,2188,Widget B,4,in-store,Excellent service
-FB-0039,2026-11-04,6539,Widget A,3,email,Okay overall
-FB-0071,2026-10-31,4582,Gadget Y,4,in-store,Excellent service
-FB-0164,2026-10-23,2790,Widget B,3,in-store,
-FB-0114,2026-10-20,7543,Widget A,4,in-store,Would recommend
-FB-0078,2026-12-13,3045,Widget B,4,in-store,Would recommend
-FB-0178,2026-09-24,1958,Gadget Y,4,online,Excellent service
-FB-0106,2026-12-13,8668,Widget B,3,in-store,
-FB-0182,2026-10-25,4733,Widget A,2,online,Stopped working quickly
-FB-0008,2026-12-13,9279,Gadget Y,6,in-store,Average experience
-FB-0193,2026-10-28,9288,Widget B,3,email,
-FB-0189,2026-10-01,6881,Widget A,4,online,Great product
-FB-0048,2026-11-21,6155,Widget B,3,email,Average experience
-FB-0031,2026-12-06,3724,Gadget Y,3,online,Average experience
-FB-0185,2026-12-13,9837,Gadget Y,3,in-store,
-FB-0137,2026-09-21,6107,Gadget Y,4,email,Would recommend
-FB-0143,2026-11-30,5351,Widget A,5,email,Good value for money
-FB-0018,2026-11-15,7596,Gadget X,5,in-store,Good value for money
-FB-0082,2026-12-09,6804,Gadget Y,4,online,Would recommend
-FB-0041,2026-11-04,5010,Gadget Y,4,in-store,Excellent service
-FB-0145,2026-10-20,8508,Widget A,4,online,Would recommend
-FB-0206,2026-12-03,8454,Widget A,4,email,Excellent service
-FB-0038,2026-11-17,2584,Widget A,5,email,Would recommend
-FB-0111,2026-09-29,8454,Widget A,5,in-store,Good value for money
-FB-0035,2026-12-01,2796,Gadget Y,4,in-store,Would recommend
-FB-0135,2026-11-13,2964,Widget A,4,in-store,Good value for money
-FB-0181,2026-10-06,2545,Widget A,5,online,Would recommend
-FB-0177,2026-10-14,3296,Widget B,2,in-store,Needs improvement
-FB-0213,2026-11-30,2343,Gadget X,2,online,Needs improvement
-FB-0205,2026-11-24,5374,Gadget X,4,online,Would recommend
-FB-0052,2026-10-24,3060,Gadget X,5,in-store,Great product
-FB-0220,2026-10-20,1964,Widget B,5,in-store,Would recommend
-FB-0209,2026-11-17,6539,Widget A,6,in-store,Great product
-FB-0149,2026-11-21,9317,Widget B,5,online,Great product
-FB-0036,2026-12-13,9689,Service Pro,3,in-store,
-FB-0168,2026-10-19,3296,Widget B,4,online,Would recommend
-FB-0053,2026-10-25,4981,Service Pro,3,email,
-FB-0034,2026-09-29,2674,Widget A,4,online,Excellent service
-FB-0139,2026-09-26,7304,Widget B,3,email,
-FB-0115,2026-11-12,9751,Widget A,4,in-store,Excellent service
-FB-0085,2026-10-08,2291,Widget A,4,email,Great product
-FB-0155,2026-11-06,8177,Widget B,4,in-store,Good value for money
-FB-0080,2026-10-05,5562,Service Pro,3,online,
-FB-0110,2026-12-02,2049,Service Pro,2,in-store,Not satisfied
-FB-0040,2026-11-04,1053,Gadget Y,3,email,Okay overall
-FB-0147,2026-12-13,3286,Gadget Y,2,online,Not satisfied
-FB-0062,2026-10-14,3504,Widget A,4,in-store,Would recommend
-FB-0107,2026-10-21,1152,Gadget X,4,online,Excellent service
-FB-0059,2026-11-01,7126,Service Pro,4,email,Excellent service
-FB-0176,2026-09-22,2790,Widget A,5,in-store,Would recommend
-FB-0161,2026-12-06,2654,Widget B,5,online,Would recommend
-FB-0157,2026-10-19,1960,Widget A,5,in-store,Would recommend
-FB-0174,2026-11-14,8019,Widget A,2,in-store,Stopped working quickly
+feedback_id,sale_ref,date,customer_id,product,rating,channel,comment
+FB-0070,ON-0075,2026-11-06,5506,Tecno Spark 20,5,online,Great product
+FB-0037,POS-0268,2026-10-21,7669,Anker PowerCore 20000,3,in-store,
+FB-0112,POS-0228,2026-10-07,2122,Anker PowerCore 20000,4,in-store,Good value for money
+FB-0150,DB-0075,2026-12-06,9666,Tecno Spark 20,4,email,Excellent service
+FB-0034,POS-0044,2026-09-19,5073,Samsung Galaxy A15,2,in-store,Delivery was slow
+FB-0205,POS-0080,2026-11-27,1488,JBL Flip 6 Speaker,5,in-store,Great product
+FB-0015,ON-0008,2026-10-08,7118,Tecno Spark 20,4,online,Would recommend
+FB-0106,POS-0074,2026-11-24,8573,Samsung Galaxy A15,3,in-store,
+FB-0197,DB-0070,2026-11-28,7868,JBL Flip 6 Speaker,4,email,Good value for money
+FB-0040,ON-0028,2026-11-10,2169,Tecno Spark 20,5,online,Great product
+FB-0176,POS-0234,2026-11-07,3591,Samsung Galaxy A15,4,in-store,Excellent service
+FB-0031,ON-0098,2026-10-31,4752,Tecno Spark 20,4,online,Excellent service
+FB-0100,POS-0119,2026-11-28,7939,Tecno Spark 20,3,in-store,
+FB-0001,DB-0009,2026-10-23,5033,Samsung Galaxy A15,5,email,Good value for money
+FB-0154,POS-0024,2026-12-01,1998,Tecno Spark 20,3,in-store,
+FB-0006,DB-0080,2026-11-13,6718,Samsung Galaxy A15,3,email,Okay overall
+FB-0185,ON-0146,2026-12-13,7216,Samsung Galaxy A15,4,online,Great product
+FB-0041,POS-0009,2026-10-19,3724,JBL Flip 6 Speaker,5,in-store,Great product
+FB-0206,POS-0176,2026-10-20,7482,Tecno Spark 20,5,in-store,Would recommend
+FB-0085,POS-0145,2026-10-31,4733,Tecno Spark 20,5,in-store,Great product
+FB-0170,ON-0009,2026-11-29,4981,Anker PowerCore 20000,3,online,Okay overall
+FB-0131,POS-0026,2026-12-03,5010,HP 250 G9 Laptop,4,in-store,Good value for money
+FB-0213,POS-0080,2026-11-23,1488,JBL Flip 6 Speaker,5,in-store,Good value for money
+FB-0060,POS-0004,2026-11-28,2654,HP 250 G9 Laptop,2,in-store,Stopped working quickly
+FB-0203,ON-0077,2026-11-27,2588,Tecno Spark 20,2,online,Needs improvement
+FB-0069,ON-0103,2026-11-10,5552,Tecno Spark 20,4,online,Great product
+FB-0096,ON-0016,2026-12-13,7570,HP 250 G9 Laptop,5,online,Good value for money
+FB-0141,POS-0251,2026-10-13,9005,JBL Flip 6 Speaker,5,in-store,Excellent service
+FB-0071,DB-0010,2026-12-13,1651,Samsung Galaxy A15,4,email,Great product
+FB-0065,ON-0122,2026-12-03,5342,Samsung Galaxy A15,3,online,Average experience
+FB-0005,POS-0196,2026-11-27,9689,Anker PowerCore 20000,2,in-store,Not satisfied
+FB-0118,POS-0165,2026-12-13,3103,Anker PowerCore 20000,4,in-store,Excellent service
+FB-0057,DB-0018,2026-10-20,6147,Tecno Spark 20,4,email,Great product
+FB-0152,DB-0049,2026-10-20,9666,Anker PowerCore 20000,4,email,Good value for money
+FB-0068,POS-0185,2026-12-08,4582,Tecno Spark 20,3,in-store,Average experience
+FB-0087,POS-0128,2026-11-20,3927,Anker PowerCore 20000,4,in-store,Would recommend
+FB-0067,POS-0084,2026-10-27,6413,Tecno Spark 20,4,in-store,Excellent service
+FB-0067,POS-0084,2026-10-27,6413,Tecno Spark 20,4,in-store,Excellent service
+FB-0174,ON-0123,2026-11-14,4681,HP 250 G9 Laptop,4,online,Excellent service
+FB-0195,ON-0001,2026-10-08,7118,JBL Flip 6 Speaker,5,online,Excellent service
+FB-0198,DB-0008,2026-11-15,1152,Samsung Galaxy A15,4,email,Good value for money
+FB-0045,POS-0129,2026-11-02,3579,Tecno Spark 20,4,in-store,Excellent service
+FB-0021,POS-0288,2026-12-03,8953,Tecno Spark 20,4,in-store,Excellent service
+FB-0159,DB-0061,2026-10-21,7615,Tecno Spark 20,5,email,Great product
+FB-0217,POS-0031,2026-11-18,7252,Tecno Spark 20,4,in-store,Excellent service
+FB-0207,ON-0031,2026-09-30,,Tecno Spark 20,4,online,Would recommend
+FB-0209,ON-0068,2026-09-25,4752,Samsung Galaxy A15,5,online,Would recommend
+FB-0219,POS-0221,2026-10-06,9689,HP 250 G9 Laptop,5,in-store,Great product
+FB-0181,ON-0149,2026-11-30,1188,HP 250 G9 Laptop,4,online,Would recommend
+FB-0162,POS-0192,2026-10-25,7916,Samsung Galaxy A15,4,in-store,Excellent service
+FB-0054,POS-0230,2026-10-16,2307,Anker PowerCore 20000,3,in-store,
+FB-0216,POS-0181,2026-11-02,4657,Tecno Spark 20,3,in-store,Okay overall
+FB-0145,DB-0063,2026-11-03,5272,JBL Flip 6 Speaker,4,email,Would recommend
+FB-0097,POS-0005,2026-11-03,5040,Tecno Spark 20,4,in-store,Great product
+FB-0033,DB-0022,2026-10-01,1152,Samsung Galaxy A15,3,email,
+FB-0082,POS-0112,2026-10-30,6559,Tecno Spark 20,4,in-store,Good value for money
+FB-0142,POS-0237,2026-10-17,7596,Anker PowerCore 20000,4,in-store,Would recommend
+FB-0161,DB-0029,2026-11-01,7054,JBL Flip 6 Speaker,4,email,Would recommend
+FB-0043,POS-0297,2026-11-08,9883,Tecno Spark 20,4,in-store,Great product
+FB-0101,DB-0049,2026-10-21,9666,Anker PowerCore 20000,4,email,Great product
+FB-0088,POS-0173,2026-09-28,4750,Tecno Spark 20,5,in-store,Excellent service
+FB-0079,DB-0045,2026-10-15,5272,Samsung Galaxy A15,5,email,Excellent service
+FB-0125,ON-0147,2026-09-29,1949,Samsung Galaxy A15,3,online,
+FB-0193,POS-0236,2026-12-03,6313,Samsung Galaxy A15,4,in-store,Would recommend
+FB-0010,DB-0039,2026-11-02,5272,JBL Flip 6 Speaker,3,email,Average experience
+FB-0178,POS-0092,2026-12-13,1931,Tecno Spark 20,4,in-store,Good value for money
+FB-0039,POS-0205,2026-11-27,3103,Tecno Spark 20,3,in-store,Average experience
+FB-0020,POS-0140,2026-11-20,2291,Anker PowerCore 20000,4,in-store,Would recommend
+FB-0199,POS-0127,2026-11-28,2679,Anker PowerCore 20000,2,in-store,Delivery was slow
+FB-0182,ON-0067,2026-10-04,2163,Tecno Spark 20,4,online,Good value for money
+FB-0023,ON-0087,2026-10-18,5345,JBL Flip 6 Speaker,4,online,Good value for money
+FB-0111,DB-0045,2026-10-15,5272,Samsung Galaxy A15,0,email,Not satisfied
+FB-0144,ON-0090,2026-11-11,5073,Tecno Spark 20,3,online,Okay overall
+FB-0116,POS-0144,2026-10-30,6313,Anker PowerCore 20000,4,in-store,Good value for money
+FB-0007,ON-0083,2026-10-01,3621,Samsung Galaxy A15,5,online,Would recommend
+FB-0013,ON-0059,2026-12-01,9856,JBL Flip 6 Speaker,5,online,Good value for money
+FB-0133,POS-0002,2026-12-09,4853,JBL Flip 6 Speaker,5,in-store,Would recommend
+FB-0137,POS-0058,2026-11-20,9785,Samsung Galaxy A15,5,in-store,Great product
+FB-0107,DB-0017,2026-12-12,5956,Anker PowerCore 20000,3,email,
+FB-0104,POS-0046,2026-11-30,9645,Tecno Spark 20,4,in-store,Great product
+FB-0123,POS-0157,2026-11-25,8350,HP 250 G9 Laptop,5,in-store,Great product
+FB-0033,DB-0022,2026-10-01,1152,Samsung Galaxy A15,3,email,
+FB-0108,ON-0041,2026-10-30,7482,Samsung Galaxy A15,4,online,Great product
+FB-0121,POS-0016,2026-11-14,7669,Anker PowerCore 20000,2,in-store,Not satisfied
+FB-0165,POS-0194,2026-11-13,4872,Samsung Galaxy A15,4,in-store,Would recommend
+FB-0166,ON-0060,2026-11-01,5741,JBL Flip 6 Speaker,4,online,Would recommend
+FB-0103,POS-0298,2026-11-15,9348,Anker PowerCore 20000,3,in-store,Okay overall
+FB-0066,ON-0082,2026-10-13,9348,Anker PowerCore 20000,2,online,Delivery was slow
+FB-0063,DB-0059,2026-10-20,2697,JBL Flip 6 Speaker,3,email,Okay overall
+FB-0160,POS-0156,2026-10-01,5552,Tecno Spark 20,4,in-store,Would recommend
+FB-0124,POS-0043,2026-11-11,4733,Samsung Galaxy A15,4,in-store,Great product
+FB-0086,POS-0182,2026-12-05,3296,JBL Flip 6 Speaker,3,in-store,Average experience
+FB-0061,DB-0054,2026-09-24,7484,Tecno Spark 20,3,email,Average experience
+FB-0158,POS-0180,2026-11-17,9645,Tecno Spark 20,3,in-store,Average experience
+FB-0139,DB-0039,2026-11-02,5272,JBL Flip 6 Speaker,5,email,Great product
+FB-0083,POS-0232,2026-10-20,8953,HP 250 G9 Laptop,5,in-store,Good value for money
+FB-0196,POS-0031,2026-11-13,7252,Tecno Spark 20,5,in-store,Would recommend
+FB-0188,POS-0093,2026-10-22,8579,Tecno Spark 20,4,in-store,Good value for money
+FB-0140,POS-0216,2026-11-12,4470,JBL Flip 6 Speaker,5,in-store,Would recommend
+FB-0147,POS-0069,2026-10-19,4116,Samsung Galaxy A15,5,in-store,Great product
+FB-0092,ON-0138,2026-12-05,5563,JBL Flip 6 Speaker,5,online,Good value for money
+FB-0169,POS-0153,2026-09-30,2291,Tecno Spark 20,4,in-store,Would recommend
+FB-0036,POS-0283,2026-11-03,2403,HP 250 G9 Laptop,3,in-store,Average experience
+FB-0064,ON-0049,2026-11-21,4456,Samsung Galaxy A15,3,online,Okay overall
+FB-0214,ON-0064,2026-10-27,1949,Tecno Spark 20,2,online,Delivery was slow
+FB-0167,DB-0022,2026-10-02,1152,Samsung Galaxy A15,5,email,Great product
+FB-0148,ON-0111,2026-10-25,4119,JBL Flip 6 Speaker,4,online,Would recommend
+FB-0190,POS-0210,2026-12-07,8123,Samsung Galaxy A15,5,in-store,Good value for money
+FB-0124,POS-0043,2026-11-11,4733,Samsung Galaxy A15,4,in-store,Great product
+FB-0168,POS-0027,2026-12-08,5061,Samsung Galaxy A15,4,in-store,Good value for money
+FB-0077,POS-0157,2026-11-26,8350,HP 250 G9 Laptop,3,in-store,Average experience
+FB-0153,DB-0016,2026-11-10,8508,Samsung Galaxy A15,4,email,Great product
+FB-0183,POS-0092,2026-12-10,1931,Tecno Spark 20,4,in-store,Good value for money
+FB-0180,ON-0077,2026-11-27,2588,Tecno Spark 20,5,online,Excellent service
+FB-0220,POS-0081,2026-12-09,2519,Tecno Spark 20,4,in-store,Good value for money
+FB-0009,POS-0083,2026-10-23,6804,Tecno Spark 20,4,in-store,Would recommend
+FB-0128,POS-0230,2026-10-13,2307,Anker PowerCore 20000,3,in-store,Okay overall
+FB-0115,ON-0051,2026-09-30,3927,Tecno Spark 20,5,online,Would recommend
+FB-0119,POS-0242,2026-09-23,9320,HP 250 G9 Laptop,3,in-store,Average experience
+FB-0135,POS-0283,2026-11-06,2403,HP 250 G9 Laptop,5,in-store,Excellent service
+FB-0014,ON-0047,2026-11-04,9423,Tecno Spark 20,3,online,Okay overall
+FB-0076,POS-0223,2026-11-01,9320,JBL Flip 6 Speaker,4,in-store,Good value for money
+FB-0089,POS-0043,2026-11-09,4733,Samsung Galaxy A15,5,in-store,Good value for money
+FB-0211,POS-0171,2026-10-07,2519,JBL Flip 6 Speaker,5,in-store,Excellent service
+FB-0051,POS-0063,2026-11-08,6925,HP 250 G9 Laptop,5,in-store,Good value for money
+FB-0019,POS-0134,2026-10-26,9701,JBL Flip 6 Speaker,5,in-store,Would recommend
+FB-0016,POS-0273,2026-09-18,3504,Anker PowerCore 20000,5,in-store,Good value for money
+FB-0175,DB-0018,2026-10-22,6147,Tecno Spark 20,4,email,Excellent service
+FB-0173,POS-0043,2026-11-09,4733,Samsung Galaxy A15,4,in-store,Great product
+FB-0102,POS-0057,2026-12-13,8062,Tecno Spark 20,5,in-store,Would recommend
+FB-0027,POS-0250,2026-12-13,5552,Tecno Spark 20,3,in-store,Average experience
+FB-0126,POS-0104,2026-12-13,1117,Samsung Galaxy A15,5,in-store,Good value for money
+FB-0189,POS-0286,2026-10-28,9320,JBL Flip 6 Speaker,5,in-store,Excellent service
+FB-0046,ON-0094,2026-11-05,9179,Samsung Galaxy A15,4,online,Excellent service
+FB-0095,POS-0040,2026-10-03,4657,Tecno Spark 20,4,in-store,Great product
+FB-0177,POS-0025,2026-10-19,3697,HP 250 G9 Laptop,3,in-store,
+FB-0204,ON-0003,2026-11-19,9423,JBL Flip 6 Speaker,3,online,
+FB-0049,ON-0039,2026-11-18,9928,HP 250 G9 Laptop,4,online,Great product
+FB-0110,ON-0094,2026-11-01,9179,Samsung Galaxy A15,5,online,Great product
+FB-0075,POS-0059,2026-09-28,6947,Samsung Galaxy A15,4,in-store,Great product
+FB-0164,DB-0013,2026-11-07,2964,JBL Flip 6 Speaker,5,email,Would recommend
+FB-0058,POS-0040,2026-10-04,4657,Tecno Spark 20,3,in-store,Okay overall
+FB-0114,ON-0075,2026-11-05,5506,Tecno Spark 20,5,online,Excellent service
+FB-0080,POS-0016,2026-11-10,7669,Anker PowerCore 20000,4,in-store,Great product
+FB-0117,DB-0032,2026-12-06,2127,Samsung Galaxy A15,4,email,Would recommend
+FB-0186,POS-0152,2026-11-14,6413,HP 250 G9 Laptop,4,in-store,Would recommend
+FB-0099,DB-0038,2026-10-02,2127,Samsung Galaxy A15,4,email,Excellent service
+FB-0030,DB-0052,2026-12-04,1152,Samsung Galaxy A15,5,email,Excellent service
+FB-0156,DB-0063,2026-11-03,5272,JBL Flip 6 Speaker,4,email,Good value for money
+FB-0084,ON-0040,2026-10-24,3060,Samsung Galaxy A15,3,online,
+FB-0022,POS-0159,2026-11-12,5345,Tecno Spark 20,4,in-store,Good value for money
+FB-0011,POS-0093,2026-10-23,8579,Tecno Spark 20,0,in-store,Needs improvement
+FB-0143,POS-0280,2026-11-19,9835,JBL Flip 6 Speaker,4,in-store,Great product
+FB-0074,POS-0018,2026-11-20,6820,Tecno Spark 20,3,in-store,Okay overall
+FB-0093,POS-0134,2026-10-23,9701,JBL Flip 6 Speaker,5,in-store,Good value for money
+FB-0127,POS-0253,2026-10-06,1998,HP 250 G9 Laptop,4,in-store,Good value for money
+FB-0035,DB-0004,2026-11-30,7868,Tecno Spark 20,5,email,Would recommend
+FB-0134,POS-0035,not-a-date,7227,JBL Flip 6 Speaker,5,in-store,Good value for money
+FB-0163,POS-0170,2026-11-23,1409,Tecno Spark 20,5,in-store,Excellent service
+FB-0120,DB-0048,2026-09-23,7484,HP 250 G9 Laptop,5,email,Would recommend
+FB-0215,POS-0147,2026-10-04,3927,Anker PowerCore 20000,4,in-store,Would recommend
+FB-0081,ON-0022,2026-11-08,5552,Samsung Galaxy A15,4,online,Great product
+FB-0029,POS-0123,2026-10-12,2743,HP 250 G9 Laptop,5,in-store,Would recommend
+FB-0105,POS-0185,2026-12-05,4582,Tecno Spark 20,4,in-store,Great product
+FB-0059,POS-0279,2026-11-29,3677,Samsung Galaxy A15,3,in-store,
+FB-0132,POS-0195,2026-10-01,5040,HP 250 G9 Laptop,4,in-store,Good value for money
+FB-0179,POS-0205,2026-11-26,3103,Tecno Spark 20,3,in-store,Average experience
+FB-0109,ON-0041,2026-10-30,7482,Samsung Galaxy A15,5,online,Excellent service
+FB-0098,ON-0078,2026-09-26,4811,Anker PowerCore 20000,4,online,Excellent service
+FB-0200,POS-0171,2026-10-11,2519,JBL Flip 6 Speaker,4,in-store,Great product
+FB-0047,POS-0117,2026-09-21,1434,HP 250 G9 Laptop,5,in-store,Great product
+FB-0028,ON-0061,2026-11-21,8350,Samsung Galaxy A15,5,online,Would recommend
+FB-0113,POS-0188,2026-11-10,8651,Tecno Spark 20,3,in-store,Average experience
+FB-0210,DB-0062,2026-12-11,4910,Anker PowerCore 20000,3,email,Okay overall
+FB-0212,POS-0121,2026-10-15,6559,JBL Flip 6 Speaker,5,in-store,Good value for money
+FB-0094,ON-0133,2026-11-13,9320,Samsung Galaxy A15,5,online,Excellent service
+FB-0122,ON-0043,2026-09-22,2519,Tecno Spark 20,5,online,Excellent service
+FB-0218,POS-0239,2026-12-01,5562,Anker PowerCore 20000,3,in-store,Average experience
+FB-0055,POS-0112,2026-11-02,6559,Tecno Spark 20,4,in-store,Great product
+FB-0191,ON-0003,2026-11-21,9423,JBL Flip 6 Speaker,3,online,Okay overall
+FB-0002,DB-0029,2026-11-05,7054,JBL Flip 6 Speaker,5,email,Good value for money
+FB-0138,POS-0117,2026-09-19,1434,HP 250 G9 Laptop,4,in-store,Would recommend
+FB-0044,POS-0060,2026-09-29,6573,Samsung Galaxy A15,4,in-store,Excellent service
+FB-0073,POS-0066,2026-11-10,4608,HP 250 G9 Laptop,4,in-store,Good value for money
+FB-0050,ON-0101,2026-12-05,3697,Tecno Spark 20,4,online,Would recommend
+FB-0184,DB-0015,2026-10-25,9808,HP 250 G9 Laptop,3,email,Average experience
+FB-0056,POS-0074,2026-11-27,8573,Samsung Galaxy A15,4,in-store,Would recommend
+FB-0136,POS-0084,2026-10-28,6413,Tecno Spark 20,3,in-store,Okay overall
+FB-0004,ON-0103,2026-11-07,5552,Tecno Spark 20,4,online,Excellent service
+FB-0202,POS-0172,2026-11-07,5061,Tecno Spark 20,4,in-store,Would recommend
+FB-0026,DB-0074,2026-09-29,2638,Anker PowerCore 20000,3,email,Okay overall
+FB-0018,POS-0300,2026-11-14,5342,JBL Flip 6 Speaker,5,in-store,Great product
+FB-0146,DB-0025,2026-11-26,6183,Tecno Spark 20,4,email,Would recommend
+FB-0130,ON-0020,2026-11-07,2604,JBL Flip 6 Speaker,4,online,Good value for money
+FB-0062,POS-0238,2026-11-20,8811,Anker PowerCore 20000,4,in-store,Good value for money
+FB-0157,DB-0031,2026-12-13,6180,Anker PowerCore 20000,2,email,Delivery was slow
+FB-0187,DB-0051,2026-11-28,5956,HP 250 G9 Laptop,5,email,Good value for money
+FB-0129,ON-0009,2026-11-27,4981,Anker PowerCore 20000,3,online,Okay overall
+FB-0042,DB-0018,2026-10-22,6147,Tecno Spark 20,4,email,Excellent service
+FB-0091,POS-0084,2026-10-24,6413,Tecno Spark 20,5,in-store,Would recommend
+FB-0208,POS-0102,2026-11-27,4006,Tecno Spark 20,3,in-store,
+FB-0149,POS-0080,2026-11-23,1488,JBL Flip 6 Speaker,5,in-store,Excellent service
+FB-0072,POS-0251,2026-10-12,9005,JBL Flip 6 Speaker,5,in-store,Good value for money
+FB-0192,ON-0019,2026-11-17,4733,Samsung Galaxy A15,4,online,Good value for money
+FB-0038,POS-0254,2026-11-05,7065,Tecno Spark 20,3,in-store,
+FB-0024,POS-0191,2026-11-17,7201,JBL Flip 6 Speaker,5,in-store,Great product
+FB-0008,POS-0119,2026-12-01,7939,Tecno Spark 20,4,in-store,Good value for money
+FB-0090,POS-0166,2026-12-13,7216,JBL Flip 6 Speaker,5,in-store,Good value for money
+FB-0172,POS-0119,2026-12-02,7939,Tecno Spark 20,2,in-store,Stopped working quickly
+FB-0048,DB-0027,2026-09-20,5351,Tecno Spark 20,4,email,Good value for money
+FB-0052,POS-0073,2026-12-10,7537,Anker PowerCore 20000,3,in-store,Average experience
+FB-0151,DB-0100,2026-11-21,4492,Tecno Spark 20,5,email,Excellent service
+FB-0053,ON-0113,2026-10-26,6038,JBL Flip 6 Speaker,4,online,Good value for money
+FB-0155,ON-0051,2026-10-02,3927,TECNO SPARK 20,3,online,Okay overall
+FB-0032,DB-0007,2026-10-04,3170,Samsung Galaxy A15,3,email,Okay overall
+FB-0201,POS-0154,2026-11-13,6313,Tecno Spark 20,2,in-store,Delivery was slow
+FB-0025,ON-0059,2026-11-27,9856,JBL Flip 6 Speaker,5,online,Excellent service
+FB-0194,DB-0046,2026-10-09,7615,Tecno Spark 20,6,email,
+FB-0003,POS-0190,2026-11-24,6559,Samsung Galaxy A15,3,in-store,Okay overall
+FB-0171,POS-0155,2026-10-18,,Samsung Galaxy A15,4,in-store,Would recommend
+FB-0078,POS-0149,2026-10-27,2796,JBL Flip 6 Speaker,4,in-store,Great product
+FB-0017,POS-0178,2026-10-23,4502,SAMSUNG GALAXY A15,5,in-store,Great product
+FB-0012,ON-0027,2026-12-13,3705,JBL Flip 6 Speaker,5,online,Great product

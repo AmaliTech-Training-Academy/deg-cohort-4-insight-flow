@@ -1,48 +1,54 @@
 source,record_id,issue,expected_action,detail
-pos_csv,POS-0074,non_iso_date_format,fix,13/12/2026
-pos_csv,POS-0204,non_iso_date_format,fix,18/09/2026
-pos_csv,POS-0040,non_iso_date_format,fix,26/11/2026
-pos_csv,POS-0156,unparseable_date,reject,
-pos_csv,POS-0086,unparseable_date,reject,
-pos_csv,POS-0294,non_numeric_quantity,reject,
-pos_csv,POS-0127,non_numeric_quantity,reject,
-pos_csv,POS-0298,missing_product,reject,
-pos_csv,POS-0206,missing_product,reject,
-pos_csv,POS-0284,untidy_product_name,fix,'  widget b '
-pos_csv,POS-0175,untidy_product_name,fix,'  gadget y '
-pos_csv,POS-0202,untidy_product_name,fix,'  service pro '
-pos_csv,POS-0073,missing_total,fix,recompute quantity x unit_price
-pos_csv,POS-0042,missing_total,fix,recompute quantity x unit_price
-pos_csv,POS-0268,exact_duplicate_row,drop_duplicate,
-pos_csv,POS-0186,exact_duplicate_row,drop_duplicate,
-pos_csv,POS-0028,exact_duplicate_row,drop_duplicate,
-online_api,ON-0043,missing_shipping_region,reject,
-online_api,ON-0104,missing_shipping_region,reject,
-online_api,ON-0005,unknown_product,reject,Gizmo Z
-online_api,ON-0060,unknown_product,reject,Gizmo Z
-online_api,ON-0061,missing_customer_id,reject,
-online_api,ON-0035,total_mismatch,fix,"sent 382.5, correct 255.0"
-online_api,ON-0057,total_mismatch,fix,"sent 895.5, correct 597.0"
-online_api,ON-0007,region_wrong_case,fix,rwanda-huye
-online_api,ON-0137,region_wrong_case,fix,ghana-accra
-online_api,ON-0048,duplicate_order_id,drop_duplicate,
-online_api,ON-0034,duplicate_order_id,drop_duplicate,
-internal_db,DB-0023,null_product_name,reject,
-internal_db,DB-0062,null_region,reject,
-internal_db,DB-0081,negative_quantity,reject,-23
-internal_db,DB-0079,negative_quantity,reject,-18
-internal_db,DB-0005,future_date,reject,2027-02-09
-internal_db,DB-0072,untrimmed_region,fix,'Ghana-Kumasi  '
-internal_db,DB-0068,duplicate_sale_ref,drop_duplicate,
+pos_csv,POS-0069,non_iso_date_format,fix,18/10/2026
+pos_csv,POS-0176,non_iso_date_format,fix,16/10/2026
+pos_csv,POS-0251,non_iso_date_format,fix,09/10/2026
+pos_csv,POS-0186,unparseable_date,reject,not-a-date
+pos_csv,POS-0098,unparseable_date,reject,not-a-date
+pos_csv,POS-0086,non_numeric_quantity,reject,three
+pos_csv,POS-0211,non_numeric_quantity,reject,three
+pos_csv,POS-0010,missing_product,reject,
+pos_csv,POS-0120,missing_product,reject,
+pos_csv,POS-0119,untidy_product_name,fix,  tecno spark 20 
+pos_csv,POS-0070,untidy_product_name,fix,  samsung galaxy a15 
+pos_csv,POS-0113,untidy_product_name,fix,  tecno spark 20 
+pos_csv,POS-0013,missing_total,fix,recompute quantity x unit_price
+pos_csv,POS-0271,missing_total,fix,recompute quantity x unit_price
+pos_csv,POS-0092,exact_duplicate_row,drop_duplicate,
+pos_csv,POS-0066,exact_duplicate_row,drop_duplicate,
+pos_csv,POS-0199,exact_duplicate_row,drop_duplicate,
+online_api,ON-0015,missing_shipping_region,reject,
+online_api,ON-0086,missing_shipping_region,reject,
+online_api,ON-0092,unknown_product,reject,iPhone 15 Pro
+online_api,ON-0114,unknown_product,reject,iPhone 15 Pro
+online_api,ON-0110,missing_customer_id,reject,
+online_api,ON-0032,total_mismatch,fix,"sent 67.5, correct 45.0"
+online_api,ON-0060,total_mismatch,fix,"sent 360.0, correct 240.0"
+online_api,ON-0003,region_wrong_case,fix,rwanda-kigali
+online_api,ON-0103,region_wrong_case,fix,rwanda-kigali
+online_api,ON-0016,duplicate_order_id,drop_duplicate,
+online_api,ON-0083,duplicate_order_id,drop_duplicate,
+internal_db,DB-0072,null_product_name,reject,
+internal_db,DB-0050,null_region,reject,
+internal_db,DB-0047,negative_quantity,reject,-24
+internal_db,DB-0055,negative_quantity,reject,-27
+internal_db,DB-0020,date_after_dataset_end,reject,2099-01-01
+internal_db,DB-0038,untrimmed_region,fix,Rwanda-Huye  
+internal_db,DB-0092,duplicate_sale_ref,drop_duplicate,
 internal_db,DB-0017,duplicate_sale_ref,drop_duplicate,
-feedback_csv,FB-0100,rating_out_of_range,reject,7
-feedback_csv,FB-0209,rating_out_of_range,reject,6
-feedback_csv,FB-0008,rating_out_of_range,reject,6
-feedback_csv,FB-0089,missing_customer_id,reject,
-feedback_csv,FB-0103,missing_customer_id,reject,
-feedback_csv,FB-0173,unparseable_date,reject,
-feedback_csv,FB-0037,product_wrong_case,fix,WIDGET A
-feedback_csv,FB-0024,product_wrong_case,fix,GADGET Y
-feedback_csv,FB-0194,exact_duplicate_row,drop_duplicate,
-feedback_csv,FB-0104,exact_duplicate_row,drop_duplicate,
-feedback_csv,FB-0140,exact_duplicate_row,drop_duplicate,
+customers_db,8573,invalid_email,fix,josiane.mutoni8573example.com
+customers_db,3286,invalid_email,fix,joe.agyemang3286example.com
+customers_db,5333,untidy_customer_name,fix,  MARY ASANTE 
+customers_db,7912,untidy_customer_name,fix,  STANLEY KUSI 
+customers_db,7572,duplicate_customer,drop_duplicate,
+customers_db,1931,duplicate_customer,drop_duplicate,
+feedback_csv,FB-0194,rating_out_of_range,reject,6
+feedback_csv,FB-0111,rating_out_of_range,reject,0
+feedback_csv,FB-0011,rating_out_of_range,reject,0
+feedback_csv,FB-0207,missing_customer_id,reject,
+feedback_csv,FB-0171,missing_customer_id,reject,
+feedback_csv,FB-0134,unparseable_date,reject,not-a-date
+feedback_csv,FB-0155,product_wrong_case,fix,TECNO SPARK 20
+feedback_csv,FB-0017,product_wrong_case,fix,SAMSUNG GALAXY A15
+feedback_csv,FB-0124,exact_duplicate_row,drop_duplicate,
+feedback_csv,FB-0033,exact_duplicate_row,drop_duplicate,
+feedback_csv,FB-0067,exact_duplicate_row,drop_duplicate,

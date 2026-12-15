@@ -1,17 +1,19 @@
 {
   "generated_by": "data-generator/generator/sample_data.py",
   "seed": 42,
+  "currency": "USD",
+  "timezone": "UTC (online ordered_at); POS and internal dates are business dates",
   "date_range": [
     "2026-09-15",
     "2026-12-13"
   ],
   "days": 90,
   "products": [
-    "Widget A",
-    "Widget B",
-    "Gadget X",
-    "Gadget Y",
-    "Service Pro"
+    "Samsung Galaxy A15",
+    "Tecno Spark 20",
+    "HP 250 G9 Laptop",
+    "JBL Flip 6 Speaker",
+    "Anker PowerCore 20000"
   ],
   "regions": [
     "Ghana-Accra",
@@ -23,8 +25,8 @@
     "pos_csv": {
       "rows_in_source": 303,
       "expected_valid_rows": 294,
-      "expected_revenue": 63515.0,
-      "expected_units": 878,
+      "expected_revenue": 101865.0,
+      "expected_units": 581,
       "expected_rejected": 6,
       "expected_fixed": 8,
       "expected_duplicates_dropped": 3
@@ -32,8 +34,8 @@
     "online_api": {
       "rows_in_source": 152,
       "expected_valid_rows": 145,
-      "expected_revenue": 23455.0,
-      "expected_units": 291,
+      "expected_revenue": 37625.0,
+      "expected_units": 219,
       "expected_rejected": 5,
       "expected_fixed": 4,
       "expected_duplicates_dropped": 2
@@ -41,16 +43,25 @@
     "internal_db": {
       "rows_in_source": 102,
       "expected_valid_rows": 95,
-      "expected_revenue": 175900.5,
-      "expected_units": 3161,
+      "expected_revenue": 258795.0,
+      "expected_units": 1726,
       "expected_rejected": 5,
       "expected_fixed": 1,
+      "expected_duplicates_dropped": 2
+    },
+    "customers_db": {
+      "rows_in_source": 302,
+      "expected_valid_rows": 300,
+      "expected_individuals": 260,
+      "expected_businesses": 40,
+      "expected_rejected": 0,
+      "expected_fixed": 4,
       "expected_duplicates_dropped": 2
     },
     "feedback_csv": {
       "rows_in_source": 223,
       "expected_valid_rows": 214,
-      "expected_avg_rating": 3.73,
+      "expected_avg_rating": 3.98,
       "expected_rejected": 6,
       "expected_fixed": 2,
       "expected_duplicates_dropped": 3
@@ -61,8 +72,9 @@
   },
   "totals": {
     "expected_valid_sales": 534,
-    "expected_revenue": 262870.5,
-    "expected_units": 4330,
-    "expected_valid_feedback": 214
+    "expected_revenue": 398285.0,
+    "expected_units": 2526,
+    "expected_valid_feedback": 214,
+    "expected_customers": 300
   }
 }
