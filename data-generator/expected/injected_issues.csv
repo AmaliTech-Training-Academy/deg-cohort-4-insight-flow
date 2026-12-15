@@ -1,0 +1,48 @@
+source,record_id,issue,expected_action,detail
+pos_csv,POS-0074,non_iso_date_format,fix,13/12/2026
+pos_csv,POS-0204,non_iso_date_format,fix,18/09/2026
+pos_csv,POS-0040,non_iso_date_format,fix,26/11/2026
+pos_csv,POS-0156,unparseable_date,reject,
+pos_csv,POS-0086,unparseable_date,reject,
+pos_csv,POS-0294,non_numeric_quantity,reject,
+pos_csv,POS-0127,non_numeric_quantity,reject,
+pos_csv,POS-0298,missing_product,reject,
+pos_csv,POS-0206,missing_product,reject,
+pos_csv,POS-0284,untidy_product_name,fix,'  widget b '
+pos_csv,POS-0175,untidy_product_name,fix,'  gadget y '
+pos_csv,POS-0202,untidy_product_name,fix,'  service pro '
+pos_csv,POS-0073,missing_total,fix,recompute quantity x unit_price
+pos_csv,POS-0042,missing_total,fix,recompute quantity x unit_price
+pos_csv,POS-0268,exact_duplicate_row,drop_duplicate,
+pos_csv,POS-0186,exact_duplicate_row,drop_duplicate,
+pos_csv,POS-0028,exact_duplicate_row,drop_duplicate,
+online_api,ON-0043,missing_shipping_region,reject,
+online_api,ON-0104,missing_shipping_region,reject,
+online_api,ON-0005,unknown_product,reject,Gizmo Z
+online_api,ON-0060,unknown_product,reject,Gizmo Z
+online_api,ON-0061,missing_customer_id,reject,
+online_api,ON-0035,total_mismatch,fix,"sent 382.5, correct 255.0"
+online_api,ON-0057,total_mismatch,fix,"sent 895.5, correct 597.0"
+online_api,ON-0007,region_wrong_case,fix,rwanda-huye
+online_api,ON-0137,region_wrong_case,fix,ghana-accra
+online_api,ON-0048,duplicate_order_id,drop_duplicate,
+online_api,ON-0034,duplicate_order_id,drop_duplicate,
+internal_db,DB-0023,null_product_name,reject,
+internal_db,DB-0062,null_region,reject,
+internal_db,DB-0081,negative_quantity,reject,-23
+internal_db,DB-0079,negative_quantity,reject,-18
+internal_db,DB-0005,future_date,reject,2027-02-09
+internal_db,DB-0072,untrimmed_region,fix,'Ghana-Kumasi  '
+internal_db,DB-0068,duplicate_sale_ref,drop_duplicate,
+internal_db,DB-0017,duplicate_sale_ref,drop_duplicate,
+feedback_csv,FB-0100,rating_out_of_range,reject,7
+feedback_csv,FB-0209,rating_out_of_range,reject,6
+feedback_csv,FB-0008,rating_out_of_range,reject,6
+feedback_csv,FB-0089,missing_customer_id,reject,
+feedback_csv,FB-0103,missing_customer_id,reject,
+feedback_csv,FB-0173,unparseable_date,reject,
+feedback_csv,FB-0037,product_wrong_case,fix,WIDGET A
+feedback_csv,FB-0024,product_wrong_case,fix,GADGET Y
+feedback_csv,FB-0194,exact_duplicate_row,drop_duplicate,
+feedback_csv,FB-0104,exact_duplicate_row,drop_duplicate,
+feedback_csv,FB-0140,exact_duplicate_row,drop_duplicate,

@@ -1,0 +1,68 @@
+{
+  "generated_by": "data-generator/generator/sample_data.py",
+  "seed": 42,
+  "date_range": [
+    "2026-09-15",
+    "2026-12-13"
+  ],
+  "days": 90,
+  "products": [
+    "Widget A",
+    "Widget B",
+    "Gadget X",
+    "Gadget Y",
+    "Service Pro"
+  ],
+  "regions": [
+    "Ghana-Accra",
+    "Ghana-Kumasi",
+    "Rwanda-Kigali",
+    "Rwanda-Huye"
+  ],
+  "sources": {
+    "pos_csv": {
+      "rows_in_source": 303,
+      "expected_valid_rows": 294,
+      "expected_revenue": 63515.0,
+      "expected_units": 878,
+      "expected_rejected": 6,
+      "expected_fixed": 8,
+      "expected_duplicates_dropped": 3
+    },
+    "online_api": {
+      "rows_in_source": 152,
+      "expected_valid_rows": 145,
+      "expected_revenue": 23455.0,
+      "expected_units": 291,
+      "expected_rejected": 5,
+      "expected_fixed": 4,
+      "expected_duplicates_dropped": 2
+    },
+    "internal_db": {
+      "rows_in_source": 102,
+      "expected_valid_rows": 95,
+      "expected_revenue": 175900.5,
+      "expected_units": 3161,
+      "expected_rejected": 5,
+      "expected_fixed": 1,
+      "expected_duplicates_dropped": 2
+    },
+    "feedback_csv": {
+      "rows_in_source": 223,
+      "expected_valid_rows": 214,
+      "expected_avg_rating": 3.73,
+      "expected_rejected": 6,
+      "expected_fixed": 2,
+      "expected_duplicates_dropped": 3
+    },
+    "inventory_csv": {
+      "rows_in_source": 260
+    }
+  },
+  "totals": {
+    "expected_valid_sales": 534,
+    "expected_revenue": 262870.5,
+    "expected_units": 4330,
+    "expected_valid_feedback": 214
+  }
+}
