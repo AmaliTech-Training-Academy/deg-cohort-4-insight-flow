@@ -1,0 +1,4 @@
+sale_id,sale_date,product_id,product_name,region,quantity,unit_price,amount
+S0001,2026-10-01,P01,Rice 5kg,Kigali,2,5000,10000
+S0002,2026-10-01,P02,Milk 1L,Northern,three,1500,4500
+S0003,not-a-date,P03,Cooking Oil 1L,Southern,1,3000,3000
