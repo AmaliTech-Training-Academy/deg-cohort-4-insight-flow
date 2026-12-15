@@ -4,7 +4,6 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from app.core.security import create_access_token
 from app.models import User, UserRole
 
 ME_URL = "/api/auth/me"
@@ -15,11 +14,11 @@ def bearer(token: str) -> dict[str, str]:
 
 
 def test_me_returns_the_logged_in_user(
-    client: TestClient, make_user: Callable[..., User]
+    client: TestClient, make_user: Callable[..., User], token_for: Callable[[User], str]
 ) -> None:
     user = make_user(email="admin@amalitech.com", role=UserRole.ADMIN)
 
-    response = client.get(ME_URL, headers=bearer(create_access_token(user.id)))
+    response = client.get(ME_URL, headers=bearer(token_for(user)))
 
     assert response.status_code == 200
     body = response.json()
@@ -31,11 +30,11 @@ def test_me_returns_the_logged_in_user(
 
 
 def test_me_never_exposes_the_password_hash(
-    client: TestClient, make_user: Callable[..., User]
+    client: TestClient, make_user: Callable[..., User], token_for: Callable[[User], str]
 ) -> None:
     user = make_user()
 
-    response = client.get(ME_URL, headers=bearer(create_access_token(user.id)))
+    response = client.get(ME_URL, headers=bearer(token_for(user)))
 
     assert response.status_code == 200
     assert "password_hash" not in response.json()
@@ -60,20 +59,20 @@ def test_me_without_a_valid_token_returns_401(
 
 
 def test_me_with_token_of_disabled_user_returns_401(
-    client: TestClient, make_user: Callable[..., User]
+    client: TestClient, make_user: Callable[..., User], token_for: Callable[[User], str]
 ) -> None:
     user = make_user(is_active=False)
 
-    response = client.get(ME_URL, headers=bearer(create_access_token(user.id)))
+    response = client.get(ME_URL, headers=bearer(token_for(user)))
 
     assert response.status_code == 401
 
 
 def test_me_with_token_of_deleted_user_returns_401(
-    client: TestClient, make_user: Callable[..., User], db: Session
+    client: TestClient, make_user: Callable[..., User], token_for: Callable[[User], str], db: Session
 ) -> None:
     user = make_user()
-    token = create_access_token(user.id)
+    token = token_for(user)
     db.delete(user)
     db.commit()
 

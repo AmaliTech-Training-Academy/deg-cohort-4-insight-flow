@@ -26,7 +26,7 @@ def test_login_returns_a_refresh_token_tracked_in_the_db(
 
     tokens = login_tokens(client)
 
-    user_id, jti = decode_refresh_token(tokens["refresh_token"])
+    user_id, jti, _ = decode_refresh_token(tokens["refresh_token"])
     assert user_id == user.id
     stored = db.get(RefreshToken, jti)
     assert stored is not None
@@ -46,7 +46,8 @@ def refresh(client: TestClient, refresh_token: str):
 def signed_refresh_token(user_id: int, jti: str, expires_in: timedelta) -> str:
     """A correctly signed refresh token, for cases the DB or expiry must reject."""
     now = datetime.now(UTC)
-    claims = {"sub": str(user_id), "type": "refresh", "jti": jti, "iat": now, "exp": now + expires_in}
+    claims = {"sub": str(user_id), "sid": "some-session", "type": "refresh", "jti": jti}
+    claims |= {"iat": now, "exp": now + expires_in}
     return jwt.encode(claims, get_settings().jwt_secret.get_secret_value(), algorithm="HS256")
 
 
@@ -61,7 +62,7 @@ def test_refresh_rotates_the_token_pair(
     assert response.status_code == 200
     new = response.json()
     assert new["refresh_token"] != old["refresh_token"]
-    _, old_jti = decode_refresh_token(old["refresh_token"])
+    _, old_jti, _ = decode_refresh_token(old["refresh_token"])
     assert db.get(RefreshToken, old_jti).used
     me = client.get("/api/auth/me", headers={"Authorization": f"Bearer {new['access_token']}"})
     assert me.status_code == 200
@@ -95,7 +96,7 @@ def test_revoked_refresh_token_is_rejected(
 ) -> None:
     make_user()
     token = login_tokens(client)["refresh_token"]
-    _, jti = decode_refresh_token(token)
+    _, jti, _ = decode_refresh_token(token)
     db.get(RefreshToken, jti).revoked = True
     db.commit()
 

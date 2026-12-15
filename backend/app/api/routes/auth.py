@@ -7,11 +7,10 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser, get_current_user
-from app.core.security import create_access_token
 from app.db.session import get_db
 from app.models import User
 from app.schemas.auth import RefreshRequest, TokenResponse, UserResponse
-from app.services.auth import authenticate_user, issue_refresh_token, rotate_refresh_token
+from app.services.auth import authenticate_user, rotate_refresh_token, start_session
 
 # Public: no token needed. Keep this list short and deliberate.
 public_router = APIRouter(prefix="/auth", tags=["auth"])
@@ -33,10 +32,8 @@ def login(
             detail="Incorrect email or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    return TokenResponse(
-        access_token=create_access_token(user.id),
-        refresh_token=issue_refresh_token(db, user.id),
-    )
+    access_token, refresh_token = start_session(db, user.id)
+    return TokenResponse(access_token=access_token, refresh_token=refresh_token)
 
 
 @public_router.post("/refresh", response_model=TokenResponse)

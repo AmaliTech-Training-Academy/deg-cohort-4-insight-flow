@@ -52,30 +52,37 @@ def _decode(token: str, expected_type: TokenType, required: list[str]) -> dict[s
         raise TokenError("invalid token") from exc
 
 
-def create_access_token(user_id: int) -> str:
-    """Short-lived token holding only the user id; the role is read from the DB per request."""
+def create_access_token(user_id: int, session_id: str) -> str:
+    """Short-lived token: user id + session id only; role and session status are read from the DB."""
     now = datetime.now(UTC)
     expires_at = now + timedelta(minutes=get_settings().access_token_minutes)
-    return _encode({"sub": str(user_id), "type": "access", "iat": now, "exp": expires_at})
+    return _encode(
+        {"sub": str(user_id), "sid": session_id, "type": "access", "iat": now, "exp": expires_at}
+    )
 
 
 def decode_token(token: str, expected_type: TokenType) -> int:
     """Verify the token and return the user id, or raise TokenError."""
-    return _decode(token, expected_type, ["sub", "type", "iat", "exp"])["sub"]
+    return _decode(token, expected_type, ["sub", "sid", "type", "iat", "exp"])["sub"]
 
 
-def create_refresh_token(user_id: int) -> tuple[str, str, datetime]:
+def decode_access_token(token: str) -> tuple[int, str]:
+    """Verify an access token and return (user_id, session_id), or raise TokenError."""
+    payload = _decode(token, "access", ["sub", "sid", "type", "iat", "exp"])
+    return payload["sub"], str(payload["sid"])
+
+
+def create_refresh_token(user_id: int, session_id: str) -> tuple[str, str, datetime]:
     """Long-lived token used only to get new access tokens. Returns (token, jti, expires_at)."""
     now = datetime.now(UTC)
     jti = str(uuid4())
     expires_at = now + timedelta(days=get_settings().refresh_token_days)
-    token = _encode(
-        {"sub": str(user_id), "type": "refresh", "jti": jti, "iat": now, "exp": expires_at}
-    )
+    claims = {"sub": str(user_id), "sid": session_id, "type": "refresh", "jti": jti}
+    token = _encode(claims | {"iat": now, "exp": expires_at})
     return token, jti, expires_at
 
 
-def decode_refresh_token(token: str) -> tuple[int, str]:
-    """Verify a refresh token and return (user_id, jti), or raise TokenError."""
-    payload = _decode(token, "refresh", ["sub", "type", "jti", "iat", "exp"])
-    return payload["sub"], str(payload["jti"])
+def decode_refresh_token(token: str) -> tuple[int, str, str]:
+    """Verify a refresh token and return (user_id, jti, session_id), or raise TokenError."""
+    payload = _decode(token, "refresh", ["sub", "sid", "type", "jti", "iat", "exp"])
+    return payload["sub"], str(payload["jti"]), str(payload["sid"])
