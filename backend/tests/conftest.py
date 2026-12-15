@@ -18,6 +18,7 @@ from sqlalchemy import create_engine  # noqa: E402
 from sqlalchemy.orm import Session, sessionmaker  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
+from app.core.rate_limit import reset_rate_limits  # noqa: E402
 from app.core.security import hash_password  # noqa: E402
 from app.db.base import Base  # noqa: E402
 from app.db.session import get_db  # noqa: E402
@@ -62,3 +63,9 @@ def make_user(db: Session) -> Callable[..., User]:
         return user
 
     return _make_user
+
+
+@pytest.fixture(autouse=True)
+def _reset_rate_limits() -> None:
+    """Every test starts with fresh login-attempt counters."""
+    reset_rate_limits()
