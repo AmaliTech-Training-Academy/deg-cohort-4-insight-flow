@@ -4,12 +4,15 @@ Rules tested come from Aline's doc, section "CSV upload rules":
 - good rows go to staging, bad rows are rejected with a reason, the run still succeeds
 - missing required column -> whole file rejected with 422
 - not a valid CSV -> 422; file too large -> 413
-- for a finished run, rows_read = rows_accepted + rows_rejected
+- duplicates follow Prince's rules (team decision): an exact duplicate is dropped,
+  and is counted neither as accepted nor as rejected
+  (rows_read = rows_accepted + rows_rejected + duplicates dropped)
 
 CSV columns and the fix / reject / drop rules come from Prince's data generator
 (PR #50: data-generator/files/sample_sales.csv and expected/injected_issues.csv):
     sale_id, date, product, region, quantity, unit_price, customer_id, total
 """
+import json
 from pathlib import Path
 import pytest
 
@@ -115,13 +118,14 @@ def test_ing09_rows_with_bad_types_are_rejected(ingest_csv, data_file):
     assert run["rows_rejected"] == 2
 
 
-def test_ing10_exact_duplicate_row_is_not_stored_twice(ingest_csv, data_file):
-    # Prince's rules: exact_duplicate_row -> drop_duplicate
-    # PENDING Aline/Prince: whether a dropped duplicate counts in rows_rejected.
+def test_ing10_exact_duplicate_row_is_dropped_not_rejected(ingest_csv, data_file):
+    # Prince's rules (team decision): exact_duplicate_row -> drop_duplicate,
+    # counted separately, not as rejected
     response, run = ingest_csv(data_file("pos_sales_duplicates.csv"))
     assert run["status"] == "success"
     assert run["rows_read"] == 3
     assert run["rows_accepted"] == 2, "the duplicate copy must not be accepted"
+    assert run["rows_rejected"] == 0, "a dropped duplicate is not a rejected row"
 
 
 @pytest.mark.parametrize("filename", [
@@ -184,16 +188,23 @@ def test_ing21_fixable_rows_are_accepted_not_rejected(ingest_csv, data_file):
 
 # ---------- Prince's full sample file ----------
 
-PRINCE_SALES = Path(__file__).parents[2] / "data-generator" / "files" / "sample_sales.csv"
+DATA_GENERATOR = Path(__file__).parents[2] / "data-generator"
+PRINCE_SALES = DATA_GENERATOR / "files" / "sample_sales.csv"
+PRINCE_MANIFEST = DATA_GENERATOR / "expected" / "manifest.json"
 
 
 def test_ing22_full_sample_sales_file_matches_manifest(ingest_csv):
-    # expected/manifest.json, pos_csv: 303 rows, 294 valid, 6 rejected, 3 duplicates dropped
-    if not PRINCE_SALES.exists():
+    """Ingest Prince's full POS file; expected numbers are read from his manifest.json,
+    so this test follows automatically if he regenerates the data."""
+    if not (PRINCE_SALES.exists() and PRINCE_MANIFEST.exists()):
         pytest.skip("Waiting for Prince's data generator (PR #50) to be merged")
+    expected = json.loads(PRINCE_MANIFEST.read_text())["sources"]["pos_csv"]
+
     response, run = ingest_csv(PRINCE_SALES)
+
     assert run["status"] == "success"
-    assert run["rows_read"] == 303
-    assert_counts_add_up(run)
-    # PENDING Aline/Prince: whether dropped duplicates count in rows_rejected
-    assert run["rows_rejected"] in (6, 9)
+    assert run["rows_read"] == expected["rows_in_source"]
+    assert run["rows_accepted"] == expected["expected_valid_rows"]
+    assert run["rows_rejected"] == expected["expected_rejected"]
+    dropped = run["rows_read"] - run["rows_accepted"] - run["rows_rejected"]
+    assert dropped == expected["expected_duplicates_dropped"]
