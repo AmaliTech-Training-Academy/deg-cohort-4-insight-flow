@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     database_url: SecretStr
     jwt_secret: SecretStr
     access_token_minutes: int = 15
+    refresh_token_days: int = 7
     cors_origins: list[str] = []
 
 
