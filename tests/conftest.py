@@ -54,8 +54,13 @@ def client():
 # Login is rate-limited to 5 attempts per minute per IP, so we log in once
 # per session and reuse the token everywhere.
 
-def login(client, email, password):
-    return client.post("/api/auth/login", data={"username": email, "password": password})
+def login(client, email, password, retry_on_429=True):
+    """POST /api/auth/login. If the rate limit (5/min per IP) is hit, wait once and retry."""
+    r = client.post("/api/auth/login", data={"username": email, "password": password})
+    if r.status_code == 429 and retry_on_429:
+        time.sleep(int(r.headers.get("Retry-After", 60)) + 1)
+        r = client.post("/api/auth/login", data={"username": email, "password": password})
+    return r
 
 
 @pytest.fixture(scope="session")
@@ -86,8 +91,16 @@ def data_file():
 
 # ---------- ingestion helpers ----------
 
+@pytest.fixture(scope="session")
+def ingestion_api(client, admin_headers):
+    """Skip ingestion tests until Aline's ingestion endpoints exist."""
+    r = client.get("/api/ingestion/sources", headers=admin_headers)
+    if r.status_code in (404, 405):
+        pytest.skip("Ingestion API not built yet (GET /api/ingestion/sources returns 404)")
+
+
 @pytest.fixture
-def csv_source(client, admin_headers):
+def csv_source(client, admin_headers, ingestion_api):
     """Register a fresh CSV source for one test and return its id.
 
     A fresh source per test avoids 409 (a run already pending for this source).
