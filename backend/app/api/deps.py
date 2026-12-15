@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.security import TokenError, decode_token
 from app.db.session import get_db
-from app.models import User
+from app.models import User, UserRole
 
 # Reads "Authorization: Bearer <token>"; tokenUrl makes the Authorize button work in /docs.
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
@@ -36,3 +36,13 @@ def get_current_user(
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+def require_admin(user: CurrentUser) -> User:
+    """Allow only admins. Runs after get_current_user, so 401 comes before 403."""
+    if user.role != UserRole.ADMIN:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
+    return user
+
+
+AdminUser = Annotated[User, Depends(require_admin)]
