@@ -1,4 +1,4 @@
-sale_id,sale_date,product_id,product_name,region,quantity,unit_price,amount
-S0001,2026-10-01,P01,Rice 5kg,Kigali,2,5000,10000
-S0002,2026-10-01,P02,Milk 1L,Northern,three,1500,4500
-S0003,not-a-date,P03,Cooking Oil 1L,Southern,1,3000,3000
+sale_id,date,product,region,quantity,unit_price,customer_id,total
+POS-9001,2026-10-01,Widget A,Rwanda-Kigali,2,40.00,1001,80.00
+POS-9002,2026-10-01,Gadget X,Ghana-Accra,three,120.00,1002,120.00
+POS-9003,not-a-date,Gadget Y,Ghana-Kumasi,3,85.00,1003,255.00

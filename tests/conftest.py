@@ -8,6 +8,7 @@ dashboard does. Start the app first (docker compose up --build), then run:
 
 Settings (environment variables):
     INSIGHTFLOW_BASE_URL   default http://localhost:8000
+    REQUIRE_API            set to 1 in CI: fail (not skip) if the API is down
     ADMIN_EMAIL / ADMIN_PASSWORD, USER_EMAIL / USER_PASSWORD
                            default: the dev accounts from Aline's doc
 
@@ -27,6 +28,8 @@ ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "admin@amalitech.com")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "password123")
 USER_EMAIL = os.getenv("USER_EMAIL", "user@amalitech.com")
 USER_PASSWORD = os.getenv("USER_PASSWORD", "password123")
+# In CI set REQUIRE_API=1 so a missing API fails the run instead of skipping everything.
+REQUIRE_API = os.getenv("REQUIRE_API") == "1"
 
 FINISHED = {"success", "failed"}
 
@@ -40,7 +43,10 @@ def client():
         try:
             c.get("/api/health")
         except httpx.ConnectError:
-            pytest.skip(f"InsightFlow API is not running at {BASE_URL}")
+            msg = f"InsightFlow API is not running at {BASE_URL}"
+            if REQUIRE_API:
+                pytest.fail(msg + " (REQUIRE_API=1, so this is a failure, not a skip)")
+            pytest.skip(msg)
         yield c
 
 

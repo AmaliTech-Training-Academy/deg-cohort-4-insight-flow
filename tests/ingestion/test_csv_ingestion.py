@@ -6,10 +6,11 @@ Rules tested come from Aline's doc, section "CSV upload rules":
 - not a valid CSV -> 422; file too large -> 413
 - for a finished run, rows_read = rows_accepted + rows_rejected
 
-PENDING: required CSV columns come from Prince's sample data generator.
-The files in tests/data/ use the columns below; update them once Prince confirms:
-    sale_id, sale_date, product_id, product_name, region, quantity, unit_price, amount
+CSV columns and the fix / reject / drop rules come from Prince's data generator
+(PR #50: data-generator/files/sample_sales.csv and expected/injected_issues.csv):
+    sale_id, date, product, region, quantity, unit_price, customer_id, total
 """
+from pathlib import Path
 import pytest
 
 pytestmark = pytest.mark.ingestion
@@ -60,7 +61,7 @@ def test_ing04_missing_required_column_rejects_whole_file(ingest_csv, data_file)
     response, run = ingest_csv(data_file("pos_sales_missing_column.csv"))
 
     assert response.status_code == 422, response.text
-    assert "amount" in response.text.lower(), "the error should name the missing column"
+    assert "total" in response.text.lower(), "the error should name the missing column"
 
 
 def test_ing05_non_csv_file_returns_422(ingest_csv, data_file):
@@ -81,7 +82,7 @@ MAX_UPLOAD_MB = 10
 
 def test_ing07_oversized_file_returns_413(ingest_csv, data_file, tmp_path):
     header = data_file("pos_sales_valid.csv").read_text().splitlines()[0]
-    row = "S{:07d},2026-10-01,P01,Rice 5kg,Kigali,2,5000,10000\n"
+    row = "POS-{:07d},2026-10-01,Widget A,Rwanda-Kigali,2,40.00,1001,80.00\n"
     big = tmp_path / "big.csv"
     with big.open("w") as f:
         f.write(header + "\n")
@@ -95,7 +96,8 @@ def test_ing07_oversized_file_returns_413(ingest_csv, data_file, tmp_path):
 
 # ---------- bad rows rejected, run still succeeds ----------
 
-def test_ing08_row_with_missing_value_is_rejected_others_accepted(ingest_csv, data_file):
+def test_ing08_row_with_missing_product_is_rejected_others_accepted(ingest_csv, data_file):
+    # Prince's rules: missing_product -> reject
     response, run = ingest_csv(data_file("pos_sales_missing_value.csv"))
 
     assert run["status"] == "success"
@@ -105,7 +107,7 @@ def test_ing08_row_with_missing_value_is_rejected_others_accepted(ingest_csv, da
 
 
 def test_ing09_rows_with_bad_types_are_rejected(ingest_csv, data_file):
-    # one row has quantity "three", one has sale_date "not-a-date"
+    # Prince's rules: non_numeric_quantity -> reject, unparseable_date -> reject
     response, run = ingest_csv(data_file("pos_sales_bad_types.csv"))
 
     assert run["status"] == "success"
@@ -113,12 +115,13 @@ def test_ing09_rows_with_bad_types_are_rejected(ingest_csv, data_file):
     assert run["rows_rejected"] == 2
 
 
-@pytest.mark.skip(reason="PENDING Prince: duplicate-row handling not agreed yet")
-def test_ing10_duplicate_rows_are_handled(ingest_csv, data_file):
+def test_ing10_exact_duplicate_row_is_not_stored_twice(ingest_csv, data_file):
+    # Prince's rules: exact_duplicate_row -> drop_duplicate
+    # PENDING Aline/Prince: whether a dropped duplicate counts in rows_rejected.
     response, run = ingest_csv(data_file("pos_sales_duplicates.csv"))
     assert run["status"] == "success"
-    assert run["rows_accepted"] == 2  # expected if duplicates are dropped
-    assert run["rows_rejected"] == 1
+    assert run["rows_read"] == 3
+    assert run["rows_accepted"] == 2, "the duplicate copy must not be accepted"
 
 
 @pytest.mark.parametrize("filename", [
@@ -145,7 +148,7 @@ def test_ing12_path_like_filename_is_harmless(ingest_csv, data_file):
 def test_ing13_formula_injection_is_neutralised(ingest_csv, data_file, tmp_path):
     header = data_file("pos_sales_valid.csv").read_text().splitlines()[0]
     f = tmp_path / "formula.csv"
-    f.write_text(header + "\nS0001,2026-10-01,P01,=HYPERLINK(\"http://evil\"),Kigali,2,5000,10000\n")
+    f.write_text(header + "\nPOS-9001,2026-10-01,=HYPERLINK(\"http://evil\"),Rwanda-Kigali,2,40.00,1001,80.00\n")
     response, run = ingest_csv(f)
     assert run["status"] == "success"
     # TODO: check the stored value is neutralised or the row is flagged
@@ -161,9 +164,36 @@ def test_ing14_second_run_while_first_is_running_returns_409(
     header = data_file("pos_sales_valid.csv").read_text().splitlines()[0]
     f = tmp_path / "slow.csv"
     f.write_text(header + "\n" + "".join(
-        f"S{i:07d},2026-10-01,P01,Rice 5kg,Kigali,2,5000,10000\n" for i in range(50_000)))
+        f"POS-{i:07d},2026-10-01,Widget A,Rwanda-Kigali,2,40.00,1001,80.00\n" for i in range(50_000)))
 
     first = upload_csv(client, admin_headers, csv_source, f)
     assert first.status_code == 202, first.text
     second = upload_csv(client, admin_headers, csv_source, data_file("pos_sales_valid.csv"))
     assert second.status_code == 409, second.text
+
+
+# ---------- fixable rows (from Prince's injected issues) ----------
+
+def test_ing21_fixable_rows_are_accepted_not_rejected(ingest_csv, data_file):
+    # non_iso_date_format -> fix, untidy_product_name -> fix, missing_total -> fix
+    response, run = ingest_csv(data_file("pos_sales_fixable.csv"))
+    assert run["status"] == "success"
+    assert run["rows_accepted"] == 3
+    assert run["rows_rejected"] == 0
+
+
+# ---------- Prince's full sample file ----------
+
+PRINCE_SALES = Path(__file__).parents[2] / "data-generator" / "files" / "sample_sales.csv"
+
+
+def test_ing22_full_sample_sales_file_matches_manifest(ingest_csv):
+    # expected/manifest.json, pos_csv: 303 rows, 294 valid, 6 rejected, 3 duplicates dropped
+    if not PRINCE_SALES.exists():
+        pytest.skip("Waiting for Prince's data generator (PR #50) to be merged")
+    response, run = ingest_csv(PRINCE_SALES)
+    assert run["status"] == "success"
+    assert run["rows_read"] == 303
+    assert_counts_add_up(run)
+    # PENDING Aline/Prince: whether dropped duplicates count in rows_rejected
+    assert run["rows_rejected"] in (6, 9)
