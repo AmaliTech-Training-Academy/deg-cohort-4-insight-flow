@@ -9,3 +9,56 @@ os.environ["DATABASE_URL"] = "postgresql+psycopg://test:test@localhost:5432/test
 os.environ["JWT_SECRET"] = "test-secret-that-is-long-enough-for-hs256-signing"
 os.environ["ACCESS_TOKEN_MINUTES"] = "15"
 os.environ["CORS_ORIGINS"] = '["http://testserver"]'
+
+from collections.abc import Callable, Iterator  # noqa: E402
+
+import pytest  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+from sqlalchemy import create_engine  # noqa: E402
+from sqlalchemy.orm import Session, sessionmaker  # noqa: E402
+from sqlalchemy.pool import StaticPool  # noqa: E402
+
+from app.core.security import hash_password  # noqa: E402
+from app.db.base import Base  # noqa: E402
+from app.db.session import get_db  # noqa: E402
+from app.main import app  # noqa: E402
+from app.models import User, UserRole  # noqa: E402
+
+
+@pytest.fixture
+def db() -> Iterator[Session]:
+    """A fresh in-memory database per test (StaticPool keeps one shared connection)."""
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
+    Base.metadata.create_all(engine)
+    with sessionmaker(bind=engine)() as session:
+        yield session
+    engine.dispose()
+
+
+@pytest.fixture
+def client(db: Session) -> Iterator[TestClient]:
+    """Test client whose routes use the test database."""
+    app.dependency_overrides[get_db] = lambda: db
+    with TestClient(app) as test_client:
+        yield test_client
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def make_user(db: Session) -> Callable[..., User]:
+    def _make_user(
+        email: str = "user@amalitech.com",
+        password: str = "password123",
+        role: UserRole = UserRole.USER,
+        is_active: bool = True,
+    ) -> User:
+        user = User(
+            email=email, password_hash=hash_password(password), role=role, is_active=is_active
+        )
+        db.add(user)
+        db.commit()
+        return user
+
+    return _make_user
