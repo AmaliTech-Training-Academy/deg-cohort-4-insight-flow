@@ -18,7 +18,7 @@ from sqlalchemy import create_engine  # noqa: E402
 from sqlalchemy.orm import Session, sessionmaker  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
-from app.core.security import hash_password  # noqa: E402
+from app.core.security import create_access_token, hash_password  # noqa: E402
 from app.db.base import Base  # noqa: E402
 from app.db.session import get_db  # noqa: E402
 from app.main import app  # noqa: E402
@@ -62,3 +62,13 @@ def make_user(db: Session) -> Callable[..., User]:
         return user
 
     return _make_user
+
+
+@pytest.fixture
+def token_for() -> Callable[[User], str]:
+    """An access token for the given user."""
+
+    def _token_for(user: User) -> str:
+        return create_access_token(user.id)
+
+    return _token_for
