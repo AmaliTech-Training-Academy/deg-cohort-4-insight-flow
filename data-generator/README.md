@@ -8,8 +8,6 @@ Owner: Prince Dushimimana (Data Engineer C: Data Quality & Sample Data)
 data-generator/
 ├── README.md                  this file
 ├── requirements.txt           Faker (pinned, so every laptop gets the same data)
-├── docker-compose.yml         the source database (postgres-source)
-├── .env.example               settings for the source database (copy to .env)
 ├── generator/
 │   └── sample_data.py         the generator
 ├── files/                     CSV files (generated)
@@ -17,7 +15,7 @@ data-generator/
 │   ├── sample_sales.csv       Source 1: POS sales
 │   ├── sample_feedback.csv    customer feedback
 │   └── inventory.csv          weekly stock per product and region
-├── source_db/                 loaded by postgres-source on first start
+├── source_db/                 loaded by the postgres-source service on first start
 │   ├── 01-schema.sql          tables (written by hand)
 │   ├── 02-seed-internal-sales.sql   Source 3: bulk business sales (generated)
 │   ├── 03-seed-online-orders.sql    Source 2: online orders (generated)
@@ -148,7 +146,7 @@ Standardising product names: trim, then match **case-insensitively** to `product
 | Internal DB | region with trailing spaces | fix |
 | Internal DB | duplicate `sale_ref` | drop_duplicate |
 | Customers | email without `@` | fix (set email to NULL, keep the customer) |
-| Customers | untidy name (`"  JEAN UWIMANA "`) | fix (trim, title case) |
+| Customers | untidy name (`"  MARY ASANTE "`) | fix (trim, title case) |
 | Customers | duplicate `customer_id` | drop_duplicate |
 | Feedback | rating outside 1-5 | reject |
 | Feedback | missing customer id | reject |
@@ -172,30 +170,38 @@ rejected, fixed or dropped.
 
 ## Running the source database (Docker)
 
-The source database has its own compose file, `data-generator/docker-compose.yml`.
-The root `docker-compose.yml` is not changed. Run everything from the repo root.
+The source database is the `postgres-source` service in the root `docker-compose.yml`.
+It is a separate container from the app database (`postgres`), so source data and app
+data never mix. Its settings are the `SOURCE_DB_*` lines in the root `.env`
+(see `.env.example`). Run everything from the repo root.
 
 ```bash
-cp data-generator/.env.example data-generator/.env           # once: set your own password
-docker compose -f data-generator/docker-compose.yml up -d
+docker compose up -d postgres-source
 docker exec insightflow-source-db psql -U source_user -d insightflow_source -c "SELECT count(*) FROM internal_sales;"
 # expected: internal_sales 102, customers 302, online_store.orders 152 (including deliberate duplicates)
 ```
 
 | Setting | Value |
 |---|---|
-| Container | `insightflow-source-db` |
-| Database / user / password | `SOURCE_DB_NAME` / `SOURCE_DB_USER` / `SOURCE_DB_PASSWORD` in `data-generator/.env` |
-| From your laptop | `localhost:5434` |
-| From another container | `postgres-source:5432`, **only** for containers on the same Docker network. Services in the root stack cannot reach it until the two stacks are linked (for example with `include:`; a separate decision with DevOps). |
+| Service / container | `postgres-source` / `insightflow-source-db` |
+| Database / user / password | `SOURCE_DB_NAME` / `SOURCE_DB_USER` / `SOURCE_DB_PASSWORD` in the root `.env` |
+| From your laptop | `localhost:5434` (`SOURCE_DB_HOST_PORT`) |
+| From another service in the stack (e.g. backend) | `postgres-source:5432` |
+
+If a `.env` has no `SOURCE_DB_*` lines, the service still starts: it uses `source_user`,
+`insightflow_source`, port 5434 and the `POSTGRES_PASSWORD`. Nothing depends on this
+service, so `postgres`, `redis` and `backend` behave exactly as before.
 
 Postgres loads `source_db/*.sql` only on the **first** start (empty volume).
 
 ## Resetting the source database
 
-After pulling new seed files (this only affects the source database):
+After pulling new seed files (this only affects the source database, not the app database):
 
 ```bash
-docker compose -f data-generator/docker-compose.yml down -v
-docker compose -f data-generator/docker-compose.yml up -d
+docker compose rm -s -f -v postgres-source
+docker volume rm deg-cohort-4-insight-flow_source_data   # check the name: docker volume ls
+docker compose up -d postgres-source
 ```
+
+Do not use `docker compose down -v` for this: it also deletes the app database and Redis data.
