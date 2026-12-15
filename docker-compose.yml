@@ -17,6 +17,24 @@ services:
       timeout: 5s
       retries: 5
 
+  data-postgres:
+    image: postgres:16-alpine
+    container_name: insightflow-postgres_data
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DATA_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${DATA_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${DATA_POSTGRES_DB}
+    ports:
+      - "${DATA_POSTGRES_HOST_PORT:-5434}:5432"
+    volumes:
+      - data_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   redis:
     image: redis:7-alpine
     container_name: insightflow-redis
@@ -54,4 +72,5 @@ services:
 
 volumes:
   postgres_data:
+  data_postgres_data:
   redis_data:
