@@ -6,15 +6,21 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
+from app.api.deps import CurrentUser, get_current_user
 from app.core.security import create_access_token
 from app.db.session import get_db
-from app.schemas.auth import TokenResponse
+from app.models import User
+from app.schemas.auth import TokenResponse, UserResponse
 from app.services.auth import authenticate_user
 
-router = APIRouter(prefix="/auth", tags=["auth"])
+# Public: no token needed. Keep this list short and deliberate.
+public_router = APIRouter(prefix="/auth", tags=["auth"])
+
+# Protected: every route added here requires a valid access token.
+router = APIRouter(prefix="/auth", tags=["auth"], dependencies=[Depends(get_current_user)])
 
 
-@router.post("/login", response_model=TokenResponse)
+@public_router.post("/login", response_model=TokenResponse)
 def login(
     form: Annotated[OAuth2PasswordRequestForm, Depends()],
     db: Annotated[Session, Depends(get_db)],
@@ -28,3 +34,9 @@ def login(
             headers={"WWW-Authenticate": "Bearer"},
         )
     return TokenResponse(access_token=create_access_token(user.id))
+
+
+@router.get("/me", response_model=UserResponse)
+def me(user: CurrentUser) -> User:
+    """The logged-in user's profile."""
+    return user
