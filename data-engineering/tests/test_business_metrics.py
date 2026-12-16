@@ -115,6 +115,53 @@ def test_revenue_shares_add_up_to_exactly_100():
     assert sorted(shares) == [33.3, 33.3, 33.4]
 
 
+def test_country_filter(sales):
+    # Rwanda = Kigali 20 + Huye 50 (12-01) and Kigali 30 (12-03); Ghana-Accra excluded
+    r = bm.daily_revenue(sales, country="Rwanda")
+    assert r["values"] == [70.0, 0.0, 30.0]
+    assert r["filters"]["country"] == "Rwanda"
+    assert bm.top_products(sales, country="Ghana")["labels"] == ["Gadget X"]
+
+
+def test_country_comes_from_warehouse_column_when_present(sales):
+    s = sales.assign(country="Elsewhere")          # warehouse rows carry dim_region.country
+    assert bm.daily_revenue(s, country="Rwanda")["summary"]["total_revenue"] == 0.0
+    assert bm.daily_revenue(s, country="Elsewhere")["summary"]["total_revenue"] == 110.0
+
+
+def test_regional_rows_include_country(sales):
+    rows = {r["region"]: r for r in bm.regional_comparison(sales)["rows"]}
+    assert rows["Rwanda-Kigali"]["country"] == "Rwanda"
+    assert rows["Ghana-Accra"]["country"] == "Ghana"
+
+
+def test_comparison_by_country(sales):
+    r = bm.regional_comparison(sales, level="country")
+    assert r["labels"] == ["Rwanda", "Ghana"]       # 100 vs 10
+    assert r["values"] == [100.0, 10.0]
+    assert [x["revenue_share_percent"] for x in r["rows"]] == [90.9, 9.1]
+    assert r["summary"]["top_country_by_revenue"] == "Rwanda"
+    assert r["filters"]["level"] == "country"
+
+
+def test_monthly_breakdown_for_grouped_bars():
+    sales = pd.DataFrame([
+        ("2026-10-05", "Widget A", "Ghana-Accra", 1, 10.0),
+        ("2026-12-01", "Widget A", "Ghana-Kumasi", 2, 10.0),
+        ("2026-12-02", "Widget A", "Rwanda-Huye", 3, 10.0),
+    ], columns=["date", "product", "region", "quantity", "unit_price"])
+    m = bm.regional_comparison(sales, level="country")["monthly"]
+    assert m["labels"] == ["2026-10", "2026-11", "2026-12"]   # empty November kept as 0
+    # Ghana 30 = Rwanda 30 -> tie broken by name A-Z
+    assert m["series"] == [{"name": "Ghana", "values": [10.0, 0.0, 20.0]},
+                           {"name": "Rwanda", "values": [0.0, 0.0, 30.0]}]
+
+
+def test_comparison_rejects_bad_level(sales):
+    with pytest.raises(ValueError):
+        bm.regional_comparison(sales, level="city")
+
+
 def test_missing_column_is_clear_error():
     with pytest.raises(ValueError, match="missing columns"):
         bm.daily_revenue(pd.DataFrame({"date": ["2026-12-01"]}))

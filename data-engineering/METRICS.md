@@ -17,6 +17,7 @@ If a formula changes, update this file in the same pull request.
 | Region filter | Exact match on the region name, e.g. `Rwanda-Kigali`. |
 | Rounding | Money is rounded to 2 decimals, ratings to 2, percentages to 1. Rounding happens **after** summing. |
 | Revenue shares | Rounded with the largest-remainder method so the regions **always add up to exactly 100.0 %**. A single share can therefore differ by 0.1 from plain rounding, so compare individual shares with a tolerance of ±0.1. |
+| Country | `Ghana` or `Rwanda`. From `dim_region.country` in the warehouse; for CSV data it is taken from the region name (`Ghana-Accra` → `Ghana`). The `country` filter works wherever `region` does. |
 | Region filter scope | Applies to daily revenue, top products and inventory turnover. **Not** to satisfaction (feedback has no region; the response then shows `"region": null`). Regional comparison always shows all regions. |
 | Default date range | Without `start_date`/`end_date`, daily revenue runs from the first to the last day **that has sales**. To be sure to get all 90 days, pass both dates. |
 
@@ -62,6 +63,10 @@ One row per region (sorted by revenue, highest first):
 | `inventory_turnover` | as in metric 4, only if inventory data is available |
 
 > `fact_feedback` has no region (the source data has none), so satisfaction is not part of the regional comparison.
+
+### By country and by month (US-11)
+- `level=country` groups the same fields by country instead of region (Ghana vs Rwanda). Shares again add up to exactly 100.0.
+- `monthly`: revenue per calendar month (`YYYY-MM`) per region or country = Σ quantity × unit_price for that month. Months with no sales show 0.
 
 ## Where the data comes from (warehouse)
 | Metric input | Warehouse source |
