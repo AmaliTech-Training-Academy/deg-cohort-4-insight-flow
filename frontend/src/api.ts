@@ -80,6 +80,76 @@ export async function getCurrentUser(): Promise<CurrentUser> {
   return await response.json()
 }
 
+// --- Shared helper for logged-in requests ---
+
+// Thrown when an endpoint doesn't exist yet on the backend (404 or 405).
+export class NotAvailableError extends Error {}
+
+// Sends a request with the login token and turns common problems into clear errors.
+async function authorizedFetch(
+  path: string,
+  method: string,
+  body?: BodyInit,
+  contentType?: string,
+): Promise<Response> {
+  const headers: Record<string, string> = { Authorization: 'Bearer ' + getToken() }
+  if (contentType) {
+    headers['Content-Type'] = contentType
+  }
+
+  let response: Response
+  try {
+    response = await fetch(API_URL + path, { method, headers, body })
+  } catch {
+    throw new Error('Cannot reach the server. Is the backend running?')
+  }
+
+  if (response.status === 401) {
+    clearToken()
+    throw new SessionExpiredError('Your session has expired. Please log in again.')
+  }
+  if (response.status === 403) {
+    throw new Error('You do not have permission to do this.')
+  }
+  if (response.status === 404 || response.status === 405) {
+    throw new NotAvailableError('This feature is not available on the server yet.')
+  }
+  return response
+}
+
+// --- Data sources (admin only, US-04) ---
+
+export type DataSource = {
+  id: number
+  name: string
+  type: string
+}
+
+export async function listSources(): Promise<DataSource[]> {
+  const response = await authorizedFetch('/api/ingestion/sources', 'GET')
+  if (!response.ok) {
+    throw new Error('Could not load data sources.')
+  }
+  return await response.json()
+}
+
+export async function createSource(name: string, type: string): Promise<DataSource> {
+  const body = JSON.stringify({ name: name, type: type, config: {} })
+  const response = await authorizedFetch(
+    '/api/ingestion/sources',
+    'POST',
+    body,
+    'application/json',
+  )
+  if (response.status === 422) {
+    throw new Error('Please check the name and type.')
+  }
+  if (!response.ok) {
+    throw new Error('Could not add the data source.')
+  }
+  return await response.json()
+}
+
 // --- Logout ---
 
 // Tells the backend to end this session, then forgets the token.
