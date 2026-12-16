@@ -10,6 +10,8 @@ import {
   fakeDailyRevenue,
   fakeTopProducts,
   fakeRevenueByRegion,
+  FIRST_DAY,
+  LAST_DAY,
 } from './fakeData'
 import { filterByDateRange, filterByRegion } from './filterData'
 
@@ -17,8 +19,8 @@ function App() {
   const summary = fakeSummary
 
   // The filter values the user has picked. Each one starts with a default.
-  const [startDate, setStartDate] = useState('2026-12-08')
-  const [endDate, setEndDate] = useState('2026-12-14')
+  const [startDate, setStartDate] = useState(FIRST_DAY)
+  const [endDate, setEndDate] = useState(LAST_DAY)
   const [region, setRegion] = useState('All')
 
   // Recalculated every time a filter changes.

@@ -21,18 +21,30 @@ export type ChartData = {
   values: number[]
 }
 
-export const fakeDailyRevenue: ChartData = {
-  labels: [
-    '2026-12-08',
-    '2026-12-09',
-    '2026-12-10',
-    '2026-12-11',
-    '2026-12-12',
-    '2026-12-13',
-    '2026-12-14',
-  ],
-  values: [15200, 17800, 16100, 19400, 21000, 18300, 17600],
+// 90 days of revenue, from 2026-09-16 to 2026-12-14 (US-08).
+// Built with a loop and a fixed pattern (no random numbers), so the chart looks the same every time.
+function makeDailyRevenue(): ChartData {
+  const labels: string[] = []
+  const values: number[] = []
+  const firstDay = new Date(Date.UTC(2026, 8, 16)) // months count from 0, so 8 = September
+
+  for (let i = 0; i < 90; i++) {
+    const day = new Date(firstDay)
+    day.setUTCDate(firstDay.getUTCDate() + i)
+    labels.push(day.toISOString().slice(0, 10)) // "YYYY-MM-DD"
+
+    // Slow growth over time, plus a weekly up-and-down pattern.
+    values.push(14000 + i * 60 + (i % 7) * 700)
+  }
+
+  return { labels, values }
 }
+
+export const fakeDailyRevenue: ChartData = makeDailyRevenue()
+
+// The first and last day of the sample data, used as the default date filter.
+export const FIRST_DAY = fakeDailyRevenue.labels[0]
+export const LAST_DAY = fakeDailyRevenue.labels[fakeDailyRevenue.labels.length - 1]
 
 export const fakeTopProducts: ChartData = {
   labels: ['Laptop', 'Phone', 'Headphones', 'Monitor', 'Keyboard'],
