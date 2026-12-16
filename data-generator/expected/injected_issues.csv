@@ -1,54 +1,46 @@
-source,record_id,issue,expected_action,detail
-pos_csv,POS-0069,non_iso_date_format,fix,18/10/2026
-pos_csv,POS-0176,non_iso_date_format,fix,16/10/2026
-pos_csv,POS-0251,non_iso_date_format,fix,09/10/2026
-pos_csv,POS-0186,unparseable_date,reject,not-a-date
-pos_csv,POS-0098,unparseable_date,reject,not-a-date
-pos_csv,POS-0086,non_numeric_quantity,reject,three
-pos_csv,POS-0211,non_numeric_quantity,reject,three
-pos_csv,POS-0010,missing_product,reject,
-pos_csv,POS-0120,missing_product,reject,
-pos_csv,POS-0119,untidy_product_name,fix,  tecno spark 20 
-pos_csv,POS-0070,untidy_product_name,fix,  samsung galaxy a15 
-pos_csv,POS-0113,untidy_product_name,fix,  tecno spark 20 
-pos_csv,POS-0013,missing_total,fix,recompute quantity x unit_price
-pos_csv,POS-0271,missing_total,fix,recompute quantity x unit_price
-pos_csv,POS-0092,exact_duplicate_row,drop_duplicate,
-pos_csv,POS-0066,exact_duplicate_row,drop_duplicate,
-pos_csv,POS-0199,exact_duplicate_row,drop_duplicate,
-online_api,ON-0015,missing_shipping_region,reject,
-online_api,ON-0086,missing_shipping_region,reject,
-online_api,ON-0092,unknown_product,reject,iPhone 15 Pro
-online_api,ON-0114,unknown_product,reject,iPhone 15 Pro
-online_api,ON-0110,missing_customer_id,reject,
-online_api,ON-0032,total_mismatch,fix,"sent 67.5, correct 45.0"
-online_api,ON-0060,total_mismatch,fix,"sent 360.0, correct 240.0"
-online_api,ON-0003,region_wrong_case,fix,rwanda-kigali
-online_api,ON-0103,region_wrong_case,fix,rwanda-kigali
-online_api,ON-0016,duplicate_order_id,drop_duplicate,
-online_api,ON-0083,duplicate_order_id,drop_duplicate,
-internal_db,DB-0072,null_product_name,reject,
-internal_db,DB-0050,null_region,reject,
-internal_db,DB-0047,negative_quantity,reject,-24
-internal_db,DB-0055,negative_quantity,reject,-27
-internal_db,DB-0020,date_after_dataset_end,reject,2099-01-01
-internal_db,DB-0038,untrimmed_region,fix,Rwanda-Huye  
-internal_db,DB-0092,duplicate_sale_ref,drop_duplicate,
-internal_db,DB-0017,duplicate_sale_ref,drop_duplicate,
-customers_db,8573,invalid_email,fix,josiane.mutoni8573example.com
-customers_db,3286,invalid_email,fix,joe.agyemang3286example.com
-customers_db,5333,untidy_customer_name,fix,  MARY ASANTE 
-customers_db,7912,untidy_customer_name,fix,  STANLEY KUSI 
-customers_db,7572,duplicate_customer,drop_duplicate,
-customers_db,1931,duplicate_customer,drop_duplicate,
-feedback_csv,FB-0194,rating_out_of_range,reject,6
-feedback_csv,FB-0111,rating_out_of_range,reject,0
-feedback_csv,FB-0011,rating_out_of_range,reject,0
-feedback_csv,FB-0207,missing_customer_id,reject,
-feedback_csv,FB-0171,missing_customer_id,reject,
-feedback_csv,FB-0134,unparseable_date,reject,not-a-date
-feedback_csv,FB-0155,product_wrong_case,fix,TECNO SPARK 20
-feedback_csv,FB-0017,product_wrong_case,fix,SAMSUNG GALAXY A15
-feedback_csv,FB-0124,exact_duplicate_row,drop_duplicate,
-feedback_csv,FB-0033,exact_duplicate_row,drop_duplicate,
-feedback_csv,FB-0067,exact_duplicate_row,drop_duplicate,
+source_name,source_record_id,rule,expected_action,detail
+pos_csv,S000269,date_format,fix,09/10/2026
+pos_csv,S000253,date_format,fix,19/10/2026
+pos_csv,S000069,date_format,fix,08/11/2026
+pos_csv,S000261,invalid_date,reject,not-a-date
+pos_csv,S000241,invalid_date,reject,not-a-date
+pos_csv,S000141,invalid_number,reject,three
+pos_csv,S000100,invalid_number,reject,three
+pos_csv,S000058,missing_value,reject,product_code
+pos_csv,S000173,missing_value,reject,product_code
+pos_csv,S000086,unknown_code,reject,GH-XXX
+pos_csv,S000242,out_of_range,reject,-24.50
+pos_csv,S000136,missing_value,reject,customer_id
+pos_csv,S000099,code_format,fix, p003 
+pos_csv,S000008,code_format,fix, p001 
+pos_csv,S000180,code_format,fix, p001 
+pos_csv,S000160,duplicate,reject,second copy of the row
+pos_csv,S000306,duplicate,reject,second copy of the row
+pos_csv,S000105,duplicate,reject,second copy of the row
+orders_api,O000058,missing_value,reject,region_code key missing
+orders_api,O000171,missing_value,reject,region_code key missing
+orders_api,O000152,unknown_code,reject,P999
+orders_api,O000045,unknown_code,reject,P999
+orders_api,O000099,out_of_range,reject,quantity 0
+orders_api,O000081,out_of_range,reject,customer_id 123
+orders_api,O000183,date_out_of_range,reject,2099-01-01
+orders_api,O000078,code_format,fix,gh-acc
+orders_api,O000033,code_format,fix,gh-kum
+orders_api,O000048,duplicate,reject,order sent twice
+orders_api,O000001,duplicate,reject,order sent twice
+feedback_csv,F000098,out_of_range,reject,rating 0
+feedback_csv,F000102,out_of_range,reject,rating 10
+feedback_csv,F000211,out_of_range,reject,rating 6
+feedback_csv,F000139,missing_value,reject,customer_id
+feedback_csv,F000057,missing_value,reject,customer_id
+feedback_csv,F000035,invalid_date,reject,not-a-date
+feedback_csv,F000197,code_format,fix,in-store
+feedback_csv,F000105,code_format,fix,online
+feedback_csv,F000212,duplicate,reject,second copy of the row
+feedback_csv,F000213,duplicate,reject,second copy of the row
+feedback_csv,F000146,duplicate,reject,second copy of the row
+inventory_db,2026-12-01|P003|GH-ACC,out_of_range,reject,-63
+inventory_db,2026-09-22|P004|GH-KUM,missing_value,reject,unit_cost
+inventory_db,2026-09-15|P005|GH-ACC,unknown_code,reject,P005 is not a stocked product
+inventory_db,2026-11-03|P004|GH-ACC,duplicate,reject,second copy of the snapshot
+inventory_db,2026-11-24|P004|GH-KUM,duplicate,reject,second copy of the snapshot
