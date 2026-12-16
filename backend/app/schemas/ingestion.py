@@ -17,3 +17,29 @@ class UploadResponse(BaseModel):
     size_bytes: int
     row_count: int
     uploaded_at: datetime
+
+
+class RunStarted(BaseModel):
+    """Returned at once when a run is triggered; poll GET /runs/{run_id} for progress."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    run_id: uuid.UUID
+    status: str
+
+
+class RunResponse(BaseModel):
+    """A pipeline run and the raw rows it stored per source."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    run_id: uuid.UUID
+    status: str
+    triggered_by: int
+    started_at: datetime
+    finished_at: datetime | None
+    pos_sales_rows: int | None
+    online_orders_rows: int | None
+    feedback_rows: int | None
+    inventory_rows: int | None
+    error_message: str | None
