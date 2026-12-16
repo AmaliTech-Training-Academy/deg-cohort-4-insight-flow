@@ -1,0 +1,70 @@
+"""Admin-only ingestion: upload CSV files, trigger a pipeline run, follow its status."""
+
+import uuid
+from typing import Annotated
+
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Path, UploadFile, status
+from sqlalchemy.orm import Session
+
+from app.api.deps import AdminUser, require_admin
+from app.connectors.csv_connector import FileTooLargeError, InvalidCsvError
+from app.db.session import get_db
+from app.models import PipelineRun, UploadedFile
+from app.models.uploaded_file import UPLOAD_KINDS
+from app.schemas.ingestion import RunResponse, RunStarted, UploadResponse
+from app.services.ingestion import RunActiveError, ingest_all, save_upload, start_run
+
+# Every route here requires a logged-in ADMIN (401 without a token, 403 for a USER).
+router = APIRouter(
+    prefix="/ingestion", tags=["ingestion"], dependencies=[Depends(require_admin)]
+)
+
+DbSession = Annotated[Session, Depends(get_db)]
+
+# Listed in the API schema so /docs offers a dropdown. Kept as str (not Literal) so
+# an unknown kind still gets the documented 404 instead of FastAPI's 422.
+UploadKind = Annotated[
+    str, Path(description="Which CSV source", json_schema_extra={"enum": list(UPLOAD_KINDS)})
+]
+
+
+@router.post(
+    "/uploads/{kind}", response_model=UploadResponse, status_code=status.HTTP_201_CREATED
+)
+def upload_csv(kind: UploadKind, file: UploadFile, db: DbSession, admin: AdminUser) -> UploadedFile:
+    """Check a POS sales or feedback CSV file and save it for the next pipeline run."""
+    if kind not in UPLOAD_KINDS:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Unknown upload kind")
+    try:
+        return save_upload(db, kind, file.filename, file.file, admin)
+    except FileTooLargeError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE, detail=str(exc)
+        ) from None
+    except InvalidCsvError as exc:
+        # Our own check messages only (never file content), e.g. "Missing required columns: x".
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
+        ) from None
+
+
+@router.post("/runs", response_model=RunStarted, status_code=status.HTTP_202_ACCEPTED)
+def trigger_run(db: DbSession, admin: AdminUser, background: BackgroundTasks) -> PipelineRun:
+    """Start a pipeline run. Answers at once; ingestion continues in the background."""
+    try:
+        run = start_run(db, admin)
+    except RunActiveError:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail="A pipeline run is already active"
+        ) from None
+    background.add_task(ingest_all, run.run_id)
+    return run
+
+
+@router.get("/runs/{run_id}", response_model=RunResponse)
+def get_run(run_id: uuid.UUID, db: DbSession) -> PipelineRun:
+    """One run's status and the raw rows it stored per source."""
+    run = db.get(PipelineRun, run_id)
+    if run is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Run not found")
+    return run

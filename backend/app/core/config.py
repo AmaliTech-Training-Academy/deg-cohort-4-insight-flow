@@ -19,10 +19,41 @@ class Settings(BaseSettings):
     database_url: SecretStr
     jwt_secret: SecretStr
     access_token_minutes: int = 15
+    refresh_token_days: int = 7
     cors_origins: list[str] = []
+    # Host names the API answers to (Host header, port ignored). "backend" is the
+    # Docker Compose service name. Production must list its real domain(s).
+    allowed_hosts: list[str] = ["localhost", "127.0.0.1", "backend"]
+    # Online orders feed (US-02): a JSON file of order objects. Empty = orders are
+    # not ingested. Set by whoever runs the server, never by a request.
+    orders_json_path: Path | None = None
+
+
+MIN_PROD_SECRET_LENGTH = 32
+PLACEHOLDER_SECRETS = {"change-me", "changeme", "secret", "jwt-secret"}
+
+
+def check_production_settings(settings: Settings) -> None:
+    """Refuse to start in prod with a weak JWT secret: it would let anyone forge tokens.
+
+    Raised as a plain RuntimeError, after loading, so the secret's value never
+    appears in the error or the logs (pydantic errors print their input).
+    """
+    if settings.environment != "prod":
+        return
+    secret = settings.jwt_secret.get_secret_value()
+    if len(secret) < MIN_PROD_SECRET_LENGTH or secret.lower() in PLACEHOLDER_SECRETS:
+        raise RuntimeError(
+            f"JWT_SECRET is too weak for production: use a random value of at least "
+            f"{MIN_PROD_SECRET_LENGTH} characters"
+        )
+    if not settings.allowed_hosts or "*" in settings.allowed_hosts:
+        raise RuntimeError("ALLOWED_HOSTS must list the real host names in production, not *")
 
 
 @lru_cache
 def get_settings() -> Settings:
     """Read the settings once and reuse them everywhere."""
-    return Settings()
+    settings = Settings()
+    check_production_settings(settings)
+    return settings

@@ -1,0 +1,1920 @@
+[
+  {
+    "order_id": "O000003",
+    "order_date": "2026-09-15",
+    "product_code": "P003",
+    "region_code": "RW-KGL",
+    "customer_id": 1152,
+    "quantity": 1,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000104",
+    "order_date": "2026-09-15",
+    "product_code": "P003",
+    "region_code": "GH-KUM",
+    "customer_id": 2588,
+    "quantity": 1,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000147",
+    "order_date": "2026-09-15",
+    "product_code": "P005",
+    "region_code": "RW-KGL",
+    "customer_id": 5333,
+    "quantity": 1,
+    "unit_price": 120.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000001",
+    "order_date": "2026-09-16",
+    "product_code": "P001",
+    "region_code": "RW-KGL",
+    "customer_id": 6313,
+    "quantity": 1,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000001",
+    "order_date": "2026-09-16",
+    "product_code": "P001",
+    "region_code": "RW-KGL",
+    "customer_id": 6313,
+    "quantity": 1,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000120",
+    "order_date": "2026-09-16",
+    "product_code": "P001",
+    "region_code": "GH-ACC",
+    "customer_id": 1964,
+    "quantity": 1,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000129",
+    "order_date": "2026-09-16",
+    "product_code": "P003",
+    "region_code": "GH-KUM",
+    "customer_id": 5861,
+    "quantity": 3,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000146",
+    "order_date": "2026-09-17",
+    "product_code": "P005",
+    "region_code": "RW-KGL",
+    "customer_id": 1117,
+    "quantity": 1,
+    "unit_price": 120.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000114",
+    "order_date": "2026-09-18",
+    "product_code": "P004",
+    "region_code": "RW-HUY",
+    "customer_id": 5272,
+    "quantity": 3,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000175",
+    "order_date": "2026-09-18",
+    "product_code": "P002",
+    "region_code": "RW-KGL",
+    "customer_id": 1520,
+    "quantity": 1,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000181",
+    "order_date": "2026-09-18",
+    "product_code": "P005",
+    "region_code": "RW-KGL",
+    "customer_id": 9808,
+    "quantity": 1,
+    "unit_price": 120.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000020",
+    "order_date": "2026-09-20",
+    "product_code": "P002",
+    "region_code": "GH-KUM",
+    "customer_id": 2122,
+    "quantity": 2,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000044",
+    "order_date": "2026-09-22",
+    "product_code": "P004",
+    "region_code": "RW-HUY",
+    "customer_id": 7118,
+    "quantity": 3,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000046",
+    "order_date": "2026-09-22",
+    "product_code": "P003",
+    "region_code": "RW-HUY",
+    "customer_id": 8359,
+    "quantity": 2,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000103",
+    "order_date": "2026-09-23",
+    "product_code": "P001",
+    "region_code": "RW-KGL",
+    "customer_id": 8962,
+    "quantity": 2,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000152",
+    "order_date": "2026-09-23",
+    "product_code": "P999",
+    "region_code": "RW-KGL",
+    "customer_id": 7543,
+    "quantity": 2,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000151",
+    "order_date": "2026-09-24",
+    "product_code": "P002",
+    "region_code": "GH-ACC",
+    "customer_id": 2697,
+    "quantity": 3,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000165",
+    "order_date": "2026-09-24",
+    "product_code": "P003",
+    "region_code": "RW-KGL",
+    "customer_id": 2122,
+    "quantity": 3,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000100",
+    "order_date": "2026-09-25",
+    "product_code": "P001",
+    "region_code": "GH-KUM",
+    "customer_id": 2160,
+    "quantity": 2,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000027",
+    "order_date": "2026-09-26",
+    "product_code": "P002",
+    "region_code": "GH-ACC",
+    "customer_id": 7484,
+    "quantity": 2,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000080",
+    "order_date": "2026-09-26",
+    "product_code": "P003",
+    "region_code": "RW-HUY",
+    "customer_id": 4593,
+    "quantity": 2,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000156",
+    "order_date": "2026-09-26",
+    "product_code": "P004",
+    "region_code": "GH-ACC",
+    "customer_id": 7868,
+    "quantity": 3,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000163",
+    "order_date": "2026-09-26",
+    "product_code": "P001",
+    "region_code": "RW-KGL",
+    "customer_id": 2604,
+    "quantity": 2,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000069",
+    "order_date": "2026-09-27",
+    "product_code": "P001",
+    "region_code": "GH-KUM",
+    "customer_id": 2824,
+    "quantity": 2,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000127",
+    "order_date": "2026-09-27",
+    "product_code": "P001",
+    "region_code": "RW-KGL",
+    "customer_id": 1958,
+    "quantity": 2,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000157",
+    "order_date": "2026-09-27",
+    "product_code": "P002",
+    "region_code": "GH-KUM",
+    "customer_id": 4044,
+    "quantity": 2,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000167",
+    "order_date": "2026-09-27",
+    "product_code": "P001",
+    "region_code": "RW-HUY",
+    "customer_id": 1931,
+    "quantity": 2,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000118",
+    "order_date": "2026-09-28",
+    "product_code": "P005",
+    "region_code": "RW-HUY",
+    "customer_id": 9830,
+    "quantity": 1,
+    "unit_price": 120.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000164",
+    "order_date": "2026-09-28",
+    "product_code": "P001",
+    "region_code": "RW-HUY",
+    "customer_id": 6310,
+    "quantity": 1,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000032",
+    "order_date": "2026-09-29",
+    "product_code": "P003",
+    "region_code": "GH-KUM",
+    "customer_id": 8517,
+    "quantity": 1,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000055",
+    "order_date": "2026-09-29",
+    "product_code": "P001",
+    "region_code": "GH-KUM",
+    "customer_id": 7916,
+    "quantity": 3,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000107",
+    "order_date": "2026-09-29",
+    "product_code": "P002",
+    "region_code": "RW-KGL",
+    "customer_id": 2697,
+    "quantity": 2,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000111",
+    "order_date": "2026-09-29",
+    "product_code": "P001",
+    "region_code": "GH-ACC",
+    "customer_id": 6573,
+    "quantity": 1,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000172",
+    "order_date": "2026-09-29",
+    "product_code": "P001",
+    "region_code": "GH-ACC",
+    "customer_id": 9179,
+    "quantity": 2,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000108",
+    "order_date": "2026-09-30",
+    "product_code": "P003",
+    "region_code": "RW-KGL",
+    "customer_id": 1117,
+    "quantity": 3,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000149",
+    "order_date": "2026-09-30",
+    "product_code": "P005",
+    "region_code": "GH-ACC",
+    "customer_id": 1828,
+    "quantity": 1,
+    "unit_price": 120.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000160",
+    "order_date": "2026-09-30",
+    "product_code": "P001",
+    "region_code": "RW-KGL",
+    "customer_id": 6038,
+    "quantity": 2,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000098",
+    "order_date": "2026-10-01",
+    "product_code": "P005",
+    "region_code": "GH-KUM",
+    "customer_id": 7482,
+    "quantity": 1,
+    "unit_price": 120.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000085",
+    "order_date": "2026-10-02",
+    "product_code": "P002",
+    "region_code": "RW-HUY",
+    "customer_id": 5040,
+    "quantity": 3,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000101",
+    "order_date": "2026-10-02",
+    "product_code": "P002",
+    "region_code": "GH-KUM",
+    "customer_id": 5315,
+    "quantity": 3,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000015",
+    "order_date": "2026-10-03",
+    "product_code": "P003",
+    "region_code": "RW-HUY",
+    "customer_id": 1241,
+    "quantity": 1,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000042",
+    "order_date": "2026-10-03",
+    "product_code": "P003",
+    "region_code": "RW-KGL",
+    "customer_id": 1488,
+    "quantity": 3,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000067",
+    "order_date": "2026-10-03",
+    "product_code": "P004",
+    "region_code": "RW-KGL",
+    "customer_id": 5092,
+    "quantity": 3,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000137",
+    "order_date": "2026-10-03",
+    "product_code": "P005",
+    "region_code": "RW-HUY",
+    "customer_id": 1711,
+    "quantity": 1,
+    "unit_price": 120.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000180",
+    "order_date": "2026-10-03",
+    "product_code": "P002",
+    "region_code": "RW-KGL",
+    "customer_id": 6107,
+    "quantity": 1,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000064",
+    "order_date": "2026-10-04",
+    "product_code": "P003",
+    "region_code": "GH-KUM",
+    "customer_id": 7924,
+    "quantity": 3,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000166",
+    "order_date": "2026-10-05",
+    "product_code": "P001",
+    "region_code": "RW-KGL",
+    "customer_id": 2654,
+    "quantity": 1,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000094",
+    "order_date": "2026-10-07",
+    "product_code": "P004",
+    "region_code": "GH-KUM",
+    "customer_id": 4116,
+    "quantity": 2,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000135",
+    "order_date": "2026-10-08",
+    "product_code": "P003",
+    "region_code": "RW-KGL",
+    "customer_id": 1828,
+    "quantity": 1,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000153",
+    "order_date": "2026-10-09",
+    "product_code": "P003",
+    "region_code": "GH-ACC",
+    "customer_id": 5351,
+    "quantity": 1,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000155",
+    "order_date": "2026-10-09",
+    "product_code": "P002",
+    "region_code": "RW-HUY",
+    "customer_id": 2743,
+    "quantity": 2,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000034",
+    "order_date": "2026-10-10",
+    "product_code": "P004",
+    "region_code": "GH-ACC",
+    "customer_id": 8527,
+    "quantity": 2,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000088",
+    "order_date": "2026-10-10",
+    "product_code": "P003",
+    "region_code": "RW-KGL",
+    "customer_id": 4593,
+    "quantity": 1,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000136",
+    "order_date": "2026-10-10",
+    "product_code": "P004",
+    "region_code": "GH-KUM",
+    "customer_id": 6573,
+    "quantity": 1,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000130",
+    "order_date": "2026-10-11",
+    "product_code": "P003",
+    "region_code": "GH-KUM",
+    "customer_id": 4814,
+    "quantity": 3,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000132",
+    "order_date": "2026-10-11",
+    "product_code": "P001",
+    "region_code": "RW-HUY",
+    "customer_id": 2127,
+    "quantity": 1,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000134",
+    "order_date": "2026-10-11",
+    "product_code": "P001",
+    "region_code": "GH-ACC",
+    "customer_id": 9835,
+    "quantity": 1,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000158",
+    "order_date": "2026-10-11",
+    "product_code": "P002",
+    "region_code": "GH-ACC",
+    "customer_id": 3103,
+    "quantity": 2,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000007",
+    "order_date": "2026-10-12",
+    "product_code": "P001",
+    "region_code": "GH-KUM",
+    "customer_id": 6313,
+    "quantity": 2,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000178",
+    "order_date": "2026-10-12",
+    "product_code": "P001",
+    "region_code": "RW-KGL",
+    "customer_id": 1958,
+    "quantity": 1,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000004",
+    "order_date": "2026-10-13",
+    "product_code": "P001",
+    "region_code": "RW-HUY",
+    "customer_id": 1241,
+    "quantity": 3,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000063",
+    "order_date": "2026-10-13",
+    "product_code": "P003",
+    "region_code": "RW-KGL",
+    "customer_id": 1998,
+    "quantity": 1,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000091",
+    "order_date": "2026-10-13",
+    "product_code": "P002",
+    "region_code": "RW-HUY",
+    "customer_id": 6180,
+    "quantity": 3,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000123",
+    "order_date": "2026-10-13",
+    "product_code": "P003",
+    "region_code": "GH-KUM",
+    "customer_id": 8811,
+    "quantity": 1,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000072",
+    "order_date": "2026-10-14",
+    "product_code": "P003",
+    "region_code": "GH-ACC",
+    "customer_id": 7868,
+    "quantity": 2,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000076",
+    "order_date": "2026-10-14",
+    "product_code": "P004",
+    "region_code": "GH-ACC",
+    "customer_id": 9320,
+    "quantity": 1,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000017",
+    "order_date": "2026-10-15",
+    "product_code": "P005",
+    "region_code": "RW-KGL",
+    "customer_id": 9808,
+    "quantity": 1,
+    "unit_price": 120.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000024",
+    "order_date": "2026-10-15",
+    "product_code": "P001",
+    "region_code": "GH-ACC",
+    "customer_id": 2113,
+    "quantity": 3,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000188",
+    "order_date": "2026-10-15",
+    "product_code": "P003",
+    "region_code": "GH-ACC",
+    "customer_id": 3103,
+    "quantity": 2,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000057",
+    "order_date": "2026-10-17",
+    "product_code": "P004",
+    "region_code": "GH-KUM",
+    "customer_id": 2535,
+    "quantity": 2,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000112",
+    "order_date": "2026-10-17",
+    "product_code": "P002",
+    "region_code": "GH-ACC",
+    "customer_id": 4910,
+    "quantity": 2,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000139",
+    "order_date": "2026-10-17",
+    "product_code": "P001",
+    "region_code": "RW-HUY",
+    "customer_id": 9834,
+    "quantity": 3,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000036",
+    "order_date": "2026-10-18",
+    "product_code": "P005",
+    "region_code": "RW-KGL",
+    "customer_id": 5554,
+    "quantity": 1,
+    "unit_price": 120.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000092",
+    "order_date": "2026-10-18",
+    "product_code": "P002",
+    "region_code": "GH-ACC",
+    "customer_id": 2235,
+    "quantity": 2,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000142",
+    "order_date": "2026-10-18",
+    "product_code": "P004",
+    "region_code": "RW-KGL",
+    "customer_id": 1117,
+    "quantity": 2,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000174",
+    "order_date": "2026-10-19",
+    "product_code": "P002",
+    "region_code": "RW-KGL",
+    "customer_id": 5386,
+    "quantity": 2,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000026",
+    "order_date": "2026-10-21",
+    "product_code": "P004",
+    "region_code": "GH-ACC",
+    "customer_id": 5333,
+    "quantity": 2,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000041",
+    "order_date": "2026-10-21",
+    "product_code": "P004",
+    "region_code": "RW-HUY",
+    "customer_id": 3724,
+    "quantity": 2,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000133",
+    "order_date": "2026-10-21",
+    "product_code": "P002",
+    "region_code": "GH-KUM",
+    "customer_id": 9808,
+    "quantity": 3,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000010",
+    "order_date": "2026-10-22",
+    "product_code": "P001",
+    "region_code": "GH-KUM",
+    "customer_id": 1117,
+    "quantity": 2,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000025",
+    "order_date": "2026-10-23",
+    "product_code": "P001",
+    "region_code": "RW-KGL",
+    "customer_id": 3045,
+    "quantity": 1,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000030",
+    "order_date": "2026-10-23",
+    "product_code": "P001",
+    "region_code": "GH-ACC",
+    "customer_id": 9751,
+    "quantity": 2,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000053",
+    "order_date": "2026-10-24",
+    "product_code": "P001",
+    "region_code": "RW-KGL",
+    "customer_id": 8651,
+    "quantity": 2,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000066",
+    "order_date": "2026-10-24",
+    "product_code": "P003",
+    "region_code": "GH-ACC",
+    "customer_id": 5915,
+    "quantity": 3,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000089",
+    "order_date": "2026-10-24",
+    "product_code": "P004",
+    "region_code": "GH-ACC",
+    "customer_id": 4814,
+    "quantity": 3,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000121",
+    "order_date": "2026-10-24",
+    "product_code": "P005",
+    "region_code": "GH-ACC",
+    "customer_id": 8651,
+    "quantity": 1,
+    "unit_price": 120.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000154",
+    "order_date": "2026-10-24",
+    "product_code": "P005",
+    "region_code": "RW-HUY",
+    "customer_id": 5552,
+    "quantity": 1,
+    "unit_price": 120.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000171",
+    "order_date": "2026-10-25",
+    "product_code": "P003",
+    "customer_id": 1993,
+    "quantity": 2,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000105",
+    "order_date": "2026-10-26",
+    "product_code": "P005",
+    "region_code": "GH-ACC",
+    "customer_id": 2104,
+    "quantity": 1,
+    "unit_price": 120.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000023",
+    "order_date": "2026-10-27",
+    "product_code": "P002",
+    "region_code": "RW-KGL",
+    "customer_id": 6539,
+    "quantity": 2,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000051",
+    "order_date": "2026-10-27",
+    "product_code": "P005",
+    "region_code": "GH-ACC",
+    "customer_id": 4733,
+    "quantity": 1,
+    "unit_price": 120.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000060",
+    "order_date": "2026-10-27",
+    "product_code": "P001",
+    "region_code": "GH-KUM",
+    "customer_id": 7054,
+    "quantity": 3,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000102",
+    "order_date": "2026-10-27",
+    "product_code": "P004",
+    "region_code": "GH-ACC",
+    "customer_id": 2290,
+    "quantity": 1,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000168",
+    "order_date": "2026-10-27",
+    "product_code": "P001",
+    "region_code": "RW-KGL",
+    "customer_id": 8573,
+    "quantity": 3,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000169",
+    "order_date": "2026-10-27",
+    "product_code": "P001",
+    "region_code": "GH-KUM",
+    "customer_id": 3615,
+    "quantity": 3,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000033",
+    "order_date": "2026-10-28",
+    "product_code": "P001",
+    "region_code": "gh-kum",
+    "customer_id": 8428,
+    "quantity": 1,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000109",
+    "order_date": "2026-10-28",
+    "product_code": "P003",
+    "region_code": "RW-KGL",
+    "customer_id": 2982,
+    "quantity": 1,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000062",
+    "order_date": "2026-10-29",
+    "product_code": "P004",
+    "region_code": "GH-KUM",
+    "customer_id": 1053,
+    "quantity": 1,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000081",
+    "order_date": "2026-10-29",
+    "product_code": "P002",
+    "region_code": "GH-KUM",
+    "customer_id": 123,
+    "quantity": 1,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000090",
+    "order_date": "2026-10-29",
+    "product_code": "P003",
+    "region_code": "RW-KGL",
+    "customer_id": 2235,
+    "quantity": 2,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000008",
+    "order_date": "2026-10-30",
+    "product_code": "P005",
+    "region_code": "GH-ACC",
+    "customer_id": 4346,
+    "quantity": 1,
+    "unit_price": 120.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000035",
+    "order_date": "2026-10-30",
+    "product_code": "P003",
+    "region_code": "GH-ACC",
+    "customer_id": 1106,
+    "quantity": 1,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000043",
+    "order_date": "2026-10-30",
+    "product_code": "P005",
+    "region_code": "RW-KGL",
+    "customer_id": 7572,
+    "quantity": 1,
+    "unit_price": 120.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000054",
+    "order_date": "2026-11-01",
+    "product_code": "P001",
+    "region_code": "GH-ACC",
+    "customer_id": 2163,
+    "quantity": 1,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000056",
+    "order_date": "2026-11-01",
+    "product_code": "P004",
+    "region_code": "GH-KUM",
+    "customer_id": 7572,
+    "quantity": 3,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000075",
+    "order_date": "2026-11-01",
+    "product_code": "P002",
+    "region_code": "GH-ACC",
+    "customer_id": 1520,
+    "quantity": 2,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000011",
+    "order_date": "2026-11-02",
+    "product_code": "P003",
+    "region_code": "GH-KUM",
+    "customer_id": 5557,
+    "quantity": 1,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000116",
+    "order_date": "2026-11-02",
+    "product_code": "P003",
+    "region_code": "GH-ACC",
+    "customer_id": 8579,
+    "quantity": 1,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000028",
+    "order_date": "2026-11-03",
+    "product_code": "P002",
+    "region_code": "GH-ACC",
+    "customer_id": 2188,
+    "quantity": 3,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000047",
+    "order_date": "2026-11-03",
+    "product_code": "P003",
+    "region_code": "RW-HUY",
+    "customer_id": 7224,
+    "quantity": 3,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000074",
+    "order_date": "2026-11-03",
+    "product_code": "P004",
+    "region_code": "GH-KUM",
+    "customer_id": 8508,
+    "quantity": 3,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000115",
+    "order_date": "2026-11-03",
+    "product_code": "P001",
+    "region_code": "RW-KGL",
+    "customer_id": 5073,
+    "quantity": 3,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000052",
+    "order_date": "2026-11-04",
+    "product_code": "P001",
+    "region_code": "RW-KGL",
+    "customer_id": 9837,
+    "quantity": 3,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000006",
+    "order_date": "2026-11-05",
+    "product_code": "P001",
+    "region_code": "GH-ACC",
+    "customer_id": 9179,
+    "quantity": 1,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000117",
+    "order_date": "2026-11-05",
+    "product_code": "P003",
+    "region_code": "RW-HUY",
+    "customer_id": 6138,
+    "quantity": 1,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000184",
+    "order_date": "2026-11-05",
+    "product_code": "P003",
+    "region_code": "GH-ACC",
+    "customer_id": 3803,
+    "quantity": 1,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000071",
+    "order_date": "2026-11-06",
+    "product_code": "P001",
+    "region_code": "RW-HUY",
+    "customer_id": 3340,
+    "quantity": 3,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000079",
+    "order_date": "2026-11-06",
+    "product_code": "P004",
+    "region_code": "RW-KGL",
+    "customer_id": 7596,
+    "quantity": 2,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000113",
+    "order_date": "2026-11-07",
+    "product_code": "P003",
+    "region_code": "RW-KGL",
+    "customer_id": 5002,
+    "quantity": 1,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000077",
+    "order_date": "2026-11-08",
+    "product_code": "P002",
+    "region_code": "RW-KGL",
+    "customer_id": 8527,
+    "quantity": 2,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000143",
+    "order_date": "2026-11-08",
+    "product_code": "P002",
+    "region_code": "GH-KUM",
+    "customer_id": 4566,
+    "quantity": 2,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000078",
+    "order_date": "2026-11-09",
+    "product_code": "P003",
+    "region_code": "gh-acc",
+    "customer_id": 9479,
+    "quantity": 1,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000179",
+    "order_date": "2026-11-09",
+    "product_code": "P004",
+    "region_code": "RW-HUY",
+    "customer_id": 6635,
+    "quantity": 1,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000016",
+    "order_date": "2026-11-10",
+    "product_code": "P005",
+    "region_code": "RW-KGL",
+    "customer_id": 6925,
+    "quantity": 1,
+    "unit_price": 120.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000068",
+    "order_date": "2026-11-10",
+    "product_code": "P005",
+    "region_code": "RW-KGL",
+    "customer_id": 5345,
+    "quantity": 1,
+    "unit_price": 120.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000186",
+    "order_date": "2026-11-10",
+    "product_code": "P001",
+    "region_code": "RW-HUY",
+    "customer_id": 2519,
+    "quantity": 1,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000029",
+    "order_date": "2026-11-11",
+    "product_code": "P002",
+    "region_code": "RW-KGL",
+    "customer_id": 6574,
+    "quantity": 1,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000070",
+    "order_date": "2026-11-11",
+    "product_code": "P002",
+    "region_code": "RW-KGL",
+    "customer_id": 7252,
+    "quantity": 2,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000110",
+    "order_date": "2026-11-13",
+    "product_code": "P005",
+    "region_code": "GH-KUM",
+    "customer_id": 4150,
+    "quantity": 1,
+    "unit_price": 120.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000045",
+    "order_date": "2026-11-14",
+    "product_code": "P999",
+    "region_code": "GH-ACC",
+    "customer_id": 3045,
+    "quantity": 1,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000083",
+    "order_date": "2026-11-14",
+    "product_code": "P004",
+    "region_code": "GH-ACC",
+    "customer_id": 2796,
+    "quantity": 3,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000093",
+    "order_date": "2026-11-14",
+    "product_code": "P004",
+    "region_code": "RW-KGL",
+    "customer_id": 1998,
+    "quantity": 2,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000058",
+    "order_date": "2026-11-15",
+    "product_code": "P001",
+    "customer_id": 3266,
+    "quantity": 2,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000061",
+    "order_date": "2026-11-15",
+    "product_code": "P003",
+    "region_code": "GH-KUM",
+    "customer_id": 1514,
+    "quantity": 1,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000009",
+    "order_date": "2026-11-16",
+    "product_code": "P002",
+    "region_code": "RW-HUY",
+    "customer_id": 1525,
+    "quantity": 1,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000049",
+    "order_date": "2026-11-16",
+    "product_code": "P001",
+    "region_code": "GH-KUM",
+    "customer_id": 1828,
+    "quantity": 1,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000128",
+    "order_date": "2026-11-16",
+    "product_code": "P002",
+    "region_code": "GH-ACC",
+    "customer_id": 1152,
+    "quantity": 3,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000002",
+    "order_date": "2026-11-17",
+    "product_code": "P001",
+    "region_code": "RW-KGL",
+    "customer_id": 8428,
+    "quantity": 3,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000005",
+    "order_date": "2026-11-17",
+    "product_code": "P002",
+    "region_code": "RW-KGL",
+    "customer_id": 3547,
+    "quantity": 3,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000140",
+    "order_date": "2026-11-17",
+    "product_code": "P002",
+    "region_code": "GH-ACC",
+    "customer_id": 4295,
+    "quantity": 3,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000014",
+    "order_date": "2026-11-18",
+    "product_code": "P005",
+    "region_code": "GH-ACC",
+    "customer_id": 9479,
+    "quantity": 1,
+    "unit_price": 120.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000018",
+    "order_date": "2026-11-18",
+    "product_code": "P004",
+    "region_code": "RW-KGL",
+    "customer_id": 6573,
+    "quantity": 2,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000050",
+    "order_date": "2026-11-18",
+    "product_code": "P003",
+    "region_code": "GH-KUM",
+    "customer_id": 5557,
+    "quantity": 3,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000119",
+    "order_date": "2026-11-18",
+    "product_code": "P002",
+    "region_code": "RW-KGL",
+    "customer_id": 2113,
+    "quantity": 3,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000161",
+    "order_date": "2026-11-18",
+    "product_code": "P002",
+    "region_code": "GH-ACC",
+    "customer_id": 3504,
+    "quantity": 1,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000190",
+    "order_date": "2026-11-19",
+    "product_code": "P001",
+    "region_code": "RW-HUY",
+    "customer_id": 6038,
+    "quantity": 3,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000048",
+    "order_date": "2026-11-20",
+    "product_code": "P003",
+    "region_code": "RW-KGL",
+    "customer_id": 2163,
+    "quantity": 2,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000048",
+    "order_date": "2026-11-20",
+    "product_code": "P003",
+    "region_code": "RW-KGL",
+    "customer_id": 2163,
+    "quantity": 2,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000122",
+    "order_date": "2026-11-20",
+    "product_code": "P004",
+    "region_code": "GH-ACC",
+    "customer_id": 9317,
+    "quantity": 2,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000185",
+    "order_date": "2026-11-21",
+    "product_code": "P004",
+    "region_code": "RW-HUY",
+    "customer_id": 5422,
+    "quantity": 2,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000106",
+    "order_date": "2026-11-22",
+    "product_code": "P001",
+    "region_code": "GH-ACC",
+    "customer_id": 5345,
+    "quantity": 1,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000126",
+    "order_date": "2026-11-22",
+    "product_code": "P002",
+    "region_code": "RW-HUY",
+    "customer_id": 1960,
+    "quantity": 2,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000059",
+    "order_date": "2026-11-23",
+    "product_code": "P005",
+    "region_code": "RW-KGL",
+    "customer_id": 9669,
+    "quantity": 1,
+    "unit_price": 120.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000138",
+    "order_date": "2026-11-23",
+    "product_code": "P003",
+    "region_code": "GH-KUM",
+    "customer_id": 5386,
+    "quantity": 3,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000125",
+    "order_date": "2026-11-25",
+    "product_code": "P002",
+    "region_code": "RW-KGL",
+    "customer_id": 2040,
+    "quantity": 3,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000145",
+    "order_date": "2026-11-25",
+    "product_code": "P004",
+    "region_code": "GH-ACC",
+    "customer_id": 1106,
+    "quantity": 3,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000082",
+    "order_date": "2026-11-26",
+    "product_code": "P002",
+    "region_code": "GH-ACC",
+    "customer_id": 5905,
+    "quantity": 1,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000131",
+    "order_date": "2026-11-26",
+    "product_code": "P004",
+    "region_code": "GH-ACC",
+    "customer_id": 7482,
+    "quantity": 1,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000176",
+    "order_date": "2026-11-26",
+    "product_code": "P005",
+    "region_code": "GH-ACC",
+    "customer_id": 8177,
+    "quantity": 1,
+    "unit_price": 120.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000019",
+    "order_date": "2026-11-27",
+    "product_code": "P004",
+    "region_code": "RW-KGL",
+    "customer_id": 2133,
+    "quantity": 1,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000022",
+    "order_date": "2026-11-27",
+    "product_code": "P001",
+    "region_code": "GH-KUM",
+    "customer_id": 4432,
+    "quantity": 2,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000040",
+    "order_date": "2026-11-27",
+    "product_code": "P005",
+    "region_code": "GH-KUM",
+    "customer_id": 4946,
+    "quantity": 1,
+    "unit_price": 120.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000096",
+    "order_date": "2026-11-27",
+    "product_code": "P001",
+    "region_code": "RW-HUY",
+    "customer_id": 1916,
+    "quantity": 2,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000097",
+    "order_date": "2026-11-27",
+    "product_code": "P001",
+    "region_code": "GH-KUM",
+    "customer_id": 2612,
+    "quantity": 3,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000189",
+    "order_date": "2026-11-27",
+    "product_code": "P004",
+    "region_code": "RW-HUY",
+    "customer_id": 5371,
+    "quantity": 2,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000084",
+    "order_date": "2026-11-28",
+    "product_code": "P004",
+    "region_code": "RW-KGL",
+    "customer_id": 9279,
+    "quantity": 1,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000173",
+    "order_date": "2026-11-28",
+    "product_code": "P001",
+    "region_code": "RW-HUY",
+    "customer_id": 6107,
+    "quantity": 3,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000037",
+    "order_date": "2026-11-29",
+    "product_code": "P002",
+    "region_code": "RW-HUY",
+    "customer_id": 2743,
+    "quantity": 2,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000095",
+    "order_date": "2026-11-30",
+    "product_code": "P002",
+    "region_code": "GH-KUM",
+    "customer_id": 9856,
+    "quantity": 2,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000159",
+    "order_date": "2026-11-30",
+    "product_code": "P004",
+    "region_code": "RW-KGL",
+    "customer_id": 1771,
+    "quantity": 2,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000162",
+    "order_date": "2026-12-02",
+    "product_code": "P001",
+    "region_code": "RW-KGL",
+    "customer_id": 9666,
+    "quantity": 2,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000065",
+    "order_date": "2026-12-03",
+    "product_code": "P001",
+    "region_code": "RW-KGL",
+    "customer_id": 5345,
+    "quantity": 3,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000012",
+    "order_date": "2026-12-05",
+    "product_code": "P003",
+    "region_code": "RW-HUY",
+    "customer_id": 4456,
+    "quantity": 1,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000013",
+    "order_date": "2026-12-05",
+    "product_code": "P001",
+    "region_code": "GH-KUM",
+    "customer_id": 1887,
+    "quantity": 3,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000170",
+    "order_date": "2026-12-05",
+    "product_code": "P001",
+    "region_code": "GH-ACC",
+    "customer_id": 4582,
+    "quantity": 2,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000099",
+    "order_date": "2026-12-06",
+    "product_code": "P001",
+    "region_code": "RW-HUY",
+    "customer_id": 5272,
+    "quantity": 0,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000150",
+    "order_date": "2026-12-06",
+    "product_code": "P005",
+    "region_code": "RW-KGL",
+    "customer_id": 6310,
+    "quantity": 1,
+    "unit_price": 120.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000087",
+    "order_date": "2026-12-07",
+    "product_code": "P001",
+    "region_code": "RW-HUY",
+    "customer_id": 2638,
+    "quantity": 2,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000021",
+    "order_date": "2026-12-10",
+    "product_code": "P002",
+    "region_code": "GH-KUM",
+    "customer_id": 5552,
+    "quantity": 3,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000038",
+    "order_date": "2026-12-10",
+    "product_code": "P002",
+    "region_code": "GH-ACC",
+    "customer_id": 5345,
+    "quantity": 3,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000073",
+    "order_date": "2026-12-10",
+    "product_code": "P003",
+    "region_code": "GH-KUM",
+    "customer_id": 3677,
+    "quantity": 2,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000086",
+    "order_date": "2026-12-10",
+    "product_code": "P002",
+    "region_code": "RW-KGL",
+    "customer_id": 2290,
+    "quantity": 2,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000141",
+    "order_date": "2026-12-10",
+    "product_code": "P004",
+    "region_code": "GH-ACC",
+    "customer_id": 8019,
+    "quantity": 1,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000182",
+    "order_date": "2026-12-10",
+    "product_code": "P003",
+    "region_code": "RW-HUY",
+    "customer_id": 8517,
+    "quantity": 3,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000039",
+    "order_date": "2026-12-11",
+    "product_code": "P001",
+    "region_code": "GH-ACC",
+    "customer_id": 8508,
+    "quantity": 2,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000187",
+    "order_date": "2026-12-11",
+    "product_code": "P004",
+    "region_code": "GH-KUM",
+    "customer_id": 6881,
+    "quantity": 2,
+    "unit_price": 79.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000031",
+    "order_date": "2026-12-12",
+    "product_code": "P005",
+    "region_code": "RW-KGL",
+    "customer_id": 3287,
+    "quantity": 1,
+    "unit_price": 120.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000124",
+    "order_date": "2026-12-12",
+    "product_code": "P005",
+    "region_code": "GH-ACC",
+    "customer_id": 5552,
+    "quantity": 1,
+    "unit_price": 120.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000144",
+    "order_date": "2026-12-12",
+    "product_code": "P002",
+    "region_code": "RW-HUY",
+    "customer_id": 3697,
+    "quantity": 3,
+    "unit_price": 35.0,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000148",
+    "order_date": "2026-12-12",
+    "product_code": "P001",
+    "region_code": "GH-KUM",
+    "customer_id": 1964,
+    "quantity": 3,
+    "unit_price": 24.5,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000177",
+    "order_date": "2026-12-13",
+    "product_code": "P003",
+    "region_code": "RW-HUY",
+    "customer_id": 2312,
+    "quantity": 3,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  },
+  {
+    "order_id": "O000183",
+    "order_date": "2099-01-01",
+    "product_code": "P003",
+    "region_code": "GH-ACC",
+    "customer_id": 4483,
+    "quantity": 1,
+    "unit_price": 49.9,
+    "order_status": "completed"
+  }
+]

@@ -2,27 +2,30 @@
 
 Owner: Prince Dushimimana (Data Engineer C: Data Quality & Sample Data)
 
+The generator produces the sample data for the four sources of the
+**InsightFlow Team 2 staging contract (v1)**: same source names, column names, IDs,
+product codes and region codes.
+
 ## Folder layout
 
 ```
 data-generator/
-├── README.md                  this file
-├── requirements.txt           Faker (pinned, so every laptop gets the same data)
+├── README.md                    this file
 ├── generator/
-│   └── sample_data.py         the generator
-├── files/                     CSV files (generated)
-│   ├── products.csv           product catalogue
-│   ├── sample_sales.csv       Source 1: POS sales
-│   ├── sample_feedback.csv    customer feedback
-│   └── inventory.csv          weekly stock per product and region
-├── source_db/                 loaded by the postgres-source service on first start
-│   ├── 01-schema.sql          tables (written by hand)
-│   ├── 02-seed-internal-sales.sql   Source 3: bulk business sales (generated)
-│   ├── 03-seed-online-orders.sql    Source 2: online orders (generated)
-│   └── 04-seed-customers.sql        Source 3: customer master / CRM (generated)
-└── expected/                  answer keys (generated)
-    ├── manifest.json          expected counts and revenue per source
-    └── injected_issues.csv    every bad record + expected action
+│   └── sample_data.py           the generator (Python standard library only)
+├── reference/                   contract reference values (generated)
+│   ├── products.csv             P001-P005
+│   └── regions.csv              GH-ACC, GH-KUM, RW-KGL, RW-HUY
+├── files/                       file sources (generated)
+│   ├── pos_sales.csv            pos_csv
+│   ├── online_orders.json       orders_api (served by the mock orders API)
+│   └── feedback.csv             feedback_csv
+├── source_db/                   inventory_db, loaded by the postgres-source service
+│   ├── 01-schema.sql            the inventory table (written by hand)
+│   └── 02-seed-inventory.sql    weekly stock snapshots (generated)
+└── expected/                    answer keys (generated)
+    ├── manifest.json            expected raw / rejected / loaded rows and totals per source
+    └── injected_issues.csv      every bad row, the rule it breaks and the expected action
 ```
 
 ## Requirement
@@ -31,11 +34,11 @@ data-generator/
 
 | Requirement | Result (seed 42) |
 |---|---|
-| 500+ sales | 557 rows in the sources, **534 valid** after cleaning |
-| 200+ feedback | 223 rows, **214 valid** after cleaning |
+| 500+ sales | 535 raw sales rows (POS + online), **514 loaded** after validation |
+| 200+ feedback | 223 raw rows, **214 loaded** after validation |
 | 90 days | 2026-09-15 to 2026-12-13 (fixed dates) |
-| 5 products | Samsung Galaxy A15, Tecno Spark 20, HP 250 G9 Laptop, JBL Flip 6 Speaker, Anker PowerCore 20000 |
-| 4 regions | Ghana-Accra, Ghana-Kumasi, Rwanda-Kigali, Rwanda-Huye |
+| 5 products | P001 Widget A, P002 Widget B, P003 Gadget X, P004 Gadget Y, P005 Service Pro |
+| 4 regions | GH-ACC, GH-KUM, RW-KGL, RW-HUY |
 
 The generator builds everything in memory, checks these requirements, and only then
 writes the files, so a failed run never leaves bad files behind.
@@ -46,139 +49,118 @@ The generated files are committed. **`git pull` is enough**: you only need to ru
 generator if you change it.
 
 ```bash
-pip install -r data-generator/requirements.txt
 python data-generator/generator/sample_data.py    # seed 42 (the team's shared dataset)
 ```
 
-Fixed seed + fixed dates + pinned Faker version = identical files on every laptop.
-After running it, `git status` should show no changes to the generated files.
+Fixed seed + fixed dates = identical files on every laptop, so the answer keys stay
+correct. After running it, `git status` should show no changes to the generated files.
 
-## Reference data
+## Shared reference values (contract page 2)
 
-- **Products:** 5 real products sold by an electronics retailer (`files/products.csv`).
-  Prices are approximate list prices in **USD**. All products are physical goods, so all
-  of them have stock in `inventory.csv`.
-- **Customers:** 300 customers made with Faker: 260 individuals (Ghanaian names from the
-  `tw_GH` locale, Rwandan names from a list of common names, since Faker has no Kinyarwanda
-  locale) and 40 businesses. Emails use the reserved `example.com` domain, so none is a real
-  inbox; phone numbers use the +233 (Ghana) and +250 (Rwanda) formats but are random.
-  Individuals buy in store and online; businesses place the bulk orders.
-- **Dates and time zones:** online `ordered_at` is **UTC**; the ETL uses the UTC date for
-  online orders. POS and internal dates are business dates as recorded by the store.
-- **Order status:** every online order is `completed`. Cancelled orders are out of scope
-  unless the team decides otherwise.
+| product_code | product_name | category | unit_price (USD) | unit_cost (USD) | stocked |
+|---|---|---|---|---|---|
+| P001 | Widget A | Widgets | 24.50 | 12.00 | yes |
+| P002 | Widget B | Widgets | 35.00 | 18.00 | yes |
+| P003 | Gadget X | Gadgets | 49.90 | 27.50 | yes |
+| P004 | Gadget Y | Gadgets | 79.00 | 41.00 | yes |
+| P005 | Service Pro | Services | 120.00 | - | **no** |
 
-## Where the data goes (one dataset, split, no overlap)
+- **Service Pro** is a service: it is sold (one at a time) but has **no inventory rows**,
+  so it is left out of inventory turnover (`is_stocked = false` in `dim_product`).
+- **Dates:** ISO `YYYY-MM-DD`. "The last 90 days" is a **fixed** window ending
+  2026-12-13; it does not move with today's date.
+- **Money:** USD, 2 decimal places.
+- **Channels:** `in_store` (POS) and `online` (orders API).
+- **Customers:** `customer_id` 1000-9999; 300 customers, the same IDs across all sources.
+- **Ratings:** whole numbers 1-5. An **empty comment is valid**.
+- **Online orders:** one product per order; every order is `completed` (cancelled orders
+  are out of scope unless the team decides otherwise).
 
-| Source | What it represents | Stored in | Read by the pipeline via |
+## The four sources
+
+| source_name | File / table | Columns | source_record_id |
 |---|---|---|---|
-| 1. POS | 300 in-store sales (`POS-0001`...), individuals | `files/sample_sales.csv` | file (CSV ingestion) |
-| 2. Online store | 150 web orders (`ON-0001`...), nested JSON, individuals | `online_store.orders` (JSONB) in `postgres-source` | **mock REST API only** |
-| 3. Internal DB | 100 bulk sales (`DB-0001`...), businesses, 10% bulk discount | `internal_sales` in `postgres-source` | SQL (database connector) |
-| 3. Internal DB | 300 customers (CRM) | `customers` in `postgres-source` | SQL (database connector) |
+| `pos_csv` | `files/pos_sales.csv` | `sale_id, sale_date, product_code, region_code, customer_id, quantity, unit_price` | `sale_id` (`S000123`) |
+| `orders_api` | `files/online_orders.json` | `order_id, order_date, product_code, region_code, customer_id, quantity, unit_price, order_status` | `order_id` (`O000045`) |
+| `inventory_db` | `inventory` table in `postgres-source` | `snapshot_date, product_code, region_code, stock_on_hand, unit_cost` | `snapshot_date\|product_code\|region_code` |
+| `feedback_csv` | `files/feedback.csv` | `feedback_id, feedback_date, customer_id, product_code, rating, channel, comment` | `feedback_id` (`F000078`) |
 
-Each sale exists in exactly one source, so the warehouse total is the sum of the three.
-The pipeline must **not** read `online_store.orders` directly, only through the API,
-or online sales would be counted twice.
+Each sale exists in exactly one source (POS **or** online).
 
-Other files:
+- **Orders API:** `online_orders.json` is a flat list of orders in the contract's item
+  format. The mock API serves it as
+  `GET /orders?page=1&page_size=100` → `{"items": [...], "page": 1, "page_size": 100, "total": 192}`.
+- **Inventory:** one row per week (13 snapshots, starting 2026-09-15) for each stocked
+  product (P001-P004) and region. `stock_on_hand` is the stock on `snapshot_date`.
+  Deliveries arrive at the start of the week and stock always covers the loaded sales,
+  so it is never negative except in the one deliberately bad row.
 
-| File | Rows | Used for |
-|---|---|---|
-| `files/products.csv` | 5 | product dimension |
-| `files/sample_feedback.csv` | 223 | customer satisfaction; each record has the `sale_ref` it is about |
-| `files/inventory.csv` | 260 | inventory turnover (13 weekly rows x 5 products x 4 regions) |
-| `expected/injected_issues.csv` | 53 | answer key: every bad record and the expected action |
-| `expected/manifest.json` | - | answer key: expected counts and revenue per source |
+## Data quality rules (what `validate_run` must do)
 
-## Field formats per source
+Ingestion does no cleaning: the raw tables hold every value as received. Bad rows are
+mixed with good ones on purpose. Each bad row is listed in `expected/injected_issues.csv`
+with its `rule` (as in `staging.rejected_records.rule`) and its expected action:
 
-| Field | POS CSV | Online API (JSON) | Internal DB |
+- `reject`: write the row to `staging.rejected_records`, do not load it
+- `fix`: standardise the value and load the row into the `clean_*` table
+
+A **duplicate** (same `source_record_id` seen again in the same run) is rejected with rule
+`duplicate`: the first copy is loaded, every later copy goes to `rejected_records`.
+
+| Source | Problem | Rule | Action |
 |---|---|---|---|
-| id | `sale_id` | `order_id` | `sale_ref` |
-| date | `date` (`YYYY-MM-DD` text) | `ordered_at` (ISO 8601, UTC) | `sale_date` (DATE) |
-| product | `product` | `item.name` (+ `item.sku`) | `product_name` |
-| region | `region` | `shipping_region` | `region` |
-| quantity | `quantity` | `item.qty` | `quantity` |
-| unit price | `unit_price` | `item.price` | `unit_price` |
-| customer | `customer_id` | `customer.id` (+ `name`, `email`) | `customer_id` |
-| total | `total` | `order_total` | (not stored: quantity x unit_price) |
+| pos_csv | `sale_date` as `dd/mm/yyyy` | `date_format` | fix (to ISO) |
+| pos_csv | `sale_date` = `not-a-date` | `invalid_date` | reject |
+| pos_csv | `quantity` = `three` | `invalid_number` | reject |
+| pos_csv | empty `product_code` or `customer_id` | `missing_value` | reject |
+| pos_csv | `region_code` = `GH-XXX` | `unknown_code` | reject |
+| pos_csv | negative `unit_price` | `out_of_range` | reject |
+| pos_csv | `product_code` with spaces / lowercase (`" p003 "`) | `code_format` | fix (trim, upper case) |
+| pos_csv | same `sale_id` twice | `duplicate` | reject the second copy |
+| orders_api | `region_code` **key missing** (not null): read with `.get()` | `missing_value` | reject |
+| orders_api | `product_code` = `P999` | `unknown_code` | reject |
+| orders_api | `quantity` = 0, `customer_id` = 123 | `out_of_range` | reject |
+| orders_api | `order_date` = 2099-01-01 (after the dataset end, 2026-12-13) | `date_out_of_range` | reject |
+| orders_api | lowercase `region_code` (`gh-acc`) | `code_format` | fix (upper case) |
+| orders_api | same `order_id` twice | `duplicate` | reject the second copy |
+| inventory_db | negative `stock_on_hand` | `out_of_range` | reject |
+| inventory_db | NULL `unit_cost` | `missing_value` | reject |
+| inventory_db | P005 (a service) has a stock row | `unknown_code` | reject |
+| inventory_db | same snapshot twice | `duplicate` | reject the second copy |
+| feedback_csv | `rating` outside 1-5 | `out_of_range` | reject |
+| feedback_csv | empty `customer_id` | `missing_value` | reject |
+| feedback_csv | `feedback_date` = `not-a-date` | `invalid_date` | reject |
+| feedback_csv | `channel` = `in-store` (hyphen) | `code_format` | fix (to `in_store`) |
+| feedback_csv | same `feedback_id` twice | `duplicate` | reject the second copy |
 
-- **Customers:** `customer_id, customer_name, segment (Individual/Business), email, phone, region, signup_date`.
-- **Feedback:** `feedback_id, sale_ref, date, customer_id, product, rating (1-5), channel, comment`.
-  An **empty comment is valid**.
-- **Inventory:** `snapshot_date, product, region, opening_stock, units_received, units_sold, closing_stock`.
-  - `opening_stock`: stock at the start of the week
-  - `units_received`: delivered at the **start** of the week, before that week's sales
-  - `units_sold`: the valid sales of that week (all sources)
-  - `closing_stock = opening_stock + units_received - units_sold`, never negative;
-    it is the next week's `opening_stock`
+General checks behind the rules: dates must parse and lie in 2026-09-15..2026-12-13;
+codes must exist in `reference/`; quantities > 0; prices and costs >= 0;
+`customer_id` 1000-9999; ratings 1-5.
 
-## Data quality rules (expected actions)
+## Reconciliation (what `reconcile_run` checks)
 
-| Action | Meaning |
-|---|---|
-| `reject` | record cannot be trusted; write it to the rejected-record log, do not load |
-| `fix` | standardise and load |
-| `drop_duplicate` | keep the first copy, drop the rest, log the drop |
+Contract rule, per source: **raw rows - rejected rows = rows loaded**.
 
-Standardising product names: trim, then match **case-insensitively** to `products.csv`
-(title case would break names such as "HP" and "JBL").
+| source_name | raw rows | rejected | loaded | fixed (inside loaded) | other expected totals |
+|---|---|---|---|---|---|
+| pos_csv | 343 | 12 | 331 | 6 | revenue 44,312.40 USD, 942 units |
+| orders_api | 192 | 9 | 183 | 2 | revenue 16,938.10 USD, 344 units |
+| inventory_db | 211 | 5 | 206 | 0 | P001-P004 only |
+| feedback_csv | 223 | 9 | 214 | 2 | average rating 3.88 |
 
-| Source | Issue | Action |
-|---|---|---|
-| POS CSV | `dd/mm/yyyy` date | fix (to ISO) |
-| POS CSV | unparseable date (`not-a-date`) | reject |
-| POS CSV | quantity is text (`three`) | reject |
-| POS CSV | missing product | reject |
-| POS CSV | untidy product name (`"  tecno spark 20 "`) | fix (catalogue name) |
-| POS CSV | missing total | fix (quantity x unit_price) |
-| POS CSV | exact duplicate row | drop_duplicate |
-| Online API | `shipping_region` key **missing** (not null): read it with `.get()` | reject |
-| Online API | unknown product (`iPhone 15 Pro`) | reject |
-| Online API | missing customer id | reject |
-| Online API | `order_total` != qty x price | fix (trust qty x price) |
-| Online API | lowercase region | fix |
-| Online API | same `order_id` twice | drop_duplicate |
-| Internal DB | NULL product / NULL region | reject |
-| Internal DB | negative quantity | reject |
-| Internal DB | date after the dataset end (`END_DATE`, 2026-12-13); the test record uses 2099-01-01 | reject |
-| Internal DB | region with trailing spaces | fix |
-| Internal DB | duplicate `sale_ref` | drop_duplicate |
-| Customers | email without `@` | fix (set email to NULL, keep the customer) |
-| Customers | untidy name (`"  MARY ASANTE "`) | fix (trim, title case) |
-| Customers | duplicate `customer_id` | drop_duplicate |
-| Feedback | rating outside 1-5 | reject |
-| Feedback | missing customer id | reject |
-| Feedback | unparseable date | reject |
-| Feedback | product in wrong case | fix (catalogue name) |
-| Feedback | exact duplicate row | drop_duplicate |
-
-The `detail` column of `injected_issues.csv` holds the raw bad value, exactly as written
-in the source (including spaces).
-
-## Reconciliation
-
-After each ETL run, compare the warehouse with `expected/manifest.json`:
-
-- per source: `rows_in_source` = loaded + rejected + duplicates dropped
-- per source: loaded rows = `expected_valid_rows`, revenue = `expected_revenue`
-- warehouse total (seed 42): **534 sales, revenue 398,285.00 USD, 2,526 units, 300 customers**
-
-If a number differs, `expected/injected_issues.csv` shows which records should have been
-rejected, fixed or dropped.
+Warehouse totals (seed 42): **514 sales, revenue 61,250.50 USD, 1,286 units,
+214 feedback, 206 inventory snapshots.** All numbers are in `expected/manifest.json`.
 
 ## Running the source database (Docker)
 
-The source database is the `postgres-source` service in the root `docker-compose.yml`.
-It is a separate container from the app database (`postgres`), so source data and app
-data never mix. Its settings are the `SOURCE_DB_*` lines in the root `.env`
-(see `.env.example`). Run everything from the repo root.
+`inventory_db` is the `postgres-source` service in the root `docker-compose.yml`. It is a
+separate container from the app database (`postgres`). Its settings are the `SOURCE_DB_*`
+lines in the root `.env` (see `.env.example`). Run from the repo root:
 
 ```bash
 docker compose up -d postgres-source
-docker exec insightflow-source-db psql -U source_user -d insightflow_source -c "SELECT count(*) FROM internal_sales;"
-# expected: internal_sales 102, customers 302, online_store.orders 152 (including deliberate duplicates)
+docker exec insightflow-source-db psql -U source_user -d insightflow_source -c "SELECT count(*) FROM inventory;"
+# expected: 211 (including the deliberately bad rows)
 ```
 
 | Setting | Value |
@@ -186,17 +168,13 @@ docker exec insightflow-source-db psql -U source_user -d insightflow_source -c "
 | Service / container | `postgres-source` / `insightflow-source-db` |
 | Database / user / password | `SOURCE_DB_NAME` / `SOURCE_DB_USER` / `SOURCE_DB_PASSWORD` in the root `.env` |
 | From your laptop | `localhost:5434` (`SOURCE_DB_HOST_PORT`) |
-| From another service in the stack (e.g. backend) | `postgres-source:5432` |
-
-If a `.env` has no `SOURCE_DB_*` lines, the service still starts: it uses `source_user`,
-`insightflow_source`, port 5434 and the `POSTGRES_PASSWORD`. Nothing depends on this
-service, so `postgres`, `redis` and `backend` behave exactly as before.
+| From another service in the stack | `postgres-source:5432` |
 
 Postgres loads `source_db/*.sql` only on the **first** start (empty volume).
 
 ## Resetting the source database
 
-After pulling new seed files (this only affects the source database, not the app database):
+After pulling new seed files (this only affects the source database):
 
 ```bash
 docker compose rm -s -f -v postgres-source

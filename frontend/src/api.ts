@@ -1,0 +1,217 @@
+// One place for talking to the backend.
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+const TOKEN_KEY = 'access_token'
+
+// --- Token storage (cleared when the browser tab closes) ---
+
+export function getToken(): string | null {
+  return sessionStorage.getItem(TOKEN_KEY)
+}
+
+export function saveToken(token: string): void {
+  sessionStorage.setItem(TOKEN_KEY, token)
+}
+
+export function clearToken(): void {
+  sessionStorage.removeItem(TOKEN_KEY)
+}
+
+// --- Login ---
+
+// Sends email and password to the backend. Returns nothing on success,
+// throws an Error with a message we can show to the user on failure.
+export async function login(email: string, password: string): Promise<void> {
+  // The backend expects form data, with the email in a field called "username".
+  const form = new URLSearchParams()
+  form.append('username', email)
+  form.append('password', password)
+
+  let response: Response
+  try {
+    response = await fetch(API_URL + '/api/auth/login', {
+      method: 'POST',
+      body: form,
+    })
+  } catch {
+    throw new Error('Cannot reach the server. Is the backend running?')
+  }
+
+  if (response.status === 401) {
+    throw new Error('Incorrect email or password')
+  }
+  if (response.status === 429) {
+    throw new Error('Too many attempts. Please wait a minute and try again.')
+  }
+  if (!response.ok) {
+    throw new Error('Login failed. Please try again.')
+  }
+
+  const data = await response.json()
+  saveToken(data.access_token)
+}
+
+// --- Current user ---
+
+// Matches the backend's UserResponse.
+export type CurrentUser = {
+  id: number
+  email: string
+  role: 'admin' | 'user'
+}
+
+// Thrown when the token is missing, wrong or expired (the backend answers 401).
+export class SessionExpiredError extends Error {}
+
+// Asks the backend who is logged in.
+export async function getCurrentUser(): Promise<CurrentUser> {
+  const response = await fetch(API_URL + '/api/auth/me', {
+    headers: { Authorization: 'Bearer ' + getToken() },
+  })
+
+  if (response.status === 401) {
+    clearToken()
+    throw new SessionExpiredError('Your session has expired. Please log in again.')
+  }
+  if (!response.ok) {
+    throw new Error('Could not load your profile.')
+  }
+
+  return await response.json()
+}
+
+// --- Shared helper for logged-in requests ---
+
+// Thrown when an endpoint doesn't exist yet on the backend (404 or 405).
+export class NotAvailableError extends Error {}
+
+// Sends a request with the login token and turns common problems into clear errors.
+async function authorizedFetch(
+  path: string,
+  method: string,
+  body?: BodyInit,
+  contentType?: string,
+): Promise<Response> {
+  const headers: Record<string, string> = { Authorization: 'Bearer ' + getToken() }
+  if (contentType) {
+    headers['Content-Type'] = contentType
+  }
+
+  let response: Response
+  try {
+    response = await fetch(API_URL + path, { method, headers, body })
+  } catch {
+    throw new Error('Cannot reach the server. Is the backend running?')
+  }
+
+  if (response.status === 401) {
+    clearToken()
+    throw new SessionExpiredError('Your session has expired. Please log in again.')
+  }
+  if (response.status === 403) {
+    throw new Error('You do not have permission to do this.')
+  }
+  if (response.status === 404 || response.status === 405) {
+    throw new NotAvailableError('This feature is not available on the server yet.')
+  }
+  return response
+}
+
+// Reads the backend's error message ("detail"), or uses our own if there isn't one.
+async function readErrorMessage(response: Response, fallback: string): Promise<string> {
+  try {
+    const data = await response.json()
+    if (typeof data.detail === 'string') {
+      return data.detail
+    }
+  } catch {
+    // Not JSON: use the fallback below.
+  }
+  return fallback
+}
+
+// --- Ingestion (admin only, US-01 / US-07) ---
+
+// The two kinds of CSV file the backend accepts.
+export type UploadKind = 'pos_sales' | 'feedback'
+
+export type UploadResult = {
+  upload_id: string
+  kind: string
+  original_filename: string
+  size_bytes: number
+  row_count: number
+  uploaded_at: string
+}
+
+// One pipeline run. Status goes running -> ingested -> validated -> loaded -> reconciled,
+// or ends as failed.
+export type PipelineRun = {
+  run_id: string
+  status: string
+  triggered_by: number
+  started_at: string
+  finished_at: string | null
+  pos_sales_rows: number | null
+  online_orders_rows: number | null
+  feedback_rows: number | null
+  inventory_rows: number | null
+  error_message: string | null
+}
+
+// Uploads a CSV file; it waits on the server until the next pipeline run.
+export async function uploadCsv(kind: UploadKind, file: File): Promise<UploadResult> {
+  const form = new FormData()
+  form.append('file', file)
+  // No content type here: the browser sets it (with the file boundary) itself.
+  const response = await authorizedFetch('/api/ingestion/uploads/' + kind, 'POST', form)
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response, 'The upload failed.'))
+  }
+  return await response.json()
+}
+
+// Starts a pipeline run. The server answers at once; the run carries on in the background.
+export async function startRun(): Promise<{ run_id: string; status: string }> {
+  const response = await authorizedFetch('/api/ingestion/runs', 'POST')
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response, 'Could not start the run.'))
+  }
+  return await response.json()
+}
+
+export async function getRun(runId: string): Promise<PipelineRun> {
+  const response = await authorizedFetch('/api/ingestion/runs/' + runId, 'GET')
+  if (!response.ok) {
+    throw new Error('Could not load the run status.')
+  }
+  return await response.json()
+}
+
+// Past runs, newest first.
+export async function listRuns(): Promise<PipelineRun[]> {
+  const response = await authorizedFetch('/api/ingestion/runs', 'GET')
+  if (!response.ok) {
+    throw new Error('Could not load the run history.')
+  }
+  return await response.json()
+}
+
+// --- Logout ---
+
+// Tells the backend to end this session, then forgets the token.
+// The token is removed even if the server can't be reached.
+export async function logout(): Promise<void> {
+  const token = getToken()
+  if (token) {
+    try {
+      await fetch(API_URL + '/api/auth/logout', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token },
+      })
+    } catch {
+      // Server unreachable: nothing more we can do, we still log out locally.
+    }
+  }
+  clearToken()
+}

@@ -6,9 +6,9 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
-from app.core.security import TokenError, decode_token
+from app.core.security import TokenError, decode_access_token
 from app.db.session import get_db
-from app.models import User, UserRole
+from app.models import AuthSession, User, UserRole
 
 # Reads "Authorization: Bearer <token>"; tokenUrl makes the Authorize button work in /docs.
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
@@ -20,16 +20,34 @@ _credentials_error = HTTPException(
 )
 
 
-def get_current_user(
+def get_current_session(
     token: Annotated[str, Depends(oauth2_scheme)],
     db: Annotated[Session, Depends(get_db)],
-) -> User:
-    """The active user the access token belongs to; role and status come fresh from the DB."""
+) -> AuthSession:
+    """The open login session the access token belongs to."""
     try:
-        user_id = decode_token(token, "access")
+        user_id, session_id = decode_access_token(token)
     except TokenError:
         raise _credentials_error from None
-    user = db.get(User, user_id)
+    session = db.get(AuthSession, session_id)
+    if session is None or session.revoked or session.user_id != user_id:
+        raise _credentials_error
+    return session
+
+
+CurrentSession = Annotated[AuthSession, Depends(get_current_session)]
+
+
+def get_current_user(
+    session: CurrentSession,
+    db: Annotated[Session, Depends(get_db)],
+) -> User:
+    """The active user behind the current session.
+
+    Role, active status and session status all come fresh from the DB on every request,
+    so logout, deactivation or a role change take effect immediately.
+    """
+    user = db.get(User, session.user_id)
     if user is None or not user.is_active:
         raise _credentials_error
     return user
