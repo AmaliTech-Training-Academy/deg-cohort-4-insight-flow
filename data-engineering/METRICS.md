@@ -16,6 +16,9 @@ If a formula changes, update this file in the same pull request.
 | Date filter | `start_date` and `end_date` are both **inclusive**. Without them, all data is used. |
 | Region filter | Exact match on the region name, e.g. `Rwanda-Kigali`. |
 | Rounding | Money is rounded to 2 decimals, ratings to 2, percentages to 1. Rounding happens **after** summing. |
+| Revenue shares | Rounded with the largest-remainder method so the regions **always add up to exactly 100.0 %**. A single share can therefore differ by 0.1 from plain rounding, so compare individual shares with a tolerance of ±0.1. |
+| Region filter scope | Applies to daily revenue, top products and inventory turnover. **Not** to satisfaction (feedback has no region; the response then shows `"region": null`). Regional comparison always shows all regions. |
+| Default date range | Without `start_date`/`end_date`, daily revenue runs from the first to the last day **that has sales**. To be sure to get all 90 days, pass both dates. |
 
 ## 1. Daily revenue
 `daily_revenue(date) = Σ quantity × unit_price` over all valid sales on that date.

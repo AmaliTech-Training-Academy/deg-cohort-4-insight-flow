@@ -97,11 +97,22 @@ def test_regional_comparison(sales, feedback):
     r = bm.regional_comparison(sales, feedback)
     rows = {row["region"]: row for row in r["rows"]}
     assert rows["Rwanda-Kigali"]["revenue"] == 50.0
-    assert rows["Rwanda-Kigali"]["revenue_share_percent"] == pytest.approx(45.5)
+    # 50/110 = 45.45 % ; shares are balanced so the total is exactly 100
+    assert rows["Rwanda-Kigali"]["revenue_share_percent"] == pytest.approx(45.45, abs=0.1)
+    assert round(sum(row["revenue_share_percent"] for row in r["rows"]), 1) == 100.0
     assert rows["Rwanda-Kigali"]["average_order_value"] == 25.0
     assert rows["Rwanda-Kigali"]["csat_percent"] == 100.0
     assert rows["Ghana-Accra"]["revenue"] == 10.0
     assert sum(row["revenue"] for row in r["rows"]) == r["summary"]["total_revenue"]
+
+
+def test_revenue_shares_add_up_to_exactly_100():
+    # 3 equal regions: plain rounding gives 33.3 x 3 = 99.9
+    sales = pd.DataFrame([("2026-12-01", "Widget A", r, 1, 10.0) for r in ("A", "B", "C")],
+                         columns=["date", "product", "region", "quantity", "unit_price"])
+    shares = [row["revenue_share_percent"] for row in bm.regional_comparison(sales)["rows"]]
+    assert round(sum(shares), 1) == 100.0
+    assert sorted(shares) == [33.3, 33.3, 33.4]
 
 
 def test_missing_column_is_clear_error():

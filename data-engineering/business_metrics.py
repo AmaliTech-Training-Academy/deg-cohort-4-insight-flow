@@ -78,6 +78,25 @@ def _money(x) -> float:
     return round(float(x), 2)
 
 
+def _shares_percent(amounts, decimals=1) -> list:
+    """Percent shares rounded so they ALWAYS add up to exactly 100.
+
+    Plain rounding can give 99.9 or 100.1; this uses the largest-remainder
+    method: round everything down, then give the leftover 0.1s to the
+    amounts that lost the most in rounding.
+    """
+    total = float(sum(amounts))
+    if total == 0:
+        return [0.0 for _ in amounts]
+    scale = 10 ** decimals
+    exact = [100 * scale * float(a) / total for a in amounts]
+    floored = [int(e) for e in exact]
+    leftover = 100 * scale - sum(floored)
+    for i in sorted(range(len(exact)), key=lambda i: exact[i] - floored[i], reverse=True)[:leftover]:
+        floored[i] += 1
+    return [f / scale for f in floored]
+
+
 def prepare_sales(sales: pd.DataFrame) -> pd.DataFrame:
     """Normalise sales rows. Revenue is ALWAYS quantity x unit_price."""
     _check_columns(sales, SALES_COLUMNS, "sales")
@@ -190,6 +209,8 @@ def customer_satisfaction(feedback, start_date=None, end_date=None, region=None,
 
     Chart: average rating per product.
     """
+    if "region" not in feedback.columns:
+        region = None  # feedback has no region (warehouse) -> filter cannot apply; say so in "filters"
     df = _filter(prepare_feedback(feedback), start_date, end_date, region, product)
     n = len(df)
     per_product = (df.groupby("product")
@@ -288,14 +309,15 @@ def regional_comparison(sales, feedback=None, inventory=None, start_date=None,
                   .agg(revenue=("revenue", "sum"), units_sold=("quantity", "sum"),
                        orders=("revenue", "size"))
                   .reset_index()
-                  .sort_values("revenue", ascending=False))
+                  .sort_values(["revenue", "region"], ascending=[False, True]))
 
     fb = None
     if feedback is not None and "region" in feedback.columns:
         fb = _filter(prepare_feedback(feedback), start_date, end_date)
 
+    shares = _shares_percent(by_region["revenue"].tolist())
     rows = []
-    for _, r in by_region.iterrows():
+    for share, (_, r) in zip(shares, by_region.iterrows()):
         region = r["region"]
         row = {
             "region": region,
@@ -303,7 +325,7 @@ def regional_comparison(sales, feedback=None, inventory=None, start_date=None,
             "units_sold": int(r["units_sold"]),
             "orders": int(r["orders"]),
             "average_order_value": _money(r["revenue"] / r["orders"]),
-            "revenue_share_percent": round(100 * r["revenue"] / grand_total, 1) if grand_total else 0.0,
+            "revenue_share_percent": share,
         }
         if fb is not None:
             sat = customer_satisfaction(fb, region=region)["summary"]
