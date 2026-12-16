@@ -3,8 +3,16 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, UploadFile, status
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Path, UploadFile, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Path,
+    Query,
+    UploadFile,
+    status,
+)
 from sqlalchemy.orm import Session
 
 from app.api.deps import AdminUser, require_admin
@@ -15,6 +23,9 @@ from app.models.uploaded_file import UPLOAD_KINDS
 from app.schemas.ingestion import RunResponse, RunStarted, UploadResponse
 from app.services.ingestion import (
     RunActiveError,
+    RunNotActiveError,
+    RunNotFoundError,
+    close_run,
     ingest_all,
     list_runs,
     save_upload,
@@ -85,3 +96,20 @@ def get_run(run_id: uuid.UUID, db: DbSession) -> PipelineRun:
     if run is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Run not found")
     return run
+
+
+@router.post("/runs/{run_id}/fail", response_model=RunResponse)
+def fail_run(run_id: uuid.UUID, db: DbSession, admin: AdminUser) -> PipelineRun:
+    """Close a stuck run: mark it "failed" so a new run can be triggered.
+
+    For a run left active by a crash. 404 for an unknown run, 409 if it has
+    already finished.
+    """
+    try:
+        return close_run(db, run_id, admin)
+    except RunNotFoundError:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Run not found") from None
+    except RunNotActiveError:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail="The run has already finished"
+        ) from None
