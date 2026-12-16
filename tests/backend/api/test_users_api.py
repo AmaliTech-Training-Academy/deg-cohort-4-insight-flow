@@ -8,7 +8,7 @@ import time
 
 import pytest
 
-from tests.conftest import ADMIN_EMAIL, login
+from tests.backend.conftest import ADMIN_EMAIL, login
 
 pytestmark = pytest.mark.api
 

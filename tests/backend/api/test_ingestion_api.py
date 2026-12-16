@@ -7,7 +7,7 @@ import time
 
 import pytest
 
-from tests.conftest import upload_csv, wait_for_run
+from tests.backend.conftest import upload_csv, wait_for_run
 
 pytestmark = [pytest.mark.api, pytest.mark.usefixtures("ingestion_api")]
 

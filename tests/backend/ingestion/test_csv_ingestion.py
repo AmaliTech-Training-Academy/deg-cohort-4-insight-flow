@@ -148,21 +148,11 @@ def test_ing12_path_like_filename_is_harmless(ingest_csv, data_file):
     assert run["status"] == "success"
 
 
-@pytest.mark.skip(reason="PENDING Aline: exact formula-injection behaviour not confirmed")
-def test_ing13_formula_injection_is_neutralised(ingest_csv, data_file, tmp_path):
-    header = data_file("pos_sales_valid.csv").read_text().splitlines()[0]
-    f = tmp_path / "formula.csv"
-    f.write_text(header + "\nPOS-9001,2026-10-01,=HYPERLINK(\"http://evil\"),Rwanda-Kigali,2,40.00,1001,80.00\n")
-    response, run = ingest_csv(f)
-    assert run["status"] == "success"
-    # TODO: check the stored value is neutralised or the row is flagged
-
-
 # ---------- run behaviour ----------
 
 def test_ing14_second_run_while_first_is_running_returns_409(
         client, admin_headers, csv_source, data_file, tmp_path):
-    from tests.conftest import upload_csv
+    from tests.backend.conftest import upload_csv
 
     # a large-ish file so the first run is still pending/running
     header = data_file("pos_sales_valid.csv").read_text().splitlines()[0]
@@ -188,7 +178,7 @@ def test_ing21_fixable_rows_are_accepted_not_rejected(ingest_csv, data_file):
 
 # ---------- Prince's full sample file ----------
 
-DATA_GENERATOR = Path(__file__).parents[2] / "data-generator"
+DATA_GENERATOR = Path(__file__).parents[3] / "data-generator"
 PRINCE_SALES = DATA_GENERATOR / "files" / "sample_sales.csv"
 PRINCE_MANIFEST = DATA_GENERATOR / "expected" / "manifest.json"
 
