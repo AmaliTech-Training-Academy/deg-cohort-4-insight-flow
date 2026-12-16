@@ -50,6 +50,30 @@ body {
   padding: 24px;
 }
 
+/* Filter bar above the cards */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.filters input,
+.filters select {
+  padding: 6px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
 /* Metric cards sit side by side and wrap on small screens */
 .card-row {
   display: flex;

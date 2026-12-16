@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import Header from './components/Header'
 import Sidebar from './components/Sidebar'
+import Filters from './components/Filters'
 import MetricCard from './components/MetricCard'
 import LineChart from './components/LineChart'
 import BarChart from './components/BarChart'
@@ -13,12 +15,25 @@ import {
 function App() {
   const summary = fakeSummary
 
+  // The filter values the user has picked. Each one starts with a default.
+  const [startDate, setStartDate] = useState('2026-12-08')
+  const [endDate, setEndDate] = useState('2026-12-14')
+  const [region, setRegion] = useState('All')
+
   return (
     <div className="layout">
       <Header />
       <Sidebar />
       <main className="content">
         <h1>Overview</h1>
+        <Filters
+          startDate={startDate}
+          endDate={endDate}
+          region={region}
+          onStartDateChange={setStartDate}
+          onEndDateChange={setEndDate}
+          onRegionChange={setRegion}
+        />
         <div className="card-row">
           <MetricCard
             title="Total revenue"
