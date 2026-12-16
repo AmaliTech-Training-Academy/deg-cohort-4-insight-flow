@@ -118,14 +118,10 @@ body {
   color: #047857;
 }
 
-/* Data imports: upload boxes side by side */
-.upload-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px;
-}
+/* Data imports: one upload form */
 
 .upload-box {
+  max-width: 480px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -136,8 +132,19 @@ body {
   border-radius: 8px;
 }
 
-.upload-box h3 {
-  margin: 0;
+.upload-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.upload-label select {
+  padding: 6px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
 }
 
 .upload-description {

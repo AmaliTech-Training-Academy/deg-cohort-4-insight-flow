@@ -5,7 +5,7 @@ import uuid
 from collections.abc import Callable
 from typing import BinaryIO
 
-from sqlalchemy import func, insert, select
+from sqlalchemy import func, insert, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, undefer
 
@@ -34,6 +34,17 @@ RAW_TARGETS = {
     "pos_sales": (RawPosSale, "sale_id", "pos_sales_rows"),
     "feedback": (RawFeedback, "feedback_id", "feedback_rows"),
 }
+
+
+class RunNotFoundError(Exception):
+    """No pipeline run has this id."""
+
+
+class RunNotActiveError(Exception):
+    """The run has already finished (reconciled or failed), so it cannot be closed."""
+
+
+CLOSED_BY_ADMIN = "Closed by an admin"
 
 
 class RunActiveError(Exception):
@@ -88,6 +99,38 @@ def start_run(db: Session, user: User) -> PipelineRun:
     return run
 
 
+def list_runs(db: Session, limit: int, offset: int) -> list[PipelineRun]:
+    """One page of runs, newest first."""
+    return list(
+        db.scalars(
+            select(PipelineRun).order_by(PipelineRun.started_at.desc()).limit(limit).offset(offset)
+        )
+    )
+
+
+def close_run(db: Session, run_id: uuid.UUID, admin: User) -> PipelineRun:
+    """Mark an active run "failed" so a new run can start (e.g. after a crash).
+
+    It does not stop work that is still going on: each pipeline step checks the
+    status before it saves, so a closed run is never brought back. The update
+    only applies while the run is still active, so it cannot overwrite a run
+    that finished at the same moment.
+    """
+    closed = db.execute(
+        update(PipelineRun)
+        .where(PipelineRun.run_id == run_id, PipelineRun.status.in_(ACTIVE_STATUSES))
+        .values(status="failed", error_message=CLOSED_BY_ADMIN, finished_at=func.now())
+    )
+    if closed.rowcount == 0:
+        db.rollback()
+        if db.get(PipelineRun, run_id) is None:
+            raise RunNotFoundError
+        raise RunNotActiveError
+    db.commit()
+    logger.warning("Run %s closed by admin user %s", run_id, admin.id)
+    return db.get(PipelineRun, run_id)  # the commit expired it: loads the saved values
+
+
 def ingest_all(run_id: uuid.UUID, session_factory: Callable[[], Session] = SessionLocal) -> None:
     """Store every source's rows raw under this run, all or nothing.
 
@@ -104,7 +147,12 @@ def ingest_all(run_id: uuid.UUID, session_factory: Callable[[], Session] = Sessi
         try:
             run = db.get(PipelineRun, run_id)
             _ingest_pending_uploads(db, run)
-            _ingest_orders(db, run, settings)
+            if orders_path is not None:
+                _ingest_orders(db, run, orders_path)
+            if not _still_running(db, run_id):
+                db.rollback()  # closed by an admin meanwhile: keep nothing
+                logger.warning("Run %s was closed during ingestion; rows discarded", run_id)
+                return
             if inventory_url is not None:
                 _ingest_inventory(db, run, inventory_url.get_secret_value())
             run.status = "ingested"
@@ -113,10 +161,25 @@ def ingest_all(run_id: uuid.UUID, session_factory: Callable[[], Session] = Sessi
             db.rollback()
             logger.exception("Ingestion failed for run %s", run_id)
             run = db.get(PipelineRun, run_id)
+            if run.status != "running":
+                return  # closed by an admin meanwhile: keep the admin's message
             run.status = "failed"
             run.error_message = "Ingestion failed; the server log has the details"
             run.finished_at = func.now()
             db.commit()
+
+
+def _still_running(db: Session, run_id: uuid.UUID) -> bool:
+    """Read the run's current status, locking its row until the commit.
+
+    The lock makes an admin's close wait until this transaction ends, so the
+    two can never both think they decided the run's final status.
+    """
+    db.flush()
+    current = db.scalar(
+        select(PipelineRun.status).where(PipelineRun.run_id == run_id).with_for_update()
+    )
+    return current == "running"
 
 
 def _ingest_pending_uploads(db: Session, run: PipelineRun) -> None:

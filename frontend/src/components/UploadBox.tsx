@@ -4,14 +4,12 @@ import { uploadCsv, SessionExpiredError } from '../api'
 import type { UploadKind, UploadResult } from '../api'
 
 type UploadBoxProps = {
-  kind: UploadKind
-  title: string
-  description: string
   onSessionExpired: () => void
 }
 
-// One upload form for one kind of CSV file (US-01 / US-03).
-function UploadBox({ kind, title, description, onSessionExpired }: UploadBoxProps) {
+// One upload form: pick the kind of file, choose the CSV, upload (US-01 / US-03).
+function UploadBox({ onSessionExpired }: UploadBoxProps) {
+  const [kind, setKind] = useState<UploadKind>('pos_sales')
   const [file, setFile] = useState<File | null>(null)
   const [uploading, setUploading] = useState(false)
   const [result, setResult] = useState<UploadResult | null>(null)
@@ -40,8 +38,22 @@ function UploadBox({ kind, title, description, onSessionExpired }: UploadBoxProp
 
   return (
     <form className="upload-box" onSubmit={handleSubmit}>
-      <h3>{title}</h3>
-      <p className="upload-description">{description}</p>
+      <label className="upload-label">
+        File type
+        <select
+          value={kind}
+          onChange={(event) => {
+            setKind(event.target.value as UploadKind)
+            // A new choice starts fresh: hide the old message.
+            setResult(null)
+            setError('')
+          }}
+        >
+          <option value="pos_sales">POS sales (store transactions)</option>
+          <option value="feedback">Customer feedback (survey answers)</option>
+        </select>
+      </label>
+
       <input
         type="file"
         accept=".csv"
