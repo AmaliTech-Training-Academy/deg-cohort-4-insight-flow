@@ -1,6 +1,28 @@
 import { useEffect, useState } from 'react'
 import { listRuns, SessionExpiredError, NotAvailableError } from '../api'
 import type { PipelineRun } from '../api'
+import { formatDayTime, formatTime, isSameDay } from '../format'
+
+// One short phrase per run for the Result column.
+function resultText(run: PipelineRun): string {
+  if (run.status === 'reconciled') {
+    return 'Done, totals match'
+  }
+  if (run.status === 'failed') {
+    return run.error_message ? 'Failed: ' + run.error_message : 'Failed'
+  }
+  return 'In progress'
+}
+
+// Only the time when the run finished on the day it started, e.g. "10:47".
+function finishedText(run: PipelineRun): string {
+  if (!run.finished_at) {
+    return '—'
+  }
+  return isSameDay(run.started_at, run.finished_at)
+    ? formatTime(run.finished_at)
+    : formatDayTime(run.finished_at)
+}
 
 type RunHistoryProps = {
   onSessionExpired: () => void
@@ -30,7 +52,7 @@ function RunHistory({ onSessionExpired }: RunHistoryProps) {
   }, [onSessionExpired])
 
   if (loading) {
-    return <p>Loading…</p>
+    return <p className="notice">Loading run history…</p>
   }
   if (notAvailable) {
     return <p className="notice">Run history isn't on the server yet.</p>
@@ -39,36 +61,36 @@ function RunHistory({ onSessionExpired }: RunHistoryProps) {
     return <p className="error-text">{error}</p>
   }
   if (runs.length === 0) {
-    return <p>No runs yet.</p>
+    return <p className="notice">No runs yet. Use Run pipeline above to start the first one.</p>
   }
 
   return (
-    <table className="data-table">
-      <thead>
-        <tr>
-          <th>Started</th>
-          <th>Status</th>
-          <th>POS sales rows</th>
-          <th>Online orders rows</th>
-          <th>Feedback rows</th>
-          <th>Finished</th>
-        </tr>
-      </thead>
-      <tbody>
-        {runs.map((run) => (
-          <tr key={run.run_id}>
-            <td>{new Date(run.started_at).toLocaleString()}</td>
-            <td>
-              <span className={'status-badge status-' + run.status}>{run.status}</span>
-            </td>
-            <td>{run.pos_sales_rows || 0}</td>
-            <td>{run.online_orders_rows || 0}</td>
-            <td>{run.feedback_rows || 0}</td>
-            <td>{run.finished_at ? new Date(run.finished_at).toLocaleString() : '—'}</td>
+    <div className="table-scroll">
+      <table className="data-table run-history">
+        <thead>
+          <tr>
+            <th scope="col" style={{ width: '16%' }}>Started</th>
+            <th scope="col" style={{ width: '24%' }}>Result</th>
+            <th scope="col" className="number" style={{ width: '14%' }}>POS sales rows</th>
+            <th scope="col" className="number" style={{ width: '16%' }}>Online orders rows</th>
+            <th scope="col" className="number" style={{ width: '14%' }}>Feedback rows</th>
+            <th scope="col" className="number" style={{ width: '16%' }}>Finished</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {runs.map((run) => (
+            <tr key={run.run_id} className={run.status === 'failed' ? 'row-failed' : undefined}>
+              <th scope="row">{formatDayTime(run.started_at)}</th>
+              <td className="result">{resultText(run)}</td>
+              <td className="number">{run.pos_sales_rows || 0}</td>
+              <td className="number">{run.online_orders_rows || 0}</td>
+              <td className="number">{run.feedback_rows || 0}</td>
+              <td className="number">{finishedText(run)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }
 

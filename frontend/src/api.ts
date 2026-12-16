@@ -19,6 +19,9 @@ export function clearToken(): void {
 
 // --- Login ---
 
+// Thrown when the email and password don't match (the login page marks both fields).
+export class InvalidCredentialsError extends Error {}
+
 // Sends email and password to the backend. Returns nothing on success,
 // throws an Error with a message we can show to the user on failure.
 export async function login(email: string, password: string): Promise<void> {
@@ -38,7 +41,7 @@ export async function login(email: string, password: string): Promise<void> {
   }
 
   if (response.status === 401) {
-    throw new Error('Incorrect email or password')
+    throw new InvalidCredentialsError("That email and password don't match. Check them and try again.")
   }
   if (response.status === 429) {
     throw new Error('Too many attempts. Please wait a minute and try again.')
