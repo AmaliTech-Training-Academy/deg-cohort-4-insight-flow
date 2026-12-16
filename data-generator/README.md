@@ -130,7 +130,7 @@ A **duplicate** (same `source_record_id` seen again in the same run) is rejected
 | feedback_csv | `rating` outside 1-5 | `out_of_range` | reject |
 | feedback_csv | empty `customer_id` | `missing_value` | reject |
 | feedback_csv | `feedback_date` = `not-a-date` | `invalid_date` | reject |
-| feedback_csv | `channel` = `in-store` (hyphen) | `code_format` | fix (to `in_store`) |
+| feedback_csv | `channel` = `in-store` or `Online` (wrong format) | `code_format` | fix (to `in_store` / `online`) |
 | feedback_csv | same `feedback_id` twice | `duplicate` | reject the second copy |
 
 General checks behind the rules: dates must parse and lie in 2026-09-15..2026-12-13;
