@@ -52,6 +52,15 @@ def start_session(db: Session, user_id: int) -> tuple[str, str]:
     return create_access_token(user_id, session.id), issue_refresh_token(db, user_id, session.id)
 
 
+def end_session(db: Session, session: AuthSession) -> None:
+    """Log out one device: its access and refresh tokens stop working immediately."""
+    session.revoked = True
+    db.execute(
+        update(RefreshToken).where(RefreshToken.session_id == session.id).values(revoked=True)
+    )
+    db.commit()
+
+
 def revoke_all_sessions(db: Session, user_id: int) -> None:
     """End every session of the user: all their access and refresh tokens stop working."""
     db.execute(
