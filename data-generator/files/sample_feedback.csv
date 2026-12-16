@@ -1,0 +1,224 @@
+feedback_id,sale_ref,date,customer_id,product,rating,channel,comment
+FB-0070,ON-0075,2026-11-06,5506,Tecno Spark 20,5,online,Great product
+FB-0037,POS-0268,2026-10-21,7669,Anker PowerCore 20000,3,in-store,
+FB-0112,POS-0228,2026-10-07,2122,Anker PowerCore 20000,4,in-store,Good value for money
+FB-0150,DB-0075,2026-12-06,9666,Tecno Spark 20,4,email,Excellent service
+FB-0034,POS-0044,2026-09-19,5073,Samsung Galaxy A15,2,in-store,Delivery was slow
+FB-0205,POS-0080,2026-11-27,1488,JBL Flip 6 Speaker,5,in-store,Great product
+FB-0015,ON-0008,2026-10-08,7118,Tecno Spark 20,4,online,Would recommend
+FB-0106,POS-0074,2026-11-24,8573,Samsung Galaxy A15,3,in-store,
+FB-0197,DB-0070,2026-11-28,7868,JBL Flip 6 Speaker,4,email,Good value for money
+FB-0040,ON-0028,2026-11-10,2169,Tecno Spark 20,5,online,Great product
+FB-0176,POS-0234,2026-11-07,3591,Samsung Galaxy A15,4,in-store,Excellent service
+FB-0031,ON-0098,2026-10-31,4752,Tecno Spark 20,4,online,Excellent service
+FB-0100,POS-0119,2026-11-28,7939,Tecno Spark 20,3,in-store,
+FB-0001,DB-0009,2026-10-23,5033,Samsung Galaxy A15,5,email,Good value for money
+FB-0154,POS-0024,2026-12-01,1998,Tecno Spark 20,3,in-store,
+FB-0006,DB-0080,2026-11-13,6718,Samsung Galaxy A15,3,email,Okay overall
+FB-0185,ON-0146,2026-12-13,7216,Samsung Galaxy A15,4,online,Great product
+FB-0041,POS-0009,2026-10-19,3724,JBL Flip 6 Speaker,5,in-store,Great product
+FB-0206,POS-0176,2026-10-20,7482,Tecno Spark 20,5,in-store,Would recommend
+FB-0085,POS-0145,2026-10-31,4733,Tecno Spark 20,5,in-store,Great product
+FB-0170,ON-0009,2026-11-29,4981,Anker PowerCore 20000,3,online,Okay overall
+FB-0131,POS-0026,2026-12-03,5010,HP 250 G9 Laptop,4,in-store,Good value for money
+FB-0213,POS-0080,2026-11-23,1488,JBL Flip 6 Speaker,5,in-store,Good value for money
+FB-0060,POS-0004,2026-11-28,2654,HP 250 G9 Laptop,2,in-store,Stopped working quickly
+FB-0203,ON-0077,2026-11-27,2588,Tecno Spark 20,2,online,Needs improvement
+FB-0069,ON-0103,2026-11-10,5552,Tecno Spark 20,4,online,Great product
+FB-0096,ON-0016,2026-12-13,7570,HP 250 G9 Laptop,5,online,Good value for money
+FB-0141,POS-0251,2026-10-13,9005,JBL Flip 6 Speaker,5,in-store,Excellent service
+FB-0071,DB-0010,2026-12-13,1651,Samsung Galaxy A15,4,email,Great product
+FB-0065,ON-0122,2026-12-03,5342,Samsung Galaxy A15,3,online,Average experience
+FB-0005,POS-0196,2026-11-27,9689,Anker PowerCore 20000,2,in-store,Not satisfied
+FB-0118,POS-0165,2026-12-13,3103,Anker PowerCore 20000,4,in-store,Excellent service
+FB-0057,DB-0018,2026-10-20,6147,Tecno Spark 20,4,email,Great product
+FB-0152,DB-0049,2026-10-20,9666,Anker PowerCore 20000,4,email,Good value for money
+FB-0068,POS-0185,2026-12-08,4582,Tecno Spark 20,3,in-store,Average experience
+FB-0087,POS-0128,2026-11-20,3927,Anker PowerCore 20000,4,in-store,Would recommend
+FB-0067,POS-0084,2026-10-27,6413,Tecno Spark 20,4,in-store,Excellent service
+FB-0067,POS-0084,2026-10-27,6413,Tecno Spark 20,4,in-store,Excellent service
+FB-0174,ON-0123,2026-11-14,4681,HP 250 G9 Laptop,4,online,Excellent service
+FB-0195,ON-0001,2026-10-08,7118,JBL Flip 6 Speaker,5,online,Excellent service
+FB-0198,DB-0008,2026-11-15,1152,Samsung Galaxy A15,4,email,Good value for money
+FB-0045,POS-0129,2026-11-02,3579,Tecno Spark 20,4,in-store,Excellent service
+FB-0021,POS-0288,2026-12-03,8953,Tecno Spark 20,4,in-store,Excellent service
+FB-0159,DB-0061,2026-10-21,7615,Tecno Spark 20,5,email,Great product
+FB-0217,POS-0031,2026-11-18,7252,Tecno Spark 20,4,in-store,Excellent service
+FB-0207,ON-0031,2026-09-30,,Tecno Spark 20,4,online,Would recommend
+FB-0209,ON-0068,2026-09-25,4752,Samsung Galaxy A15,5,online,Would recommend
+FB-0219,POS-0221,2026-10-06,9689,HP 250 G9 Laptop,5,in-store,Great product
+FB-0181,ON-0149,2026-11-30,1188,HP 250 G9 Laptop,4,online,Would recommend
+FB-0162,POS-0192,2026-10-25,7916,Samsung Galaxy A15,4,in-store,Excellent service
+FB-0054,POS-0230,2026-10-16,2307,Anker PowerCore 20000,3,in-store,
+FB-0216,POS-0181,2026-11-02,4657,Tecno Spark 20,3,in-store,Okay overall
+FB-0145,DB-0063,2026-11-03,5272,JBL Flip 6 Speaker,4,email,Would recommend
+FB-0097,POS-0005,2026-11-03,5040,Tecno Spark 20,4,in-store,Great product
+FB-0033,DB-0022,2026-10-01,1152,Samsung Galaxy A15,3,email,
+FB-0082,POS-0112,2026-10-30,6559,Tecno Spark 20,4,in-store,Good value for money
+FB-0142,POS-0237,2026-10-17,7596,Anker PowerCore 20000,4,in-store,Would recommend
+FB-0161,DB-0029,2026-11-01,7054,JBL Flip 6 Speaker,4,email,Would recommend
+FB-0043,POS-0297,2026-11-08,9883,Tecno Spark 20,4,in-store,Great product
+FB-0101,DB-0049,2026-10-21,9666,Anker PowerCore 20000,4,email,Great product
+FB-0088,POS-0173,2026-09-28,4750,Tecno Spark 20,5,in-store,Excellent service
+FB-0079,DB-0045,2026-10-15,5272,Samsung Galaxy A15,5,email,Excellent service
+FB-0125,ON-0147,2026-09-29,1949,Samsung Galaxy A15,3,online,
+FB-0193,POS-0236,2026-12-03,6313,Samsung Galaxy A15,4,in-store,Would recommend
+FB-0010,DB-0039,2026-11-02,5272,JBL Flip 6 Speaker,3,email,Average experience
+FB-0178,POS-0092,2026-12-13,1931,Tecno Spark 20,4,in-store,Good value for money
+FB-0039,POS-0205,2026-11-27,3103,Tecno Spark 20,3,in-store,Average experience
+FB-0020,POS-0140,2026-11-20,2291,Anker PowerCore 20000,4,in-store,Would recommend
+FB-0199,POS-0127,2026-11-28,2679,Anker PowerCore 20000,2,in-store,Delivery was slow
+FB-0182,ON-0067,2026-10-04,2163,Tecno Spark 20,4,online,Good value for money
+FB-0023,ON-0087,2026-10-18,5345,JBL Flip 6 Speaker,4,online,Good value for money
+FB-0111,DB-0045,2026-10-15,5272,Samsung Galaxy A15,0,email,Not satisfied
+FB-0144,ON-0090,2026-11-11,5073,Tecno Spark 20,3,online,Okay overall
+FB-0116,POS-0144,2026-10-30,6313,Anker PowerCore 20000,4,in-store,Good value for money
+FB-0007,ON-0083,2026-10-01,3621,Samsung Galaxy A15,5,online,Would recommend
+FB-0013,ON-0059,2026-12-01,9856,JBL Flip 6 Speaker,5,online,Good value for money
+FB-0133,POS-0002,2026-12-09,4853,JBL Flip 6 Speaker,5,in-store,Would recommend
+FB-0137,POS-0058,2026-11-20,9785,Samsung Galaxy A15,5,in-store,Great product
+FB-0107,DB-0017,2026-12-12,5956,Anker PowerCore 20000,3,email,
+FB-0104,POS-0046,2026-11-30,9645,Tecno Spark 20,4,in-store,Great product
+FB-0123,POS-0157,2026-11-25,8350,HP 250 G9 Laptop,5,in-store,Great product
+FB-0033,DB-0022,2026-10-01,1152,Samsung Galaxy A15,3,email,
+FB-0108,ON-0041,2026-10-30,7482,Samsung Galaxy A15,4,online,Great product
+FB-0121,POS-0016,2026-11-14,7669,Anker PowerCore 20000,2,in-store,Not satisfied
+FB-0165,POS-0194,2026-11-13,4872,Samsung Galaxy A15,4,in-store,Would recommend
+FB-0166,ON-0060,2026-11-01,5741,JBL Flip 6 Speaker,4,online,Would recommend
+FB-0103,POS-0298,2026-11-15,9348,Anker PowerCore 20000,3,in-store,Okay overall
+FB-0066,ON-0082,2026-10-13,9348,Anker PowerCore 20000,2,online,Delivery was slow
+FB-0063,DB-0059,2026-10-20,2697,JBL Flip 6 Speaker,3,email,Okay overall
+FB-0160,POS-0156,2026-10-01,5552,Tecno Spark 20,4,in-store,Would recommend
+FB-0124,POS-0043,2026-11-11,4733,Samsung Galaxy A15,4,in-store,Great product
+FB-0086,POS-0182,2026-12-05,3296,JBL Flip 6 Speaker,3,in-store,Average experience
+FB-0061,DB-0054,2026-09-24,7484,Tecno Spark 20,3,email,Average experience
+FB-0158,POS-0180,2026-11-17,9645,Tecno Spark 20,3,in-store,Average experience
+FB-0139,DB-0039,2026-11-02,5272,JBL Flip 6 Speaker,5,email,Great product
+FB-0083,POS-0232,2026-10-20,8953,HP 250 G9 Laptop,5,in-store,Good value for money
+FB-0196,POS-0031,2026-11-13,7252,Tecno Spark 20,5,in-store,Would recommend
+FB-0188,POS-0093,2026-10-22,8579,Tecno Spark 20,4,in-store,Good value for money
+FB-0140,POS-0216,2026-11-12,4470,JBL Flip 6 Speaker,5,in-store,Would recommend
+FB-0147,POS-0069,2026-10-19,4116,Samsung Galaxy A15,5,in-store,Great product
+FB-0092,ON-0138,2026-12-05,5563,JBL Flip 6 Speaker,5,online,Good value for money
+FB-0169,POS-0153,2026-09-30,2291,Tecno Spark 20,4,in-store,Would recommend
+FB-0036,POS-0283,2026-11-03,2403,HP 250 G9 Laptop,3,in-store,Average experience
+FB-0064,ON-0049,2026-11-21,4456,Samsung Galaxy A15,3,online,Okay overall
+FB-0214,ON-0064,2026-10-27,1949,Tecno Spark 20,2,online,Delivery was slow
+FB-0167,DB-0022,2026-10-02,1152,Samsung Galaxy A15,5,email,Great product
+FB-0148,ON-0111,2026-10-25,4119,JBL Flip 6 Speaker,4,online,Would recommend
+FB-0190,POS-0210,2026-12-07,8123,Samsung Galaxy A15,5,in-store,Good value for money
+FB-0124,POS-0043,2026-11-11,4733,Samsung Galaxy A15,4,in-store,Great product
+FB-0168,POS-0027,2026-12-08,5061,Samsung Galaxy A15,4,in-store,Good value for money
+FB-0077,POS-0157,2026-11-26,8350,HP 250 G9 Laptop,3,in-store,Average experience
+FB-0153,DB-0016,2026-11-10,8508,Samsung Galaxy A15,4,email,Great product
+FB-0183,POS-0092,2026-12-10,1931,Tecno Spark 20,4,in-store,Good value for money
+FB-0180,ON-0077,2026-11-27,2588,Tecno Spark 20,5,online,Excellent service
+FB-0220,POS-0081,2026-12-09,2519,Tecno Spark 20,4,in-store,Good value for money
+FB-0009,POS-0083,2026-10-23,6804,Tecno Spark 20,4,in-store,Would recommend
+FB-0128,POS-0230,2026-10-13,2307,Anker PowerCore 20000,3,in-store,Okay overall
+FB-0115,ON-0051,2026-09-30,3927,Tecno Spark 20,5,online,Would recommend
+FB-0119,POS-0242,2026-09-23,9320,HP 250 G9 Laptop,3,in-store,Average experience
+FB-0135,POS-0283,2026-11-06,2403,HP 250 G9 Laptop,5,in-store,Excellent service
+FB-0014,ON-0047,2026-11-04,9423,Tecno Spark 20,3,online,Okay overall
+FB-0076,POS-0223,2026-11-01,9320,JBL Flip 6 Speaker,4,in-store,Good value for money
+FB-0089,POS-0043,2026-11-09,4733,Samsung Galaxy A15,5,in-store,Good value for money
+FB-0211,POS-0171,2026-10-07,2519,JBL Flip 6 Speaker,5,in-store,Excellent service
+FB-0051,POS-0063,2026-11-08,6925,HP 250 G9 Laptop,5,in-store,Good value for money
+FB-0019,POS-0134,2026-10-26,9701,JBL Flip 6 Speaker,5,in-store,Would recommend
+FB-0016,POS-0273,2026-09-18,3504,Anker PowerCore 20000,5,in-store,Good value for money
+FB-0175,DB-0018,2026-10-22,6147,Tecno Spark 20,4,email,Excellent service
+FB-0173,POS-0043,2026-11-09,4733,Samsung Galaxy A15,4,in-store,Great product
+FB-0102,POS-0057,2026-12-13,8062,Tecno Spark 20,5,in-store,Would recommend
+FB-0027,POS-0250,2026-12-13,5552,Tecno Spark 20,3,in-store,Average experience
+FB-0126,POS-0104,2026-12-13,1117,Samsung Galaxy A15,5,in-store,Good value for money
+FB-0189,POS-0286,2026-10-28,9320,JBL Flip 6 Speaker,5,in-store,Excellent service
+FB-0046,ON-0094,2026-11-05,9179,Samsung Galaxy A15,4,online,Excellent service
+FB-0095,POS-0040,2026-10-03,4657,Tecno Spark 20,4,in-store,Great product
+FB-0177,POS-0025,2026-10-19,3697,HP 250 G9 Laptop,3,in-store,
+FB-0204,ON-0003,2026-11-19,9423,JBL Flip 6 Speaker,3,online,
+FB-0049,ON-0039,2026-11-18,9928,HP 250 G9 Laptop,4,online,Great product
+FB-0110,ON-0094,2026-11-01,9179,Samsung Galaxy A15,5,online,Great product
+FB-0075,POS-0059,2026-09-28,6947,Samsung Galaxy A15,4,in-store,Great product
+FB-0164,DB-0013,2026-11-07,2964,JBL Flip 6 Speaker,5,email,Would recommend
+FB-0058,POS-0040,2026-10-04,4657,Tecno Spark 20,3,in-store,Okay overall
+FB-0114,ON-0075,2026-11-05,5506,Tecno Spark 20,5,online,Excellent service
+FB-0080,POS-0016,2026-11-10,7669,Anker PowerCore 20000,4,in-store,Great product
+FB-0117,DB-0032,2026-12-06,2127,Samsung Galaxy A15,4,email,Would recommend
+FB-0186,POS-0152,2026-11-14,6413,HP 250 G9 Laptop,4,in-store,Would recommend
+FB-0099,DB-0038,2026-10-02,2127,Samsung Galaxy A15,4,email,Excellent service
+FB-0030,DB-0052,2026-12-04,1152,Samsung Galaxy A15,5,email,Excellent service
+FB-0156,DB-0063,2026-11-03,5272,JBL Flip 6 Speaker,4,email,Good value for money
+FB-0084,ON-0040,2026-10-24,3060,Samsung Galaxy A15,3,online,
+FB-0022,POS-0159,2026-11-12,5345,Tecno Spark 20,4,in-store,Good value for money
+FB-0011,POS-0093,2026-10-23,8579,Tecno Spark 20,0,in-store,Needs improvement
+FB-0143,POS-0280,2026-11-19,9835,JBL Flip 6 Speaker,4,in-store,Great product
+FB-0074,POS-0018,2026-11-20,6820,Tecno Spark 20,3,in-store,Okay overall
+FB-0093,POS-0134,2026-10-23,9701,JBL Flip 6 Speaker,5,in-store,Good value for money
+FB-0127,POS-0253,2026-10-06,1998,HP 250 G9 Laptop,4,in-store,Good value for money
+FB-0035,DB-0004,2026-11-30,7868,Tecno Spark 20,5,email,Would recommend
+FB-0134,POS-0035,not-a-date,7227,JBL Flip 6 Speaker,5,in-store,Good value for money
+FB-0163,POS-0170,2026-11-23,1409,Tecno Spark 20,5,in-store,Excellent service
+FB-0120,DB-0048,2026-09-23,7484,HP 250 G9 Laptop,5,email,Would recommend
+FB-0215,POS-0147,2026-10-04,3927,Anker PowerCore 20000,4,in-store,Would recommend
+FB-0081,ON-0022,2026-11-08,5552,Samsung Galaxy A15,4,online,Great product
+FB-0029,POS-0123,2026-10-12,2743,HP 250 G9 Laptop,5,in-store,Would recommend
+FB-0105,POS-0185,2026-12-05,4582,Tecno Spark 20,4,in-store,Great product
+FB-0059,POS-0279,2026-11-29,3677,Samsung Galaxy A15,3,in-store,
+FB-0132,POS-0195,2026-10-01,5040,HP 250 G9 Laptop,4,in-store,Good value for money
+FB-0179,POS-0205,2026-11-26,3103,Tecno Spark 20,3,in-store,Average experience
+FB-0109,ON-0041,2026-10-30,7482,Samsung Galaxy A15,5,online,Excellent service
+FB-0098,ON-0078,2026-09-26,4811,Anker PowerCore 20000,4,online,Excellent service
+FB-0200,POS-0171,2026-10-11,2519,JBL Flip 6 Speaker,4,in-store,Great product
+FB-0047,POS-0117,2026-09-21,1434,HP 250 G9 Laptop,5,in-store,Great product
+FB-0028,ON-0061,2026-11-21,8350,Samsung Galaxy A15,5,online,Would recommend
+FB-0113,POS-0188,2026-11-10,8651,Tecno Spark 20,3,in-store,Average experience
+FB-0210,DB-0062,2026-12-11,4910,Anker PowerCore 20000,3,email,Okay overall
+FB-0212,POS-0121,2026-10-15,6559,JBL Flip 6 Speaker,5,in-store,Good value for money
+FB-0094,ON-0133,2026-11-13,9320,Samsung Galaxy A15,5,online,Excellent service
+FB-0122,ON-0043,2026-09-22,2519,Tecno Spark 20,5,online,Excellent service
+FB-0218,POS-0239,2026-12-01,5562,Anker PowerCore 20000,3,in-store,Average experience
+FB-0055,POS-0112,2026-11-02,6559,Tecno Spark 20,4,in-store,Great product
+FB-0191,ON-0003,2026-11-21,9423,JBL Flip 6 Speaker,3,online,Okay overall
+FB-0002,DB-0029,2026-11-05,7054,JBL Flip 6 Speaker,5,email,Good value for money
+FB-0138,POS-0117,2026-09-19,1434,HP 250 G9 Laptop,4,in-store,Would recommend
+FB-0044,POS-0060,2026-09-29,6573,Samsung Galaxy A15,4,in-store,Excellent service
+FB-0073,POS-0066,2026-11-10,4608,HP 250 G9 Laptop,4,in-store,Good value for money
+FB-0050,ON-0101,2026-12-05,3697,Tecno Spark 20,4,online,Would recommend
+FB-0184,DB-0015,2026-10-25,9808,HP 250 G9 Laptop,3,email,Average experience
+FB-0056,POS-0074,2026-11-27,8573,Samsung Galaxy A15,4,in-store,Would recommend
+FB-0136,POS-0084,2026-10-28,6413,Tecno Spark 20,3,in-store,Okay overall
+FB-0004,ON-0103,2026-11-07,5552,Tecno Spark 20,4,online,Excellent service
+FB-0202,POS-0172,2026-11-07,5061,Tecno Spark 20,4,in-store,Would recommend
+FB-0026,DB-0074,2026-09-29,2638,Anker PowerCore 20000,3,email,Okay overall
+FB-0018,POS-0300,2026-11-14,5342,JBL Flip 6 Speaker,5,in-store,Great product
+FB-0146,DB-0025,2026-11-26,6183,Tecno Spark 20,4,email,Would recommend
+FB-0130,ON-0020,2026-11-07,2604,JBL Flip 6 Speaker,4,online,Good value for money
+FB-0062,POS-0238,2026-11-20,8811,Anker PowerCore 20000,4,in-store,Good value for money
+FB-0157,DB-0031,2026-12-13,6180,Anker PowerCore 20000,2,email,Delivery was slow
+FB-0187,DB-0051,2026-11-28,5956,HP 250 G9 Laptop,5,email,Good value for money
+FB-0129,ON-0009,2026-11-27,4981,Anker PowerCore 20000,3,online,Okay overall
+FB-0042,DB-0018,2026-10-22,6147,Tecno Spark 20,4,email,Excellent service
+FB-0091,POS-0084,2026-10-24,6413,Tecno Spark 20,5,in-store,Would recommend
+FB-0208,POS-0102,2026-11-27,4006,Tecno Spark 20,3,in-store,
+FB-0149,POS-0080,2026-11-23,1488,JBL Flip 6 Speaker,5,in-store,Excellent service
+FB-0072,POS-0251,2026-10-12,9005,JBL Flip 6 Speaker,5,in-store,Good value for money
+FB-0192,ON-0019,2026-11-17,4733,Samsung Galaxy A15,4,online,Good value for money
+FB-0038,POS-0254,2026-11-05,7065,Tecno Spark 20,3,in-store,
+FB-0024,POS-0191,2026-11-17,7201,JBL Flip 6 Speaker,5,in-store,Great product
+FB-0008,POS-0119,2026-12-01,7939,Tecno Spark 20,4,in-store,Good value for money
+FB-0090,POS-0166,2026-12-13,7216,JBL Flip 6 Speaker,5,in-store,Good value for money
+FB-0172,POS-0119,2026-12-02,7939,Tecno Spark 20,2,in-store,Stopped working quickly
+FB-0048,DB-0027,2026-09-20,5351,Tecno Spark 20,4,email,Good value for money
+FB-0052,POS-0073,2026-12-10,7537,Anker PowerCore 20000,3,in-store,Average experience
+FB-0151,DB-0100,2026-11-21,4492,Tecno Spark 20,5,email,Excellent service
+FB-0053,ON-0113,2026-10-26,6038,JBL Flip 6 Speaker,4,online,Good value for money
+FB-0155,ON-0051,2026-10-02,3927,TECNO SPARK 20,3,online,Okay overall
+FB-0032,DB-0007,2026-10-04,3170,Samsung Galaxy A15,3,email,Okay overall
+FB-0201,POS-0154,2026-11-13,6313,Tecno Spark 20,2,in-store,Delivery was slow
+FB-0025,ON-0059,2026-11-27,9856,JBL Flip 6 Speaker,5,online,Excellent service
+FB-0194,DB-0046,2026-10-09,7615,Tecno Spark 20,6,email,
+FB-0003,POS-0190,2026-11-24,6559,Samsung Galaxy A15,3,in-store,Okay overall
+FB-0171,POS-0155,2026-10-18,,Samsung Galaxy A15,4,in-store,Would recommend
+FB-0078,POS-0149,2026-10-27,2796,JBL Flip 6 Speaker,4,in-store,Great product
+FB-0017,POS-0178,2026-10-23,4502,SAMSUNG GALAXY A15,5,in-store,Great product
+FB-0012,ON-0027,2026-12-13,3705,JBL Flip 6 Speaker,5,online,Great product

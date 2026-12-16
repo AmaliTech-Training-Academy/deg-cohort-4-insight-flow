@@ -23,6 +23,7 @@ from app.db.base import Base  # noqa: E402
 from app.db.session import get_db  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import User, UserRole  # noqa: E402
+from app.services.auth import start_session  # noqa: E402
 
 
 @pytest.fixture
@@ -65,10 +66,11 @@ def make_user(db: Session) -> Callable[..., User]:
 
 
 @pytest.fixture
-def token_for() -> Callable[[User], str]:
-    """An access token for the given user."""
+def token_for(db: Session) -> Callable[[User], str]:
+    """An access token from a real login session for the given user."""
 
     def _token_for(user: User) -> str:
-        return create_access_token(user.id)
+        access_token, _ = start_session(db, user.id)
+        return access_token
 
     return _token_for
