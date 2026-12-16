@@ -13,17 +13,8 @@ import {
   LAST_DAY,
 } from '../fakeData'
 import { filterByDateRange, filterByRegion } from '../filterData'
-
-// Turns a change into an arrow and a number, e.g. 0.3 -> "↑ 0.3", -0.2 -> "↓ 0.2".
-function trendText(change: number): string {
-  if (change > 0) {
-    return '↑ ' + change.toFixed(1)
-  }
-  if (change < 0) {
-    return '↓ ' + Math.abs(change).toFixed(1)
-  }
-  return 'No change'
-}
+import { money } from '../format'
+import { ratingChangeText, summarySentence } from '../insights'
 
 function OverviewPage() {
   const summary = fakeSummary
@@ -37,55 +28,61 @@ function OverviewPage() {
   const dailyRevenue = filterByDateRange(fakeDailyRevenue, startDate, endDate)
   const revenueByRegion = filterByRegion(fakeMonthlyRevenueByRegion, region)
 
-  return (
-    <>
-      <h1>Overview</h1>
-      <p className="notice">
-        Sample data: these numbers are made up for now. Real figures will appear
-        once the reporting endpoints are ready.
-      </p>
-      <Filters
-        startDate={startDate}
-        endDate={endDate}
-        region={region}
-        onStartDateChange={setStartDate}
-        onEndDateChange={setEndDate}
-        onRegionChange={setRegion}
-      />
-      <div className="card-row">
-        <MetricCard
-          title="Total revenue"
-          value={'$' + summary.total_revenue.toLocaleString()}
-        />
-        <MetricCard
-          title="Total sales"
-          value={summary.total_sales.toLocaleString()}
-        />
-        <MetricCard
-          title="Average order value"
-          value={'$' + summary.avg_order_value.toFixed(2)}
-        />
-        <MetricCard
-          title="Customer satisfaction"
-          value={summary.avg_satisfaction.toFixed(1) + ' / 5'}
-          note={trendText(summary.satisfaction_change) + ' vs previous 30 days'}
-        />
-        <MetricCard
-          title="Inventory turnover"
-          value={summary.inventory_turnover.toFixed(1) + '×'}
-          note="Times stock sold through"
-        />
-      </div>
+  // Blue note when the rating went up, orange when it went down.
+  let ratingTrend: 'up' | 'down' | undefined
+  if (summary.satisfaction_change > 0) {
+    ratingTrend = 'up'
+  } else if (summary.satisfaction_change < 0) {
+    ratingTrend = 'down'
+  }
 
-      <div className="chart-grid">
-        <LineChart title="Daily revenue ($)" data={dailyRevenue} />
-        <BarChart title="Top 5 products by revenue ($)" data={fakeTopProducts} />
-        <GroupedBarChart
-          title="Monthly revenue: Ghana vs Rwanda ($)"
-          data={revenueByRegion}
+  return (
+    <div className="page page-overview">
+      <div className="container">
+        <h1 className="visually-hidden">Overview</h1>
+
+        <Filters
+          startDate={startDate}
+          endDate={endDate}
+          region={region}
+          firstDay={FIRST_DAY}
+          lastDay={LAST_DAY}
+          onStartDateChange={setStartDate}
+          onEndDateChange={setEndDate}
+          onRegionChange={setRegion}
         />
+
+        {/* The headline numbers, said as a sentence first. */}
+        <p className="summary">{summarySentence(summary)}</p>
+
+        <div className="figures">
+          <MetricCard title="Total revenue" value={money(summary.total_revenue)} />
+          <MetricCard title="Sales" value={summary.total_sales.toLocaleString('en-US')} />
+          <MetricCard title="Average order" value={money(summary.avg_order_value, 2)} />
+          <MetricCard
+            title="Customer rating"
+            value={summary.avg_satisfaction.toFixed(1)}
+            unit="/ 5"
+            note={ratingChangeText(summary.satisfaction_change)}
+            trend={ratingTrend}
+          />
+          <MetricCard
+            title="Stock turnover"
+            value={summary.inventory_turnover.toFixed(1) + ' times'}
+            note="Stock sold through in the period"
+          />
+        </div>
+
+        <LineChart data={dailyRevenue} allDays={fakeDailyRevenue} />
+
+        <div className="chart-pair">
+          <BarChart data={fakeTopProducts} totalRevenue={summary.total_revenue} />
+          <GroupedBarChart data={revenueByRegion} />
+        </div>
+
+        <p className="footnote">Sample data until the reports endpoint is ready.</p>
       </div>
-    </>
+    </div>
   )
 }
 

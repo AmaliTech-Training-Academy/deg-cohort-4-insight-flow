@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { uploadCsv, SessionExpiredError } from '../api'
 import type { UploadKind, UploadResult } from '../api'
+import { CheckIcon, UploadIcon } from './Icons'
 
 type UploadBoxProps = {
   onSessionExpired: () => void
@@ -14,6 +15,22 @@ function UploadBox({ onSessionExpired }: UploadBoxProps) {
   const [uploading, setUploading] = useState(false)
   const [result, setResult] = useState<UploadResult | null>(null)
   const [error, setError] = useState('')
+  // True while a file is being dragged over the drop area, to highlight it.
+  const [dragging, setDragging] = useState(false)
+
+  // Used by both the "Choose CSV file" button and drag and drop.
+  function chooseFile(files: FileList | null) {
+    setResult(null)
+    setError('')
+    const chosen = files && files.length > 0 ? files[0] : null
+    // The file picker only offers .csv files, but a dropped file could be anything.
+    if (chosen && !chosen.name.toLowerCase().endsWith('.csv')) {
+      setFile(null)
+      setError(chosen.name + ' is not a CSV file. Choose a file that ends in .csv.')
+      return
+    }
+    setFile(chosen)
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -37,43 +54,85 @@ function UploadBox({ onSessionExpired }: UploadBoxProps) {
   }
 
   return (
-    <form className="upload-box" onSubmit={handleSubmit}>
-      <label className="upload-label">
-        File type
-        <select
-          value={kind}
-          onChange={(event) => {
-            setKind(event.target.value as UploadKind)
-            // A new choice starts fresh: hide the old message.
-            setResult(null)
-            setError('')
+    <section>
+      <h2 className="section-title">Upload a file</h2>
+      <p className="section-intro">Uploaded files are imported the next time the pipeline runs.</p>
+
+      <form className="upload-form" onSubmit={handleSubmit}>
+        <div>
+          <label className="field-label" htmlFor="upload-kind">
+            File type
+          </label>
+          <select
+            id="upload-kind"
+            className="input input-select"
+            value={kind}
+            onChange={(event) => {
+              setKind(event.target.value as UploadKind)
+              // A new choice starts fresh: hide the old message.
+              setResult(null)
+              setError('')
+            }}
+          >
+            <option value="pos_sales">POS sales (store transactions)</option>
+            <option value="feedback">Customer feedback (survey answers)</option>
+          </select>
+        </div>
+
+        <div
+          className={dragging ? 'dropzone dragging' : 'dropzone'}
+          onDragOver={(event) => {
+            // Needed so the browser lets us drop here instead of opening the file.
+            event.preventDefault()
+            setDragging(true)
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(event) => {
+            event.preventDefault()
+            setDragging(false)
+            chooseFile(event.dataTransfer.files)
           }}
         >
-          <option value="pos_sales">POS sales (store transactions)</option>
-          <option value="feedback">Customer feedback (survey answers)</option>
-        </select>
-      </label>
+          {/* The real file input is hidden; the label around it is the button people see. */}
+          <label className="btn pill-secondary file-button">
+            <UploadIcon />
+            Choose CSV file
+            <input
+              type="file"
+              accept=".csv"
+              className="visually-hidden"
+              onChange={(event) => chooseFile(event.target.files)}
+            />
+          </label>
+          {file ? (
+            <span className="dropzone-file">{file.name}</span>
+          ) : (
+            <span className="dropzone-text">or drag it here</span>
+          )}
+        </div>
 
-      <input
-        type="file"
-        accept=".csv"
-        onChange={(event) => {
-          const files = event.target.files
-          setFile(files && files.length > 0 ? files[0] : null)
-        }}
-      />
-      <button type="submit" disabled={file === null || uploading}>
-        {uploading ? 'Uploading…' : 'Upload'}
-      </button>
+        <div>
+          <button type="submit" className="btn pill-primary" disabled={file === null || uploading}>
+            {uploading ? 'Uploading…' : 'Upload'}
+          </button>
+        </div>
 
-      {result && (
-        <p className="success-text">
-          ✓ {result.original_filename}: {result.row_count} rows accepted. They will be
-          imported on the next run.
-        </p>
-      )}
-      {error && <p className="error-text">{error}</p>}
-    </form>
+        {result && (
+          <p className="success-text" role="status">
+            <CheckIcon />
+            <span>
+              <strong>{result.original_filename}:</strong> {result.row_count} rows accepted. They
+              will be imported in the next run.
+            </span>
+          </p>
+        )}
+        {error && (
+          <p className="error-text" role="alert">
+            {error}
+          </p>
+        )}
+      </form>
+    </section>
   )
 }
 

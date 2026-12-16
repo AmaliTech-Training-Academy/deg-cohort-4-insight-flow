@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import Header from './components/Header'
-import Sidebar from './components/Sidebar'
+import Aurora from './components/Aurora'
 import LoginPage from './components/LoginPage'
 import OverviewPage from './pages/OverviewPage'
 import DataImportsPage from './pages/DataImportsPage'
-import type { Page } from './components/Sidebar'
+import type { Page } from './components/Header'
 import { getToken, logout, getCurrentUser, SessionExpiredError } from './api'
 import type { CurrentUser } from './api'
 
@@ -55,13 +55,22 @@ function App() {
     return <LoginPage onLoginSuccess={() => setLoggedIn(true)} />
   }
 
+  // Admin pages only for admins; everyone else always sees the overview.
+  const showImports = page === 'imports' && isAdmin
+
   return (
-    <div className="layout">
-      <Header user={user} onLogout={handleLogout} />
-      <Sidebar currentPage={page} isAdmin={isAdmin} onNavigate={setPage} />
-      <main className="content">
-        {/* Admin pages only for admins; everyone else always sees the overview. */}
-        {page === 'imports' && isAdmin ? (
+    <div className={showImports ? 'app app-imports' : 'app app-overview'}>
+      {/* The colour cloud behind the top of the page: taller on the Overview. */}
+      <Aurora variant={showImports ? 'short' : 'tall'} />
+      <Header
+        user={user}
+        currentPage={showImports ? 'imports' : 'overview'}
+        isAdmin={isAdmin}
+        onNavigate={setPage}
+        onLogout={handleLogout}
+      />
+      <main>
+        {showImports ? (
           <DataImportsPage onSessionExpired={handleSessionExpired} />
         ) : (
           <OverviewPage />
