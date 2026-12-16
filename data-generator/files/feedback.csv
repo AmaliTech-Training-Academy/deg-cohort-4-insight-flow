@@ -1,0 +1,224 @@
+feedback_id,feedback_date,customer_id,product_code,rating,channel,comment
+F000103,2026-11-19,4770,P002,4,in_store,Would recommend
+F000128,2026-12-06,3060,P002,5,in_store,Excellent service
+F000027,2026-11-17,1828,P001,4,online,Good value for money
+F000131,2026-11-24,7484,P002,2,in_store,Delivery was slow
+F000067,2026-10-11,4295,P001,4,in_store,Would recommend
+F000039,2026-11-03,5012,P002,3,in_store,Okay overall
+F000111,2026-12-11,9288,P004,5,in_store,Great product
+F000056,2026-10-08,4295,P001,3,in_store,Average experience
+F000122,2026-09-19,9808,P005,4,online,Great product
+F000189,2026-11-07,7224,P003,3,online,
+F000121,2026-10-31,4346,P005,5,online,Great product
+F000118,2026-10-02,7615,P004,4,in_store,Excellent service
+F000130,2026-11-04,2139,P003,3,in_store,Okay overall
+F000009,2026-11-15,6574,P002,3,online,
+F000220,2026-11-09,7118,P001,4,in_store,Good value for money
+F000126,2026-11-09,8744,P003,5,in_store,Would recommend
+F000074,2026-10-23,7216,P002,2,in_store,Not satisfied
+F000059,2026-10-04,1828,P005,2,online,Needs improvement
+F000164,2026-10-11,1828,P003,4,online,Excellent service
+F000205,2026-10-29,1053,P004,2,online,Delivery was slow
+F000001,2026-10-18,7868,P003,5,online,Excellent service
+F000091,2026-09-23,2122,P002,5,online,Good value for money
+F000152,2026-11-21,5371,P001,4,in_store,Great product
+F000016,2026-09-29,9830,P005,4,online,Great product
+F000117,2026-12-06,2122,P004,4,in_store,Excellent service
+F000151,2026-11-15,2519,P001,4,online,Good value for money
+F000200,2026-10-21,5741,P002,4,in_store,Would recommend
+F000210,2026-11-09,5669,P001,4,in_store,Excellent service
+F000008,2026-11-30,1916,P001,5,online,Good value for money
+F000217,2026-11-07,6138,P003,5,online,Great product
+F000013,2026-09-30,7916,P001,4,online,Great product
+F000176,2026-10-07,5315,P002,4,online,Would recommend
+F000068,2026-09-22,2139,P004,3,in_store,Okay overall
+F000053,2026-10-29,4814,P004,2,online,Delivery was slow
+F000135,2026-09-29,2160,P001,3,online,Okay overall
+F000102,2026-09-30,4510,P002,10,in_store,
+F000107,2026-12-10,2290,P002,4,online,Excellent service
+F000191,2026-10-25,2827,P005,5,in_store,Great product
+F000137,2026-12-03,2743,P002,5,online,Excellent service
+F000086,2026-11-18,1525,P002,5,online,Would recommend
+F000218,2026-10-08,4853,P003,5,in_store,Great product
+F000161,2026-10-12,6573,P005,3,in_store,Okay overall
+F000041,2026-09-23,8962,P001,4,online,Great product
+F000195,2026-11-29,2876,P001,5,in_store,Great product
+F000007,2026-10-12,5803,P004,2,in_store,Not satisfied
+F000097,2026-10-03,9830,P005,3,online,Okay overall
+F000198,2026-11-24,1128,P002,4,in_store,Excellent service
+F000049,2026-10-16,2133,P004,4,in_store,Great product
+F000072,2026-11-07,5033,P002,3,in_store,Okay overall
+F000184,2026-09-25,8123,P003,4,in_store,Great product
+F000087,2026-09-22,5562,P002,4,in_store,Great product
+F000025,2026-09-30,4044,P002,4,online,Good value for money
+F000199,2026-10-05,7482,P005,4,online,Excellent service
+F000080,2026-12-03,2743,P002,3,online,Okay overall
+F000215,2026-09-29,4566,P002,5,in_store,Good value for money
+F000180,2026-11-23,7543,P002,3,in_store,Average experience
+F000043,2026-11-04,8573,P002,5,in_store,Would recommend
+F000109,2026-09-25,6310,P001,3,in_store,Average experience
+F000213,2026-10-28,2654,P003,4,in_store,Great product
+F000024,2026-09-30,5557,P002,2,in_store,Stopped working quickly
+F000017,2026-10-23,7615,P001,4,in_store,Would recommend
+F000098,2026-10-04,7924,P003,0,online,Great product
+F000015,2026-11-01,3615,P001,5,online,Excellent service
+F000063,2026-11-17,2824,P001,4,in_store,Excellent service
+F000088,2026-10-12,3103,P002,3,online,
+F000006,2026-11-05,2188,P002,4,online,Great product
+F000046,2026-12-04,8973,P002,5,in_store,Would recommend
+F000062,2026-11-28,4432,P001,4,online,Would recommend
+F000175,2026-10-27,9751,P001,3,online,
+F000023,2026-12-13,3144,P001,3,in_store,Okay overall
+F000021,2026-12-03,5562,P001,5,in_store,Good value for money
+F000058,2026-11-20,5422,P004,3,in_store,Okay overall
+F000136,2026-10-05,1931,P003,5,in_store,Good value for money
+F000157,2026-12-02,5371,P003,4,in_store,Would recommend
+F000202,2026-11-22,3504,P002,5,online,Great product
+F000031,2026-12-13,7868,P004,4,in_store,Good value for money
+F000144,2026-11-24,3724,P004,2,in_store,Not satisfied
+F000127,2026-11-18,4150,P005,5,online,Great product
+F000090,2026-09-22,2604,P003,5,in_store,Excellent service
+F000196,2026-09-21,2519,P001,5,in_store,Would recommend
+F000012,2026-09-29,2588,P002,5,in_store,Excellent service
+F000066,2026-10-01,6038,P001,3,online,
+F000124,2026-12-04,9201,P001,2,in_store,Delivery was slow
+F000060,2026-09-23,7924,P003,5,in_store,Good value for money
+F000120,2026-11-22,5422,P004,4,online,Good value for money
+F000038,2026-10-08,3536,P005,4,in_store,Great product
+F000100,2026-10-03,7930,P002,4,in_store,Great product
+F000029,2026-10-28,7930,P004,3,in_store,Average experience
+F000169,2026-10-04,5669,P003,5,in_store,Good value for money
+F000183,2026-11-20,9689,P004,3,in_store,
+F000020,2026-11-27,9689,P001,5,in_store,Would recommend
+F000084,2026-12-10,1887,P001,3,online,Average experience
+F000213,2026-10-28,2654,P003,4,in_store,Great product
+F000095,2026-10-02,5669,P003,4,in_store,Excellent service
+F000070,2026-10-12,5012,P004,4,in_store,Would recommend
+F000155,2026-11-25,3724,P004,4,in_store,Good value for money
+F000139,2026-10-10,,P004,4,online,Would recommend
+F000005,2026-12-08,1887,P001,5,online,Great product
+F000129,2026-11-07,9179,P001,5,online,Would recommend
+F000146,2026-09-20,8527,P005,4,in_store,Would recommend
+F000099,2026-10-05,7615,P004,3,in_store,Okay overall
+F000052,2026-09-25,1821,P002,5,in_store,Excellent service
+F000104,2026-11-22,4295,P002,4,online,Would recommend
+F000219,2026-10-20,4853,P002,4,in_store,Would recommend
+F000105,2026-10-03,9830,P005,5,online,Good value for money
+F000004,2026-10-29,5345,P002,4,in_store,Great product
+F000113,2026-09-28,2160,P001,3,online,Okay overall
+F000171,2026-11-16,9883,P003,4,in_store,Excellent service
+F000214,2026-11-25,3724,P004,3,in_store,Okay overall
+F000140,2026-12-03,4598,P004,3,in_store,
+F000134,2026-09-27,2588,P003,4,in_store,Great product
+F000010,2026-11-22,2612,P005,5,in_store,Good value for money
+F000212,2026-10-27,5808,P002,5,in_store,Excellent service
+F000114,2026-12-13,5562,P003,5,in_store,Great product
+F000148,2026-10-03,5040,P002,4,online,Great product
+F000034,2026-10-26,3060,P002,5,in_store,Good value for money
+F000162,2026-12-04,9348,P001,4,in_store,Excellent service
+F000069,2026-09-29,7484,P002,4,online,Good value for money
+F000133,2026-10-31,2104,P005,4,online,Excellent service
+F000160,2026-12-03,6881,P005,5,in_store,Good value for money
+F000194,2026-09-25,2964,P003,5,in_store,Good value for money
+F000168,2026-12-06,5345,P001,4,online,Excellent service
+F000036,2026-11-09,4006,P002,4,in_store,Great product
+F000108,2026-10-21,5554,P001,5,in_store,Great product
+F000209,2026-10-29,2200,P001,5,in_store,Great product
+F000078,2026-12-10,2638,P001,4,online,Great product
+F000083,2026-10-02,7669,P002,4,in_store,Excellent service
+F000045,2026-11-30,1771,P004,4,online,Good value for money
+F000028,2026-11-29,2604,P004,4,in_store,Would recommend
+F000156,2026-10-08,1488,P003,4,online,Good value for money
+F000206,2026-11-22,9830,P001,5,in_store,Would recommend
+F000165,2026-12-11,6881,P004,3,online,Okay overall
+F000115,2026-09-21,2519,P001,4,in_store,Would recommend
+F000178,2026-12-13,2084,P004,3,in_store,Average experience
+F000123,2026-10-09,4910,P004,3,in_store,
+F000154,2026-12-12,8019,P004,3,online,Okay overall
+F000035,not-a-date,4295,P001,5,in_store,Excellent service
+F000093,2026-11-03,6947,P005,3,in_store,Okay overall
+F000071,2026-09-27,6573,P002,3,in_store,Okay overall
+F000112,2026-12-12,9288,P004,3,in_store,Average experience
+F000188,2026-11-26,2612,P005,3,in_store,
+F000064,2026-10-10,9834,P005,4,in_store,Excellent service
+F000207,2026-10-14,4814,P003,5,online,Excellent service
+F000208,2026-09-23,8527,P005,4,in_store,Great product
+F000044,2026-10-09,7924,P003,3,online,Okay overall
+F000110,2026-10-04,7916,P001,5,online,Would recommend
+F000081,2026-09-26,9785,P004,4,in_store,Great product
+F000094,2026-10-24,2122,P003,5,in_store,Good value for money
+F000181,2026-10-31,8953,P004,3,in_store,Okay overall
+F000145,2026-10-12,2743,P002,4,online,Good value for money
+F000040,2026-11-08,4566,P002,3,online,
+F000150,2026-11-28,7482,P004,2,online,Needs improvement
+F000201,2026-11-18,1525,P002,3,online,
+F000177,2026-11-22,5345,P001,4,online,Excellent service
+F000116,2026-12-03,8397,P005,3,in_store,Average experience
+F000167,2026-10-12,4295,P001,4,in_store,Would recommend
+F000082,2026-09-28,4044,P002,3,online,
+F000185,2026-11-01,1053,P004,2,online,Delivery was slow
+F000173,2026-11-01,6539,P002,5,online,Excellent service
+F000159,2026-10-29,8651,P001,5,online,Good value for money
+F000073,2026-11-04,5033,P002,3,in_store,
+F000170,2026-11-15,1771,P003,4,in_store,Good value for money
+F000061,2026-10-12,4814,P003,5,online,Would recommend
+F000033,2026-12-04,9666,P001,5,online,Great product
+F000092,2026-10-20,1998,P003,4,in_store,Excellent service
+F000085,2026-11-01,6559,P005,4,in_store,Good value for money
+F000125,2026-11-30,8517,P005,5,in_store,Great product
+F000149,2026-12-13,3697,P002,4,online,Good value for money
+F000051,2026-09-29,1958,P001,4,online,Great product
+F000026,2026-09-22,4116,P001,4,in_store,Good value for money
+F000197,2026-10-23,4853,P002,4,in-store,Excellent service
+F000018,2026-10-19,4811,P002,4,in_store,Excellent service
+F000182,2026-10-16,5012,P004,3,in_store,
+F000075,2026-11-30,8359,P004,4,in_store,Good value for money
+F000019,2026-10-28,2200,P001,3,in_store,Okay overall
+F000179,2026-10-02,7615,P004,3,in_store,Okay overall
+F000193,2026-11-23,7209,P002,4,in_store,Would recommend
+F000119,2026-10-23,5554,P005,3,online,
+F000203,2026-10-28,2982,P004,3,in_store,
+F000014,2026-11-14,6925,P005,3,online,
+F000146,2026-09-20,8527,P005,4,in_store,Would recommend
+F000172,2026-11-11,2113,P003,4,in_store,Would recommend
+F000047,2026-12-12,1241,P001,4,in_store,Would recommend
+F000030,2026-12-01,4432,P001,3,online,Okay overall
+F000050,2026-12-09,6881,P005,2,in_store,Delivery was slow
+F000065,2026-12-13,3144,P001,4,in_store,Great product
+F000158,2026-11-02,8428,P001,4,online,Would recommend
+F000057,2026-10-25,,P003,5,in_store,Would recommend
+F000048,2026-10-06,7570,P002,2,in_store,Delivery was slow
+F000042,2026-11-07,8428,P002,4,in_store,Great product
+F000211,2026-09-30,1117,P003,6,online,Good value for money
+F000132,2026-10-29,5915,P003,5,online,Good value for money
+F000216,2026-09-30,2824,P001,2,online,Stopped working quickly
+F000106,2026-11-30,2743,P002,4,online,Excellent service
+F000055,2026-11-10,5669,P001,4,in_store,Great product
+F000089,2026-10-28,8454,P004,3,in_store,Average experience
+F000186,2026-11-24,3724,P004,4,in_store,Would recommend
+F000190,2026-10-20,8811,P004,3,in_store,Okay overall
+F000192,2026-10-17,2535,P004,4,online,Good value for money
+F000054,2026-12-13,3170,P001,4,in_store,Excellent service
+F000079,2026-11-23,2535,P002,4,in_store,Good value for money
+F000022,2026-09-30,7615,P004,4,in_store,Great product
+F000141,2026-11-20,9689,P004,4,in_store,Great product
+F000138,2026-10-30,3615,P001,4,online,Great product
+F000101,2026-09-27,5073,P003,4,in_store,Excellent service
+F000153,2026-12-01,9830,P001,5,in_store,Excellent service
+F000147,2026-11-01,7054,P003,3,in_store,Okay overall
+F000002,2026-11-10,2235,P003,5,in_store,Excellent service
+F000011,2026-09-27,2588,P002,4,in_store,Great product
+F000032,2026-11-22,3504,P002,4,online,Excellent service
+F000212,2026-10-27,5808,P002,5,in_store,Excellent service
+F000143,2026-10-29,8573,P001,4,online,Excellent service
+F000142,2026-11-10,6138,P003,4,online,Excellent service
+F000003,2026-11-21,1525,P002,5,online,Would recommend
+F000096,2026-12-13,2312,P003,4,online,Excellent service
+F000166,2026-10-31,3615,P001,4,online,Excellent service
+F000187,2026-11-17,7932,P001,5,in_store,Good value for money
+F000204,2026-11-04,9479,P002,4,in_store,Would recommend
+F000174,2026-10-19,9479,P003,5,in_store,Great product
+F000077,2026-12-05,4111,P002,3,in_store,Okay overall
+F000037,2026-11-19,2113,P002,5,online,Would recommend
+F000163,2026-11-10,6925,P005,4,online,Great product
+F000076,2026-10-08,3536,P005,2,in_store,Not satisfied

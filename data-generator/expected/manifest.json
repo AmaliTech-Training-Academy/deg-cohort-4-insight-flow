@@ -1,80 +1,69 @@
 {
   "generated_by": "data-generator/generator/sample_data.py",
+  "contract": "InsightFlow Team 2 staging contract v1",
   "seed": 42,
   "currency": "USD",
-  "timezone": "UTC (online ordered_at); POS and internal dates are business dates",
   "date_range": [
     "2026-09-15",
     "2026-12-13"
   ],
   "days": 90,
   "products": [
-    "Samsung Galaxy A15",
-    "Tecno Spark 20",
-    "HP 250 G9 Laptop",
-    "JBL Flip 6 Speaker",
-    "Anker PowerCore 20000"
+    "P001",
+    "P002",
+    "P003",
+    "P004",
+    "P005"
   ],
   "regions": [
-    "Ghana-Accra",
-    "Ghana-Kumasi",
-    "Rwanda-Kigali",
-    "Rwanda-Huye"
+    "GH-ACC",
+    "GH-KUM",
+    "RW-KGL",
+    "RW-HUY"
   ],
+  "reconciliation_rule": "raw_rows - expected_rejected = expected_loaded, per source",
   "sources": {
     "pos_csv": {
-      "rows_in_source": 303,
-      "expected_valid_rows": 294,
-      "expected_revenue": 101865.0,
-      "expected_units": 581,
-      "expected_rejected": 6,
-      "expected_fixed": 8,
-      "expected_duplicates_dropped": 3
+      "raw_rows": 343,
+      "expected_rejected": 12,
+      "expected_loaded": 331,
+      "expected_revenue": 44312.4,
+      "expected_units": 942,
+      "expected_fixed": 6
     },
-    "online_api": {
-      "rows_in_source": 152,
-      "expected_valid_rows": 145,
-      "expected_revenue": 37625.0,
-      "expected_units": 219,
+    "orders_api": {
+      "raw_rows": 192,
+      "expected_rejected": 9,
+      "expected_loaded": 183,
+      "expected_revenue": 16938.1,
+      "expected_units": 344,
+      "expected_fixed": 2
+    },
+    "inventory_db": {
+      "raw_rows": 211,
       "expected_rejected": 5,
-      "expected_fixed": 4,
-      "expected_duplicates_dropped": 2
-    },
-    "internal_db": {
-      "rows_in_source": 102,
-      "expected_valid_rows": 95,
-      "expected_revenue": 258795.0,
-      "expected_units": 1726,
-      "expected_rejected": 5,
-      "expected_fixed": 1,
-      "expected_duplicates_dropped": 2
-    },
-    "customers_db": {
-      "rows_in_source": 302,
-      "expected_valid_rows": 300,
-      "expected_individuals": 260,
-      "expected_businesses": 40,
-      "expected_rejected": 0,
-      "expected_fixed": 4,
-      "expected_duplicates_dropped": 2
+      "expected_loaded": 206,
+      "stocked_products": [
+        "P001",
+        "P002",
+        "P003",
+        "P004"
+      ],
+      "expected_fixed": 0
     },
     "feedback_csv": {
-      "rows_in_source": 223,
-      "expected_valid_rows": 214,
-      "expected_avg_rating": 3.98,
-      "expected_rejected": 6,
-      "expected_fixed": 2,
-      "expected_duplicates_dropped": 3
-    },
-    "inventory_csv": {
-      "rows_in_source": 260
+      "raw_rows": 223,
+      "expected_rejected": 9,
+      "expected_loaded": 214,
+      "expected_avg_rating": 3.88,
+      "expected_fixed": 2
     }
   },
   "totals": {
-    "expected_valid_sales": 534,
-    "expected_revenue": 398285.0,
-    "expected_units": 2526,
-    "expected_valid_feedback": 214,
-    "expected_customers": 300
+    "expected_loaded_sales": 514,
+    "expected_revenue": 61250.5,
+    "expected_units": 1286,
+    "expected_loaded_feedback": 214,
+    "expected_loaded_inventory": 206
   }
 }
