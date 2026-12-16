@@ -3,6 +3,7 @@
 import logging
 import uuid
 from collections.abc import Callable
+from pathlib import Path
 from typing import BinaryIO
 
 from sqlalchemy import func, insert, select
@@ -10,8 +11,17 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, undefer
 
 from app.connectors.csv_connector import check_filename, parse_csv, read_limited
+from app.connectors.orders_json_connector import read_orders
+from app.core.config import get_settings
 from app.db.session import SessionLocal
-from app.models import PipelineRun, RawFeedback, RawPosSale, UploadedFile, User
+from app.models import (
+    PipelineRun,
+    RawFeedback,
+    RawOnlineOrder,
+    RawPosSale,
+    UploadedFile,
+    User,
+)
 from app.models.pipeline_run import ACTIVE_STATUSES
 
 logger = logging.getLogger(__name__)
@@ -78,15 +88,22 @@ def start_run(db: Session, user: User) -> PipelineRun:
 
 
 def ingest_all(run_id: uuid.UUID, session_factory: Callable[[], Session] = SessionLocal) -> None:
-    """Store every pending upload's rows raw under this run, all or nothing.
+    """Store every source's rows raw under this run, all or nothing.
 
-    Runs in the background after the trigger has answered. On success the run is
-    "ingested"; on any error nothing is stored and the run is "failed" with a
-    generic message (the details go to the server log only).
+    Sources: every pending CSV upload, and the online orders feed when
+    ORDERS_JSON_PATH is set. Runs in the background after the trigger has
+    answered. On success the run is "ingested"; on any error nothing is stored
+    and the run is "failed" with a generic message (the details go to the
+    server log only).
     """
+    orders_path = get_settings().orders_json_path
     with session_factory() as db:
         try:
-            _ingest_pending_uploads(db, run_id)
+            run = db.get(PipelineRun, run_id)
+            _ingest_pending_uploads(db, run)
+            if orders_path is not None:
+                _ingest_orders(db, run, orders_path)
+            run.status = "ingested"
             db.commit()
         except Exception:
             db.rollback()
@@ -98,8 +115,7 @@ def ingest_all(run_id: uuid.UUID, session_factory: Callable[[], Session] = Sessi
             db.commit()
 
 
-def _ingest_pending_uploads(db: Session, run_id: uuid.UUID) -> None:
-    run = db.get(PipelineRun, run_id)
+def _ingest_pending_uploads(db: Session, run: PipelineRun) -> None:
     pending = db.scalars(
         select(UploadedFile)
         .where(UploadedFile.run_id.is_(None))
@@ -111,13 +127,27 @@ def _ingest_pending_uploads(db: Session, run_id: uuid.UUID) -> None:
     for upload in pending:
         table, id_column, _ = RAW_TARGETS[upload.kind]
         rows = parse_csv(upload.content, upload.kind)
-        db.execute(
-            insert(table),
-            [{**row, "run_id": run_id, "source_record_id": row[id_column]} for row in rows],
-        )
+        _insert_raw(db, table, run, rows, id_column)
         counts[upload.kind] += len(rows)
-        upload.run_id = run_id  # consumed: never ingested again
+        upload.run_id = run.run_id  # consumed: never ingested again
 
     for kind, (_, _, count_column) in RAW_TARGETS.items():
         setattr(run, count_column, counts[kind])
-    run.status = "ingested"
+
+
+def _ingest_orders(db: Session, run: PipelineRun, path: Path) -> None:
+    """The online orders feed (US-02) into raw_online_orders."""
+    rows = read_orders(path)
+    _insert_raw(db, RawOnlineOrder, run, rows, "order_id")
+    run.online_orders_rows = len(rows)
+
+
+def _insert_raw(
+    db: Session, table: type, run: PipelineRun, rows: list[dict], id_column: str
+) -> None:
+    """Bulk-insert rows as received, tagged with the run and their source record id."""
+    if rows:
+        db.execute(
+            insert(table),
+            [{**row, "run_id": run.run_id, "source_record_id": row[id_column]} for row in rows],
+        )
