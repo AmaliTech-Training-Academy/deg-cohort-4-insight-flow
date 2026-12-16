@@ -61,6 +61,10 @@ def parse_csv(content: bytes, kind: str, max_rows: int = MAX_ROWS) -> list[RawRo
         text = content.decode("utf-8-sig")  # -sig drops the byte order mark Excel adds
     except UnicodeDecodeError:
         raise InvalidCsvError("The file is not UTF-8 text") from None
+    # A NUL character never appears in a real CSV (it means a binary file), and
+    # PostgreSQL TEXT columns refuse it, so stop here with a clear 422.
+    if "\x00" in text:
+        raise InvalidCsvError("The file is not a text CSV file")
 
     try:
         lines = (row for row in csv.reader(io.StringIO(text, newline="")) if row)
