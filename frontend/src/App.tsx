@@ -1,7 +1,14 @@
 import Header from './components/Header'
 import Sidebar from './components/Sidebar'
 import MetricCard from './components/MetricCard'
-import { fakeSummary } from './fakeData'
+import LineChart from './components/LineChart'
+import BarChart from './components/BarChart'
+import {
+  fakeSummary,
+  fakeDailyRevenue,
+  fakeTopProducts,
+  fakeRevenueByRegion,
+} from './fakeData'
 
 function App() {
   const summary = fakeSummary
@@ -29,6 +36,12 @@ function App() {
             title="Customer satisfaction"
             value={summary.avg_satisfaction.toFixed(1) + ' / 5'}
           />
+        </div>
+
+        <div className="chart-grid">
+          <LineChart title="Daily revenue ($)" data={fakeDailyRevenue} />
+          <BarChart title="Top 5 products by revenue ($)" data={fakeTopProducts} />
+          <BarChart title="Revenue by region ($)" data={fakeRevenueByRegion} />
         </div>
       </main>
     </div>
