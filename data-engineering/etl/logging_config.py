@@ -5,10 +5,10 @@ Every module then gets its own logger with:
     logger = logging.getLogger(__name__)
 """
 import logging
+from pathlib import Path
 
-from etl import config
-
-LOG_DIR = config.REPO_ROOT / "data-engineering" / "logs"   # ignored by git (logs/ in .gitignore)
+# data-engineering/logs on a laptop, /app/logs in the Docker image (ignored by git: logs/).
+LOG_DIR = Path(__file__).resolve().parents[1] / "logs"
 LOG_FILE = LOG_DIR / "etl.log"
 LOG_FORMAT = "%(asctime)s %(levelname)-7s %(name)s: %(message)s"
 
@@ -20,8 +20,8 @@ def setup_logging(level: int = logging.INFO) -> None:
         level=level,
         format=LOG_FORMAT,
         handlers=[
-            logging.StreamHandler(),                            # console
-            logging.FileHandler(LOG_FILE, encoding="utf-8"),    # file (appends)
+            logging.StreamHandler(),  # console
+            logging.FileHandler(LOG_FILE, encoding="utf-8"),  # file (appends)
         ],
         force=True,  # replace any earlier setup, so calling it twice is harmless
     )

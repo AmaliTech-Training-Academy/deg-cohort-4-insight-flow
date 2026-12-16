@@ -30,6 +30,10 @@ WAREHOUSE_DATABASE_URL = os.getenv(
     "postgresql+psycopg2://insightflow_wh:insightflow_wh_pass@localhost:5433/insightflow_warehouse",
 )
 
+# Redis: the queue the backend pushes run ids onto after ingestion (agreed with Aline).
+REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+ETL_QUEUE = "insightflow:etl:runs"
+
 # ---------- contract names ----------
 # Source names exactly as in the staging contract (stored in fact.source_name).
 SOURCES = ("pos_csv", "orders_api", "inventory_db", "feedback_csv")

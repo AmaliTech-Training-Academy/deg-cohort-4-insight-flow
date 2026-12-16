@@ -1,0 +1,7 @@
+# Keep the image small and free of local files.
+venv/
+.venv/
+logs/
+**/__pycache__/
+*.pyc
+.env
