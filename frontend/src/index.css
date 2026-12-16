@@ -194,44 +194,6 @@ body {
   color: #b91c1c;
 }
 
-.inline-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.inline-form label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 14px;
-  color: #6b7280;
-}
-
-.inline-form input,
-.inline-form select {
-  padding: 6px 8px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  font-size: 14px;
-}
-
-.inline-form button {
-  padding: 8px 14px;
-  border: none;
-  border-radius: 6px;
-  background-color: #1e3a8a;
-  color: white;
-  cursor: pointer;
-}
-
-.inline-form button:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
 .data-table {
   width: 100%;
   border-collapse: collapse;
