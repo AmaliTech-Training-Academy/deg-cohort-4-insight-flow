@@ -2,19 +2,63 @@
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 const TOKEN_KEY = 'access_token'
+const REFRESH_KEY = 'refresh_token'
 
 // --- Token storage (cleared when the browser tab closes) ---
+// Access token: short (15 min), sent with every request.
+// Refresh token: longer (7 days), only used to get a new access token.
 
 export function getToken(): string | null {
   return sessionStorage.getItem(TOKEN_KEY)
 }
 
-export function saveToken(token: string): void {
-  sessionStorage.setItem(TOKEN_KEY, token)
+function saveTokens(accessToken: string, refreshToken: string): void {
+  sessionStorage.setItem(TOKEN_KEY, accessToken)
+  sessionStorage.setItem(REFRESH_KEY, refreshToken)
 }
 
 export function clearToken(): void {
   sessionStorage.removeItem(TOKEN_KEY)
+  sessionStorage.removeItem(REFRESH_KEY)
+}
+
+// --- Refresh ---
+
+// The refresh that is in progress, if any. Each refresh token works only ONCE
+// (using it twice logs the user out everywhere), so if several requests expire
+// at the same moment they all wait for this one refresh instead of starting their own.
+let refreshInProgress: Promise<boolean> | null = null
+
+// Swaps the refresh token for a new pair of tokens. Returns true if it worked.
+function refreshTokens(): Promise<boolean> {
+  if (refreshInProgress === null) {
+    refreshInProgress = doRefresh().finally(() => {
+      refreshInProgress = null
+    })
+  }
+  return refreshInProgress
+}
+
+async function doRefresh(): Promise<boolean> {
+  const refreshToken = sessionStorage.getItem(REFRESH_KEY)
+  if (refreshToken === null) {
+    return false
+  }
+  try {
+    const response = await fetch(API_URL + '/api/auth/refresh', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: refreshToken }),
+    })
+    if (!response.ok) {
+      return false
+    }
+    const data = await response.json()
+    saveTokens(data.access_token, data.refresh_token)
+    return true
+  } catch {
+    return false
+  }
 }
 
 // --- Login ---
@@ -51,7 +95,7 @@ export async function login(email: string, password: string): Promise<void> {
   }
 
   const data = await response.json()
-  saveToken(data.access_token)
+  saveTokens(data.access_token, data.refresh_token)
 }
 
 // --- Current user ---
@@ -68,18 +112,10 @@ export class SessionExpiredError extends Error {}
 
 // Asks the backend who is logged in.
 export async function getCurrentUser(): Promise<CurrentUser> {
-  const response = await fetch(API_URL + '/api/auth/me', {
-    headers: { Authorization: 'Bearer ' + getToken() },
-  })
-
-  if (response.status === 401) {
-    clearToken()
-    throw new SessionExpiredError('Your session has expired. Please log in again.')
-  }
+  const response = await authorizedFetch('/api/auth/me', 'GET')
   if (!response.ok) {
     throw new Error('Could not load your profile.')
   }
-
   return await response.json()
 }
 
@@ -88,8 +124,8 @@ export async function getCurrentUser(): Promise<CurrentUser> {
 // Thrown when an endpoint doesn't exist yet on the backend (404 or 405).
 export class NotAvailableError extends Error {}
 
-// Sends a request with the login token and turns common problems into clear errors.
-async function authorizedFetch(
+// Sends one request with the current access token.
+async function sendWithToken(
   path: string,
   method: string,
   body?: BodyInit,
@@ -99,12 +135,28 @@ async function authorizedFetch(
   if (contentType) {
     headers['Content-Type'] = contentType
   }
-
-  let response: Response
   try {
-    response = await fetch(API_URL + path, { method, headers, body })
+    return await fetch(API_URL + path, { method, headers, body })
   } catch {
     throw new Error('Cannot reach the server. Is the backend running?')
+  }
+}
+
+// Sends a request with the login token and turns common problems into clear errors.
+// If the access token has expired (401), it gets a new one and tries ONCE more.
+async function authorizedFetch(
+  path: string,
+  method: string,
+  body?: BodyInit,
+  contentType?: string,
+): Promise<Response> {
+  let response = await sendWithToken(path, method, body, contentType)
+
+  if (response.status === 401) {
+    const refreshed = await refreshTokens()
+    if (refreshed) {
+      response = await sendWithToken(path, method, body, contentType)
+    }
   }
 
   if (response.status === 401) {
