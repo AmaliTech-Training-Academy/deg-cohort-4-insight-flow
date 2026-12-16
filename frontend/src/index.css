@@ -27,9 +27,30 @@ body {
   font-weight: bold;
 }
 
-/* Pushes the Log out button to the right end of the header */
-.logout-button {
+/* Right side of the header: user info and Log out, pushed to the right end */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin-left: auto;
+}
+
+.user-info {
+  font-size: 14px;
+}
+
+.role-badge {
+  margin-left: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: #dbeafe;
+  color: #1e3a8a;
+  font-size: 12px;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.logout-button {
   padding: 6px 12px;
   border: 1px solid white;
   border-radius: 6px;
