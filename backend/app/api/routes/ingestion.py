@@ -11,8 +11,14 @@ from app.connectors.csv_connector import FileTooLargeError, InvalidCsvError
 from app.db.session import get_db
 from app.models import PipelineRun, UploadedFile
 from app.models.uploaded_file import UPLOAD_KINDS
-from app.schemas.ingestion import RunResponse, RunStarted, UploadResponse
-from app.services.ingestion import RunActiveError, ingest_all, save_upload, start_run
+from app.schemas.ingestion import RunResponse, RunStarted, SourceResponse, UploadResponse
+from app.services.ingestion import (
+    RunActiveError,
+    ingest_all,
+    list_sources,
+    save_upload,
+    start_run,
+)
 
 # Every route here requires a logged-in ADMIN (401 without a token, 403 for a USER).
 router = APIRouter(
@@ -62,3 +68,9 @@ def get_run(run_id: uuid.UUID, db: DbSession) -> PipelineRun:
     if run is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Run not found")
     return run
+
+
+@router.get("/sources", response_model=list[SourceResponse])
+def sources(db: DbSession) -> list[dict]:
+    """The four data sources from the staging contract (US-04), with what the next run reads."""
+    return list_sources(db)

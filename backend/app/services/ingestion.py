@@ -17,6 +17,7 @@ from app.db.session import SessionLocal
 from app.models import (
     PipelineRun,
     RawFeedback,
+    RawInventory,
     RawOnlineOrder,
     RawPosSale,
     UploadedFile,
@@ -37,6 +38,51 @@ RAW_TARGETS = {
 
 class RunActiveError(Exception):
     """A pipeline run is already active, so a new one cannot start."""
+
+
+def list_sources(db: Session) -> list[dict]:
+    """The four sources fixed by the staging contract, and whether the next run reads them.
+
+    Names come from the raw tables (the source_name stored on every raw row).
+    Inventory has no connector yet, so it is listed as not configured.
+    """
+    pending = dict(
+        db.execute(
+            select(UploadedFile.kind, func.count())
+            .where(UploadedFile.run_id.is_(None))
+            .group_by(UploadedFile.kind)
+        ).all()
+    )
+    return [
+        {
+            "name": RawPosSale.SOURCE_NAME,
+            "type": "csv_upload",
+            "description": "POS sales, uploaded as a CSV file",
+            "configured": True,
+            "pending_uploads": pending.get("pos_sales", 0),
+        },
+        {
+            "name": RawOnlineOrder.SOURCE_NAME,
+            "type": "json_file",
+            "description": "Online orders, read from a JSON file (ORDERS_JSON_PATH)",
+            "configured": get_settings().orders_json_path is not None,
+            "pending_uploads": None,
+        },
+        {
+            "name": RawInventory.SOURCE_NAME,
+            "type": "database",
+            "description": "Inventory snapshot from a database (not connected yet)",
+            "configured": False,
+            "pending_uploads": None,
+        },
+        {
+            "name": RawFeedback.SOURCE_NAME,
+            "type": "csv_upload",
+            "description": "Customer feedback, uploaded as a CSV file",
+            "configured": True,
+            "pending_uploads": pending.get("feedback", 0),
+        },
+    ]
 
 
 def save_upload(
