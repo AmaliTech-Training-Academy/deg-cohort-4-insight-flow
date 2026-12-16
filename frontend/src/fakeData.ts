@@ -55,7 +55,17 @@ export const fakeTopProducts: ChartData = {
   values: [42000, 31500, 18700, 15200, 9800],
 }
 
-export const fakeRevenueByRegion: ChartData = {
-  labels: ['North', 'South', 'East', 'West'],
-  values: [38200, 29500, 33100, 24600],
+// Data for a grouped chart: several named series that share the same labels.
+export type GroupedChartData = {
+  labels: string[]
+  series: { name: string; values: number[] }[]
+}
+
+// Monthly revenue for each region, side by side (US-11).
+export const fakeMonthlyRevenueByRegion: GroupedChartData = {
+  labels: ['Sep 2026', 'Oct 2026', 'Nov 2026', 'Dec 2026'],
+  series: [
+    { name: 'Ghana', values: [148000, 312000, 335000, 171000] },
+    { name: 'Rwanda', values: [121000, 268000, 301000, 152000] },
+  ],
 }

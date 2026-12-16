@@ -44,10 +44,8 @@ function Filters({
           onChange={(event) => onRegionChange(event.target.value)}
         >
           <option value="All">All</option>
-          <option value="North">North</option>
-          <option value="South">South</option>
-          <option value="East">East</option>
-          <option value="West">West</option>
+          <option value="Ghana">Ghana</option>
+          <option value="Rwanda">Rwanda</option>
         </select>
       </label>
     </div>

@@ -5,11 +5,12 @@ import Filters from './components/Filters'
 import MetricCard from './components/MetricCard'
 import LineChart from './components/LineChart'
 import BarChart from './components/BarChart'
+import GroupedBarChart from './components/GroupedBarChart'
 import {
   fakeSummary,
   fakeDailyRevenue,
   fakeTopProducts,
-  fakeRevenueByRegion,
+  fakeMonthlyRevenueByRegion,
   FIRST_DAY,
   LAST_DAY,
 } from './fakeData'
@@ -36,7 +37,7 @@ function App() {
 
   // Recalculated every time a filter changes.
   const dailyRevenue = filterByDateRange(fakeDailyRevenue, startDate, endDate)
-  const revenueByRegion = filterByRegion(fakeRevenueByRegion, region)
+  const revenueByRegion = filterByRegion(fakeMonthlyRevenueByRegion, region)
 
   return (
     <div className="layout">
@@ -80,7 +81,10 @@ function App() {
         <div className="chart-grid">
           <LineChart title="Daily revenue ($)" data={dailyRevenue} />
           <BarChart title="Top 5 products by revenue ($)" data={fakeTopProducts} />
-          <BarChart title="Revenue by region ($)" data={revenueByRegion} />
+          <GroupedBarChart
+            title="Monthly revenue: Ghana vs Rwanda ($)"
+            data={revenueByRegion}
+          />
         </div>
       </main>
     </div>
