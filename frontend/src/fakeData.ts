@@ -6,6 +6,8 @@ export type Summary = {
   total_sales: number
   avg_order_value: number
   avg_satisfaction: number
+  satisfaction_change: number // compared with the previous 30 days (US-10)
+  inventory_turnover: number // how many times stock was sold through in the period
 }
 
 export const fakeSummary: Summary = {
@@ -13,6 +15,8 @@ export const fakeSummary: Summary = {
   total_sales: 534,
   avg_order_value: 234.83,
   avg_satisfaction: 4.2,
+  satisfaction_change: 0.3,
+  inventory_turnover: 5.2,
 }
 
 // Data for one chart: names along the bottom (labels) and one number per name (values).

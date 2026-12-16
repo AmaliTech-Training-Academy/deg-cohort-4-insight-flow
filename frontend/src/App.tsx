@@ -15,6 +15,17 @@ import {
 } from './fakeData'
 import { filterByDateRange, filterByRegion } from './filterData'
 
+// Turns a change into an arrow and a number, e.g. 0.3 -> "↑ 0.3", -0.2 -> "↓ 0.2".
+function trendText(change: number): string {
+  if (change > 0) {
+    return '↑ ' + change.toFixed(1)
+  }
+  if (change < 0) {
+    return '↓ ' + Math.abs(change).toFixed(1)
+  }
+  return 'No change'
+}
+
 function App() {
   const summary = fakeSummary
 
@@ -57,6 +68,12 @@ function App() {
           <MetricCard
             title="Customer satisfaction"
             value={summary.avg_satisfaction.toFixed(1) + ' / 5'}
+            note={trendText(summary.satisfaction_change) + ' vs previous 30 days'}
+          />
+          <MetricCard
+            title="Inventory turnover"
+            value={summary.inventory_turnover.toFixed(1) + '×'}
+            note="Times stock sold through"
           />
         </div>
 
