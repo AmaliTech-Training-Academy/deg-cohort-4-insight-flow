@@ -38,6 +38,7 @@ pip install -r requirements-test.txt
 | `INSIGHTFLOW_BASE_URL` | backend | `http://localhost:8000` |
 | `REQUIRE_API=1` | backend, in CI | not set: tests skip if the API is down; set: they fail |
 | `WAREHOUSE_DATABASE_URL` | data engineering | not set: warehouse tests skip (same variable as David's Alembic setup) |
+| `STAGING_DATABASE_URL` | data engineering (pipeline tests) | not set: pipeline tests skip; must be a local database whose name contains `staging` |
 | `RUN_RATE_LIMIT_TEST=1` | backend | not set: the rate-limit test (API-17) is skipped |
 
 The backend run takes about 4 minutes: login is limited to 5 attempts a minute, and the tests wait when they hit it.

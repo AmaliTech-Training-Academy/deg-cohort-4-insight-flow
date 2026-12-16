@@ -8,6 +8,10 @@ David's Alembic setup), e.g. for the local warehouse on port 5435:
     WAREHOUSE_DATABASE_URL=postgresql+psycopg2://insightflow_wh:<password>@localhost:5435/insightflow_warehouse
 
 Without it, every warehouse test is skipped.
+
+The pipeline tests (etl/test_pipeline_run.py) also need a LOCAL stand-in staging database:
+
+    STAGING_DATABASE_URL=postgresql+psycopg2://insightflow_wh:<password>@localhost:5435/insightflow_staging
 """
 import json
 import os

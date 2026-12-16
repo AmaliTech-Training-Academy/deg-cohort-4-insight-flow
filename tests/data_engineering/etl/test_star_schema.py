@@ -199,11 +199,6 @@ def test_etl04d_feedback_rating_outside_1_to_5_is_refused(tx, keys, rating):
 
 # ---------- after the pipeline has run ----------
 
-@pytest.mark.skip(reason="PENDING David: how pipeline stages are recorded (etl_run_log or a stage column)")
-def test_etl01_pipeline_run_goes_through_all_stages():
-    pass
-
-
 def test_etl06_loaded_warehouse_matches_the_manifest(tx, manifest):
     sales = tx.execute(text("SELECT COUNT(*) FROM fact_sales")).scalar()
     if sales == 0:
