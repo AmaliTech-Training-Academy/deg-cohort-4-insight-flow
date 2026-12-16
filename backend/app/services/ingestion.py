@@ -51,6 +51,58 @@ class RunActiveError(Exception):
     """A pipeline run is already active, so a new one cannot start."""
 
 
+def list_sources(db: Session) -> list[dict]:
+    """The four sources fixed by the staging contract, and whether the next run reads them.
+
+    Names come from the raw tables (the source_name stored on every raw row).
+    "configured" says whether the server has a setting for that source; the
+    addresses themselves are never shown.
+    """
+    settings = get_settings()
+    orders_from_api = settings.orders_api_url is not None
+    pending = dict(
+        db.execute(
+            select(UploadedFile.kind, func.count())
+            .where(UploadedFile.run_id.is_(None))
+            .group_by(UploadedFile.kind)
+        ).all()
+    )
+    return [
+        {
+            "name": RawPosSale.SOURCE_NAME,
+            "type": "csv_upload",
+            "description": "POS sales, uploaded as a CSV file",
+            "configured": True,
+            "pending_uploads": pending.get("pos_sales", 0),
+        },
+        {
+            "name": RawOnlineOrder.SOURCE_NAME,
+            "type": "api" if orders_from_api else "json_file",
+            "description": (
+                "Online orders, fetched from the orders API (ORDERS_API_URL)"
+                if orders_from_api
+                else "Online orders, read from a JSON file (ORDERS_JSON_PATH)"
+            ),
+            "configured": orders_from_api or settings.orders_json_path is not None,
+            "pending_uploads": None,
+        },
+        {
+            "name": RawInventory.SOURCE_NAME,
+            "type": "database",
+            "description": "Inventory snapshot, read from a database (INVENTORY_DATABASE_URL)",
+            "configured": settings.inventory_database_url is not None,
+            "pending_uploads": None,
+        },
+        {
+            "name": RawFeedback.SOURCE_NAME,
+            "type": "csv_upload",
+            "description": "Customer feedback, uploaded as a CSV file",
+            "configured": True,
+            "pending_uploads": pending.get("feedback", 0),
+        },
+    ]
+
+
 def save_upload(
     db: Session, kind: str, filename: str | None, stream: BinaryIO, user: User
 ) -> UploadedFile:

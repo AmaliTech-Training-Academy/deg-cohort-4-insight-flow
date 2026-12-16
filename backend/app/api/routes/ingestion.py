@@ -20,7 +20,7 @@ from app.connectors.csv_connector import FileTooLargeError, InvalidCsvError
 from app.db.session import get_db
 from app.models import PipelineRun, UploadedFile
 from app.models.uploaded_file import UPLOAD_KINDS
-from app.schemas.ingestion import RunResponse, RunStarted, UploadResponse
+from app.schemas.ingestion import RunResponse, RunStarted, SourceResponse, UploadResponse
 from app.services.ingestion import (
     RunActiveError,
     RunNotActiveError,
@@ -28,6 +28,7 @@ from app.services.ingestion import (
     close_run,
     ingest_all,
     list_runs,
+    list_sources,
     save_upload,
     start_run,
 )
@@ -113,3 +114,9 @@ def fail_run(run_id: uuid.UUID, db: DbSession, admin: AdminUser) -> PipelineRun:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT, detail="The run has already finished"
         ) from None
+
+
+@router.get("/sources", response_model=list[SourceResponse])
+def sources(db: DbSession) -> list[dict]:
+    """The four data sources from the staging contract (US-04), with what the next run reads."""
+    return list_sources(db)

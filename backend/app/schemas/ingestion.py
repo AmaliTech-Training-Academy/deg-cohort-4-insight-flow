@@ -43,3 +43,13 @@ class RunResponse(BaseModel):
     feedback_rows: int | None
     inventory_rows: int | None
     error_message: str | None
+
+
+class SourceResponse(BaseModel):
+    """One of the four data sources fixed by the staging contract."""
+
+    name: str
+    type: str
+    description: str
+    configured: bool
+    pending_uploads: int | None
