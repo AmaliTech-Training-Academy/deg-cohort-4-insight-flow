@@ -3,7 +3,6 @@
 import logging
 import uuid
 from collections.abc import Callable
-from pathlib import Path
 from typing import BinaryIO
 
 from sqlalchemy import func, insert, select, update
@@ -12,8 +11,8 @@ from sqlalchemy.orm import Session, undefer
 
 from app.connectors.csv_connector import check_filename, parse_csv, read_limited
 from app.connectors.inventory_connector import read_inventory
-from app.connectors.orders_json_connector import read_orders
-from app.core.config import get_settings
+from app.connectors.orders_json_connector import fetch_orders, read_orders
+from app.core.config import Settings, get_settings
 from app.db.session import SessionLocal
 from app.models import (
     PipelineRun,
@@ -135,15 +134,14 @@ def close_run(db: Session, run_id: uuid.UUID, admin: User) -> PipelineRun:
 def ingest_all(run_id: uuid.UUID, session_factory: Callable[[], Session] = SessionLocal) -> None:
     """Store every source's rows raw under this run, all or nothing.
 
-    Sources: every pending CSV upload, the online orders feed when
-    ORDERS_JSON_PATH is set, and the inventory table when INVENTORY_DATABASE_URL
-    is set. Runs in the background after the trigger has
+    Sources: every pending CSV upload, the online orders feed (from ORDERS_API_URL,
+    or else ORDERS_JSON_PATH) when one is set, and the inventory table when
+    INVENTORY_DATABASE_URL is set. Runs in the background after the trigger has
     answered. On success the run is "ingested"; on any error nothing is stored
     and the run is "failed" with a generic message (the details go to the
     server log only).
     """
     settings = get_settings()
-    orders_path = settings.orders_json_path
     inventory_url = settings.inventory_database_url
     with session_factory() as db:
         try:
@@ -204,9 +202,18 @@ def _ingest_pending_uploads(db: Session, run: PipelineRun) -> None:
         setattr(run, count_column, counts[kind])
 
 
-def _ingest_orders(db: Session, run: PipelineRun, path: Path) -> None:
-    """The online orders feed (US-02) into raw_online_orders."""
-    rows = read_orders(path)
+def _ingest_orders(db: Session, run: PipelineRun, settings: Settings) -> None:
+    """The online orders feed (US-02) into raw_online_orders: the API, else the file."""
+    if settings.orders_api_url is not None:
+        token = settings.orders_api_token
+        rows = fetch_orders(
+            settings.orders_api_url.get_secret_value(),
+            token.get_secret_value() if token is not None else None,
+        )
+    elif settings.orders_json_path is not None:
+        rows = read_orders(settings.orders_json_path)
+    else:
+        return  # no orders source configured
     _insert_raw(db, RawOnlineOrder, run, rows, "order_id")
     run.online_orders_rows = len(rows)
 
