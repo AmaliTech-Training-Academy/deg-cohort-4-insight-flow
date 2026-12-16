@@ -51,6 +51,35 @@ export async function login(email: string, password: string): Promise<void> {
   saveToken(data.access_token)
 }
 
+// --- Current user ---
+
+// Matches the backend's UserResponse.
+export type CurrentUser = {
+  id: number
+  email: string
+  role: 'admin' | 'user'
+}
+
+// Thrown when the token is missing, wrong or expired (the backend answers 401).
+export class SessionExpiredError extends Error {}
+
+// Asks the backend who is logged in.
+export async function getCurrentUser(): Promise<CurrentUser> {
+  const response = await fetch(API_URL + '/api/auth/me', {
+    headers: { Authorization: 'Bearer ' + getToken() },
+  })
+
+  if (response.status === 401) {
+    clearToken()
+    throw new SessionExpiredError('Your session has expired. Please log in again.')
+  }
+  if (!response.ok) {
+    throw new Error('Could not load your profile.')
+  }
+
+  return await response.json()
+}
+
 // --- Logout ---
 
 // Tells the backend to end this session, then forgets the token.
