@@ -3,6 +3,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.routes import auth
 from app.core.config import get_settings
 
 settings = get_settings()
@@ -31,3 +32,7 @@ app.add_middleware(
 def health() -> dict[str, str]:
     """Public liveness check."""
     return {"status": "ok"}
+
+
+app.include_router(auth.public_router, prefix="/api")
+app.include_router(auth.router, prefix="/api")
