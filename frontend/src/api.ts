@@ -117,35 +117,82 @@ async function authorizedFetch(
   return response
 }
 
-// --- Data sources (admin only, US-04) ---
-
-export type DataSource = {
-  id: number
-  name: string
-  type: string
+// Reads the backend's error message ("detail"), or uses our own if there isn't one.
+async function readErrorMessage(response: Response, fallback: string): Promise<string> {
+  try {
+    const data = await response.json()
+    if (typeof data.detail === 'string') {
+      return data.detail
+    }
+  } catch {
+    // Not JSON: use the fallback below.
+  }
+  return fallback
 }
 
-export async function listSources(): Promise<DataSource[]> {
-  const response = await authorizedFetch('/api/ingestion/sources', 'GET')
+// --- Ingestion (admin only, US-01 / US-07) ---
+
+// The two kinds of CSV file the backend accepts.
+export type UploadKind = 'pos_sales' | 'feedback'
+
+export type UploadResult = {
+  upload_id: string
+  kind: string
+  original_filename: string
+  size_bytes: number
+  row_count: number
+  uploaded_at: string
+}
+
+// One pipeline run. Status goes running -> ingested -> validated -> loaded -> reconciled,
+// or ends as failed.
+export type PipelineRun = {
+  run_id: string
+  status: string
+  triggered_by: number
+  started_at: string
+  finished_at: string | null
+  pos_sales_rows: number | null
+  online_orders_rows: number | null
+  feedback_rows: number | null
+  inventory_rows: number | null
+  error_message: string | null
+}
+
+// Uploads a CSV file; it waits on the server until the next pipeline run.
+export async function uploadCsv(kind: UploadKind, file: File): Promise<UploadResult> {
+  const form = new FormData()
+  form.append('file', file)
+  // No content type here: the browser sets it (with the file boundary) itself.
+  const response = await authorizedFetch('/api/ingestion/uploads/' + kind, 'POST', form)
   if (!response.ok) {
-    throw new Error('Could not load data sources.')
+    throw new Error(await readErrorMessage(response, 'The upload failed.'))
   }
   return await response.json()
 }
 
-export async function createSource(name: string, type: string): Promise<DataSource> {
-  const body = JSON.stringify({ name: name, type: type, config: {} })
-  const response = await authorizedFetch(
-    '/api/ingestion/sources',
-    'POST',
-    body,
-    'application/json',
-  )
-  if (response.status === 422) {
-    throw new Error('Please check the name and type.')
-  }
+// Starts a pipeline run. The server answers at once; the run carries on in the background.
+export async function startRun(): Promise<{ run_id: string; status: string }> {
+  const response = await authorizedFetch('/api/ingestion/runs', 'POST')
   if (!response.ok) {
-    throw new Error('Could not add the data source.')
+    throw new Error(await readErrorMessage(response, 'Could not start the run.'))
+  }
+  return await response.json()
+}
+
+export async function getRun(runId: string): Promise<PipelineRun> {
+  const response = await authorizedFetch('/api/ingestion/runs/' + runId, 'GET')
+  if (!response.ok) {
+    throw new Error('Could not load the run status.')
+  }
+  return await response.json()
+}
+
+// Past runs, newest first.
+export async function listRuns(): Promise<PipelineRun[]> {
+  const response = await authorizedFetch('/api/ingestion/runs', 'GET')
+  if (!response.ok) {
+    throw new Error('Could not load the run history.')
   }
   return await response.json()
 }
