@@ -70,6 +70,20 @@ services:
       redis:
         condition: service_healthy
 
+  frontend:
+    build:
+      context: ./frontend
+      # VITE_API_URL is written into the JavaScript while the image builds,
+      # so it is a build argument. Change it in .env, then rebuild with --build.
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+    container_name: insightflow-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-3000}:8080"
+    depends_on:
+      - backend
+
 volumes:
   postgres_data:
   data_postgres_data:
