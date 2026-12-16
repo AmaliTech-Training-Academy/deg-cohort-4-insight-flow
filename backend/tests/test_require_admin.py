@@ -7,7 +7,6 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_admin
-from app.core.security import create_access_token
 from app.db.session import get_db
 from app.models import User, UserRole
 
@@ -28,33 +27,36 @@ def admin_client(db: Session) -> Iterator[TestClient]:
         yield client
 
 
-def get_as(client: TestClient, user: User):
-    return client.get(URL, headers={"Authorization": f"Bearer {create_access_token(user.id)}"})
+def get_as(client: TestClient, token: str):
+    return client.get(URL, headers={"Authorization": f"Bearer {token}"})
 
 
-def test_admin_is_allowed(admin_client: TestClient, make_user: Callable[..., User]) -> None:
+def test_admin_is_allowed(admin_client: TestClient, make_user: Callable[..., User], token_for: Callable[[User], str]) -> None:
     admin = make_user(email="admin@amalitech.com", role=UserRole.ADMIN)
 
-    response = get_as(admin_client, admin)
+    response = get_as(admin_client, token_for(admin))
 
     assert response.status_code == 200
     assert response.json() == {"email": "admin@amalitech.com"}
 
 
-def test_regular_user_gets_403(admin_client: TestClient, make_user: Callable[..., User]) -> None:
+def test_regular_user_gets_403(admin_client: TestClient, make_user: Callable[..., User], token_for: Callable[[User], str]) -> None:
     user = make_user(role=UserRole.USER)
 
-    response = get_as(admin_client, user)
+    response = get_as(admin_client, token_for(user))
 
     assert response.status_code == 403
     assert response.json() == {"detail": "Admin access required"}
 
 
 def test_admin_demoted_after_login_gets_403(
-    admin_client: TestClient, make_user: Callable[..., User], db: Session
+    admin_client: TestClient,
+    make_user: Callable[..., User],
+    db: Session,
+    token_for: Callable[[User], str],
 ) -> None:
     admin = make_user(role=UserRole.ADMIN)
-    token_issued_as_admin = create_access_token(admin.id)
+    token_issued_as_admin = token_for(admin)
     admin.role = UserRole.USER
     db.commit()
 
