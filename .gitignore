@@ -1,3 +1,62 @@
-.venv/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ===== Python (backend, data-engineering) =====
 __pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+.venv/
+venv/
+env/
+
+# Test, coverage and tool caches
 .pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# ===== Node (frontend; frontend/.gitignore adds more) =====
+node_modules/
+dist/
+dist-ssr/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ===== Data =====
+# Generated or downloaded datasets and local database files
+data-engineering/data/
+*.db
+*.sqlite
+*.sqlite3
+*.parquet
+
+# ===== Docker =====
+docker-compose.override.yml
+
+# ===== Logs =====
+logs/
+*.log
+
+# ===== Editors and OS =====
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
