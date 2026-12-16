@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     access_token_minutes: int = 15
     refresh_token_days: int = 7
     cors_origins: list[str] = []
+    # Host names the API answers to (Host header, port ignored). "backend" is the
+    # Docker Compose service name. Production must list its real domain(s).
+    allowed_hosts: list[str] = ["localhost", "127.0.0.1", "backend"]
 
 
 MIN_PROD_SECRET_LENGTH = 32
@@ -41,6 +44,8 @@ def check_production_settings(settings: Settings) -> None:
             f"JWT_SECRET is too weak for production: use a random value of at least "
             f"{MIN_PROD_SECRET_LENGTH} characters"
         )
+    if not settings.allowed_hosts or "*" in settings.allowed_hosts:
+        raise RuntimeError("ALLOWED_HOSTS must list the real host names in production, not *")
 
 
 @lru_cache
