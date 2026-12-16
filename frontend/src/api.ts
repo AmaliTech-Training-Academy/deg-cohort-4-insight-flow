@@ -1,0 +1,52 @@
+// One place for talking to the backend.
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+const TOKEN_KEY = 'access_token'
+
+// --- Token storage (cleared when the browser tab closes) ---
+
+export function getToken(): string | null {
+  return sessionStorage.getItem(TOKEN_KEY)
+}
+
+export function saveToken(token: string): void {
+  sessionStorage.setItem(TOKEN_KEY, token)
+}
+
+export function clearToken(): void {
+  sessionStorage.removeItem(TOKEN_KEY)
+}
+
+// --- Login ---
+
+// Sends email and password to the backend. Returns nothing on success,
+// throws an Error with a message we can show to the user on failure.
+export async function login(email: string, password: string): Promise<void> {
+  // The backend expects form data, with the email in a field called "username".
+  const form = new URLSearchParams()
+  form.append('username', email)
+  form.append('password', password)
+
+  let response: Response
+  try {
+    response = await fetch(API_URL + '/api/auth/login', {
+      method: 'POST',
+      body: form,
+    })
+  } catch {
+    throw new Error('Cannot reach the server. Is the backend running?')
+  }
+
+  if (response.status === 401) {
+    throw new Error('Incorrect email or password')
+  }
+  if (response.status === 429) {
+    throw new Error('Too many attempts. Please wait a minute and try again.')
+  }
+  if (!response.ok) {
+    throw new Error('Login failed. Please try again.')
+  }
+
+  const data = await response.json()
+  saveToken(data.access_token)
+}
