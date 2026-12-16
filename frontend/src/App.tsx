@@ -11,6 +11,7 @@ import {
   fakeTopProducts,
   fakeRevenueByRegion,
 } from './fakeData'
+import { filterByDateRange, filterByRegion } from './filterData'
 
 function App() {
   const summary = fakeSummary
@@ -19,6 +20,10 @@ function App() {
   const [startDate, setStartDate] = useState('2026-12-08')
   const [endDate, setEndDate] = useState('2026-12-14')
   const [region, setRegion] = useState('All')
+
+  // Recalculated every time a filter changes.
+  const dailyRevenue = filterByDateRange(fakeDailyRevenue, startDate, endDate)
+  const revenueByRegion = filterByRegion(fakeRevenueByRegion, region)
 
   return (
     <div className="layout">
@@ -54,9 +59,9 @@ function App() {
         </div>
 
         <div className="chart-grid">
-          <LineChart title="Daily revenue ($)" data={fakeDailyRevenue} />
+          <LineChart title="Daily revenue ($)" data={dailyRevenue} />
           <BarChart title="Top 5 products by revenue ($)" data={fakeTopProducts} />
-          <BarChart title="Revenue by region ($)" data={fakeRevenueByRegion} />
+          <BarChart title="Revenue by region ($)" data={revenueByRegion} />
         </div>
       </main>
     </div>

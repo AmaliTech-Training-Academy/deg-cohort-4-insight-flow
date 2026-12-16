@@ -22,7 +22,15 @@ export type ChartData = {
 }
 
 export const fakeDailyRevenue: ChartData = {
-  labels: ['Dec 8', 'Dec 9', 'Dec 10', 'Dec 11', 'Dec 12', 'Dec 13', 'Dec 14'],
+  labels: [
+    '2026-12-08',
+    '2026-12-09',
+    '2026-12-10',
+    '2026-12-11',
+    '2026-12-12',
+    '2026-12-13',
+    '2026-12-14',
+  ],
   values: [15200, 17800, 16100, 19400, 21000, 18300, 17600],
 }
 

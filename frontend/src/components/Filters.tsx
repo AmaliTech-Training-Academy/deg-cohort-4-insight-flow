@@ -22,6 +22,7 @@ function Filters({
         <input
           type="date"
           value={startDate}
+          max={endDate}
           onChange={(event) => onStartDateChange(event.target.value)}
         />
       </label>
@@ -31,6 +32,7 @@ function Filters({
         <input
           type="date"
           value={endDate}
+          min={startDate}
           onChange={(event) => onEndDateChange(event.target.value)}
         />
       </label>
