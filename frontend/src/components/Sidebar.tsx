@@ -1,9 +1,33 @@
-function Sidebar() {
+// The pages the sidebar can open.
+export type Page = 'overview' | 'sources'
+
+type SidebarProps = {
+  currentPage: Page
+  isAdmin: boolean
+  onNavigate: (page: Page) => void
+}
+
+function Sidebar({ currentPage, isAdmin, onNavigate }: SidebarProps) {
+  // Highlight the link of the page that is open.
+  function linkClass(page: Page): string {
+    return currentPage === page ? 'nav-link active' : 'nav-link'
+  }
+
   return (
     <nav className="sidebar">
-      <a href="/" className="nav-link active">
+      <button className={linkClass('overview')} onClick={() => onNavigate('overview')}>
         Overview
-      </a>
+      </button>
+
+      {/* Admin links are only shown to admins (US-13). */}
+      {isAdmin && (
+        <>
+          <p className="nav-section">Admin</p>
+          <button className={linkClass('sources')} onClick={() => onNavigate('sources')}>
+            Data sources
+          </button>
+        </>
+      )}
     </nav>
   )
 }

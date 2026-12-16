@@ -27,23 +27,147 @@ body {
   font-weight: bold;
 }
 
+/* Right side of the header: user info and Log out, pushed to the right end */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.user-info {
+  font-size: 14px;
+}
+
+.role-badge {
+  margin-left: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: #dbeafe;
+  color: #1e3a8a;
+  font-size: 12px;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.logout-button {
+  padding: 6px 12px;
+  border: 1px solid white;
+  border-radius: 6px;
+  background-color: transparent;
+  color: white;
+  cursor: pointer;
+}
+
 .sidebar {
   padding: 16px;
   background-color: white;
   border-right: 1px solid #e5e7eb;
 }
 
+/* Sidebar links are buttons, styled to look like plain links */
 .nav-link {
   display: block;
+  width: 100%;
   padding: 8px 12px;
+  border: none;
   border-radius: 6px;
+  background: none;
   color: #1f2937;
-  text-decoration: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nav-link:hover {
+  background-color: #f3f4f6;
 }
 
 .nav-link.active {
   background-color: #dbeafe;
   font-weight: bold;
+}
+
+.nav-section {
+  margin: 16px 12px 4px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #6b7280;
+  text-transform: uppercase;
+}
+
+/* Admin pages */
+.page-intro {
+  margin-top: 0;
+  color: #6b7280;
+}
+
+.notice {
+  padding: 12px 16px;
+  border: 1px solid #fcd34d;
+  border-radius: 6px;
+  background-color: #fffbeb;
+  color: #92400e;
+}
+
+.error-text {
+  color: #b91c1c;
+}
+
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.inline-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.inline-form input,
+.inline-form select {
+  padding: 6px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.inline-form button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  background-color: #1e3a8a;
+  color: white;
+  cursor: pointer;
+}
+
+.inline-form button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: white;
+}
+
+.data-table th,
+.data-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+  font-size: 14px;
+}
+
+.data-table th {
+  color: #6b7280;
 }
 
 .content {
@@ -102,6 +226,12 @@ body {
   font-weight: bold;
 }
 
+.metric-note {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #6b7280;
+}
+
 /* Charts: two per row on wide screens, one per row on small screens */
 .chart-grid {
   display: grid;
@@ -120,4 +250,68 @@ body {
 .chart-title {
   margin: 0 0 12px;
   font-size: 16px;
+}
+
+/* Login page: a box in the middle of the screen */
+.login-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+.login-box {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 320px;
+  padding: 32px;
+  background-color: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.login-box h1 {
+  margin: 0;
+  color: #1e3a8a;
+}
+
+.login-subtitle {
+  margin: 0;
+  color: #6b7280;
+}
+
+.login-box label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.login-box input {
+  padding: 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.login-error {
+  margin: 0;
+  color: #b91c1c;
+  font-size: 14px;
+}
+
+.login-box button {
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  background-color: #1e3a8a;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.login-box button:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
