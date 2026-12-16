@@ -11,7 +11,7 @@ tests/
 │   ├── api/                 card #42: auth, users, ingestion endpoints
 │   └── ingestion/           card #40: CSV upload and pipeline trigger
 └── data_engineering/        the warehouse and the metrics
-    ├── conftest.py          warehouse connection (WAREHOUSE_URL)
+    ├── conftest.py          warehouse connection (WAREHOUSE_DATABASE_URL)
     ├── validation/          card #41: validation and cleansing (US-05)
     ├── etl/                 card #41: star schema and ETL (US-06, US-07)
     └── metrics/             card #41: business metrics (US-08 to US-11)
@@ -37,7 +37,7 @@ pip install -r requirements-test.txt
 |---|---|---|
 | `INSIGHTFLOW_BASE_URL` | backend | `http://localhost:8000` |
 | `REQUIRE_API=1` | backend, in CI | not set: tests skip if the API is down; set: they fail |
-| `WAREHOUSE_URL` | data engineering | not set: warehouse tests skip |
+| `WAREHOUSE_DATABASE_URL` | data engineering | not set: warehouse tests skip (same variable as David's Alembic setup) |
 | `RUN_RATE_LIMIT_TEST=1` | backend | not set: the rate-limit test (API-17) is skipped |
 
 The backend run takes about 4 minutes: login is limited to 5 attempts a minute, and the tests wait when they hit it.
