@@ -23,7 +23,29 @@ class Settings(BaseSettings):
     cors_origins: list[str] = []
 
 
+MIN_PROD_SECRET_LENGTH = 32
+PLACEHOLDER_SECRETS = {"change-me", "changeme", "secret", "jwt-secret"}
+
+
+def check_production_settings(settings: Settings) -> None:
+    """Refuse to start in prod with a weak JWT secret: it would let anyone forge tokens.
+
+    Raised as a plain RuntimeError, after loading, so the secret's value never
+    appears in the error or the logs (pydantic errors print their input).
+    """
+    if settings.environment != "prod":
+        return
+    secret = settings.jwt_secret.get_secret_value()
+    if len(secret) < MIN_PROD_SECRET_LENGTH or secret.lower() in PLACEHOLDER_SECRETS:
+        raise RuntimeError(
+            f"JWT_SECRET is too weak for production: use a random value of at least "
+            f"{MIN_PROD_SECRET_LENGTH} characters"
+        )
+
+
 @lru_cache
 def get_settings() -> Settings:
     """Read the settings once and reuse them everywhere."""
-    return Settings()
+    settings = Settings()
+    check_production_settings(settings)
+    return settings
