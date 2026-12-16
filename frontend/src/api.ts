@@ -50,3 +50,22 @@ export async function login(email: string, password: string): Promise<void> {
   const data = await response.json()
   saveToken(data.access_token)
 }
+
+// --- Logout ---
+
+// Tells the backend to end this session, then forgets the token.
+// The token is removed even if the server can't be reached.
+export async function logout(): Promise<void> {
+  const token = getToken()
+  if (token) {
+    try {
+      await fetch(API_URL + '/api/auth/logout', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token },
+      })
+    } catch {
+      // Server unreachable: nothing more we can do, we still log out locally.
+    }
+  }
+  clearToken()
+}

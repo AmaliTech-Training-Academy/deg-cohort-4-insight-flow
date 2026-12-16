@@ -12,8 +12,13 @@ import {
   fakeRevenueByRegion,
 } from './fakeData'
 import { filterByDateRange, filterByRegion } from './filterData'
+import LoginPage from './components/LoginPage'
+import { getToken, logout } from './api'
 
 function App() {
+  // Logged in if a token is already saved (so a page refresh keeps you in).
+  const [loggedIn, setLoggedIn] = useState(getToken() !== null)
+
   const summary = fakeSummary
 
   // The filter values the user has picked. Each one starts with a default.
@@ -25,9 +30,19 @@ function App() {
   const dailyRevenue = filterByDateRange(fakeDailyRevenue, startDate, endDate)
   const revenueByRegion = filterByRegion(fakeRevenueByRegion, region)
 
+  async function handleLogout() {
+    await logout()
+    setLoggedIn(false)
+  }
+
+  // Not logged in: show only the login page.
+  if (!loggedIn) {
+    return <LoginPage onLoginSuccess={() => setLoggedIn(true)} />
+  }
+
   return (
     <div className="layout">
-      <Header />
+      <Header onLogout={handleLogout} />
       <Sidebar />
       <main className="content">
         <h1>Overview</h1>

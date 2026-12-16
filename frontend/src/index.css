@@ -27,6 +27,17 @@ body {
   font-weight: bold;
 }
 
+/* Pushes the Log out button to the right end of the header */
+.logout-button {
+  margin-left: auto;
+  padding: 6px 12px;
+  border: 1px solid white;
+  border-radius: 6px;
+  background-color: transparent;
+  color: white;
+  cursor: pointer;
+}
+
 .sidebar {
   padding: 16px;
   background-color: white;
