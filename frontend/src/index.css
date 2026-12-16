@@ -1,8 +1,241 @@
+/* ==========================================================================
+   InsightFlow styles
+   One file, in this order: colours and fonts, base elements, buttons,
+   layout (top bar, colour cloud), Overview, Data imports, Log in.
+   ========================================================================== */
+
+/* --- Colours and fonts -------------------------------------------------- */
+
+:root {
+  /* Text */
+  --ink: #1b2230; /* main text */
+  --ink-soft: #3a4557; /* secondary text */
+  --muted: #586272; /* labels, captions, axis text */
+
+  /* Brand */
+  --blue: #1f4fa8; /* buttons, selected tabs, links */
+  --blue-bright: #2f6bff;
+  --sky: #8ec5ff; /* focus ring */
+  --peach: #ffc8a8;
+  --orange: #ff8a5b;
+  --orange-deep: #e8703f;
+  --clay: #d97757;
+
+  /* Feedback */
+  --error: #b42318;
+  --warning-text: #a9472a;
+
+  /* Lines and surfaces */
+  --line: #e2e6ec; /* table rows, section dividers */
+  --line-soft: rgba(27, 34, 48, 0.12); /* borders on the colour cloud */
+  --input-border: #c9d0d9;
+  --track: #eef1f6; /* empty part of progress bars */
+
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'IBM Plex Serif', Georgia, 'Times New Roman', serif;
+
+  --page-width: 1120px;
+}
+
+/* --- Base elements ------------------------------------------------------ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
-  color: #1f2937;
-  background-color: #f9fafb;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: #ffffff;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--blue);
+}
+
+/* One focus ring for everything you can reach with the keyboard. */
+:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+}
+
+/* Hidden on screen but still read by screen readers. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Centres the page content and keeps the same side padding everywhere. */
+.container {
+  position: relative;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.section-title {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.section-intro {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.error-text {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--error);
+}
+
+.notice {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* --- Buttons ------------------------------------------------------------ */
+
+/* Shared size for normal buttons. Small buttons (Log out) override the height. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-small {
+  height: 34px;
+  padding: 0 14px;
+}
+
+/* Main action: blue pill with a warm orange glow in the bottom-right corner. */
+.pill-primary {
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  background:
+    radial-gradient(70% 150% at 88% 125%, rgba(232, 112, 63, 0.95), rgba(232, 112, 63, 0) 62%),
+    radial-gradient(65% 120% at 20% -25%, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 62%),
+    var(--blue);
+  box-shadow:
+    0 8px 18px -6px rgba(47, 107, 255, 0.55),
+    0 6px 12px -8px rgba(232, 112, 63, 0.7);
+}
+
+.pill-primary:hover:not(:disabled) {
+  background:
+    radial-gradient(70% 150% at 88% 125%, rgba(232, 112, 63, 0.95), rgba(232, 112, 63, 0) 62%),
+    radial-gradient(65% 120% at 20% -25%, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 62%),
+    var(--blue-bright);
+  box-shadow:
+    0 12px 24px -6px rgba(47, 107, 255, 0.6),
+    0 8px 16px -8px rgba(232, 112, 63, 0.8);
+}
+
+/* Other actions: plain white pill. */
+.pill-secondary {
+  color: var(--ink);
+  border: 1px solid rgba(27, 34, 48, 0.14);
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(27, 34, 48, 0.08);
+}
+
+.pill-secondary:hover:not(:disabled) {
+  background: #f4f6fa;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  box-shadow: none;
+}
+
+/* --- Form fields -------------------------------------------------------- */
+
+.field-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin-top: 6px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  background: #ffffff;
+  border: 1px solid var(--input-border);
+  border-radius: 6px;
+}
+
+.input:focus-visible {
+  border-color: var(--blue);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+/* --- Colour cloud -------------------------------------------------------
+   Blurred circles of blue, sky, white, peach and orange behind the top of
+   each page. The circles are placed by Aurora.tsx; this part sets the area
+   they live in and fades its bottom edge into the white page. */
+
+.aurora {
+  position: absolute;
+  inset: 0 0 auto 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.aurora::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 80px;
+  background: linear-gradient(rgba(255, 255, 255, 0), #ffffff);
+}
+
+.aurora-blob {
+  position: absolute;
+  border-radius: 50%;
 }
 
 /* Page grid: header across the top, sidebar on the left, content on the right */
@@ -96,22 +329,96 @@ body {
   text-transform: uppercase;
 }
 
+.content {
+  padding: 24px;
+}
+
+/* --- Overview: filters -------------------------------------------------- */
+
+/* Filter bar above the cards */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.filters input,
+.filters select {
+  padding: 6px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+/* Metric cards sit side by side and wrap on small screens */
+.card-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.metric-card {
+  flex: 1;
+  min-width: 180px;
+  padding: 16px;
+  background-color: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.metric-title {
+  margin: 0;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.metric-value {
+  margin: 8px 0 0;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.metric-note {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+/* Charts: two per row on wide screens, one per row on small screens */
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.chart-card {
+  padding: 16px;
+  background-color: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.chart-title {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+/* --- Data imports ------------------------------------------------------- */
+
 /* Admin pages */
 .page-intro {
   margin-top: 0;
   color: #6b7280;
-}
-
-.notice {
-  padding: 12px 16px;
-  border: 1px solid #fcd34d;
-  border-radius: 6px;
-  background-color: #fffbeb;
-  color: #92400e;
-}
-
-.error-text {
-  color: #b91c1c;
 }
 
 .success-text {
@@ -219,87 +526,7 @@ body {
   color: #6b7280;
 }
 
-.content {
-  padding: 24px;
-}
-
-/* Filter bar above the cards */
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.filters label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 14px;
-  color: #6b7280;
-}
-
-.filters input,
-.filters select {
-  padding: 6px 8px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  font-size: 14px;
-}
-
-/* Metric cards sit side by side and wrap on small screens */
-.card-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-
-.metric-card {
-  flex: 1;
-  min-width: 180px;
-  padding: 16px;
-  background-color: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-}
-
-.metric-title {
-  margin: 0;
-  font-size: 14px;
-  color: #6b7280;
-}
-
-.metric-value {
-  margin: 8px 0 0;
-  font-size: 28px;
-  font-weight: bold;
-}
-
-.metric-note {
-  margin: 4px 0 0;
-  font-size: 13px;
-  color: #6b7280;
-}
-
-/* Charts: two per row on wide screens, one per row on small screens */
-.chart-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-  gap: 16px;
-  margin-top: 24px;
-}
-
-.chart-card {
-  padding: 16px;
-  background-color: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-}
-
-.chart-title {
-  margin: 0 0 12px;
-  font-size: 16px;
-}
+/* --- Log in ------------------------------------------------------------- */
 
 /* Login page: a box in the middle of the screen */
 .login-page {
@@ -363,4 +590,57 @@ body {
 .login-box button:disabled {
   opacity: 0.6;
   cursor: default;
+}
+
+/* --- Small screens ------------------------------------------------------ */
+
+@media (max-width: 640px) {
+  .container {
+    padding: 0 20px;
+  }
+
+  .summary {
+    font-size: 25px;
+  }
+
+  /* Two figures per row, without the dividers. */
+  .figures {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 16px;
+    margin-left: 0;
+  }
+
+  .figure {
+    padding: 0;
+    border-left: none;
+  }
+
+  .chart-section {
+    margin-top: 64px;
+  }
+
+  .figure-value {
+    font-size: 22px;
+  }
+
+  .login-panel {
+    flex-basis: 100%;
+    min-height: 0;
+    padding: 32px 20px;
+  }
+
+  .login-tagline {
+    font-size: 32px;
+  }
+
+  .page-title {
+    font-size: 30px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-fill {
+    transition: none;
+  }
 }
