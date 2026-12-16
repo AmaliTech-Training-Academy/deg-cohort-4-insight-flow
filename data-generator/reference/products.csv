@@ -1,0 +1,6 @@
+product_code,product_name,category,unit_price,unit_cost,is_stocked
+P001,Widget A,Widgets,24.50,12.00,true
+P002,Widget B,Widgets,35.00,18.00,true
+P003,Gadget X,Gadgets,49.90,27.50,true
+P004,Gadget Y,Gadgets,79.00,41.00,true
+P005,Service Pro,Services,120.00,,false
