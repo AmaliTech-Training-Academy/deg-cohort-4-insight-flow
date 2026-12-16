@@ -10,8 +10,8 @@ from app.api.deps import CurrentUser, get_current_user
 from app.core.security import create_access_token
 from app.db.session import get_db
 from app.models import User
-from app.schemas.auth import TokenResponse, UserResponse
-from app.services.auth import authenticate_user
+from app.schemas.auth import RefreshRequest, TokenResponse, UserResponse
+from app.services.auth import authenticate_user, issue_refresh_token, rotate_refresh_token
 
 # Public: no token needed. Keep this list short and deliberate.
 public_router = APIRouter(prefix="/auth", tags=["auth"])
@@ -33,7 +33,24 @@ def login(
             detail="Incorrect email or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    return TokenResponse(access_token=create_access_token(user.id))
+    return TokenResponse(
+        access_token=create_access_token(user.id),
+        refresh_token=issue_refresh_token(db, user.id),
+    )
+
+
+@public_router.post("/refresh", response_model=TokenResponse)
+def refresh(body: RefreshRequest, db: Annotated[Session, Depends(get_db)]) -> TokenResponse:
+    """Exchange a refresh token (usable once) for a new access + refresh token pair."""
+    tokens = rotate_refresh_token(db, body.refresh_token)
+    if tokens is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid refresh token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    access_token, refresh_token = tokens
+    return TokenResponse(access_token=access_token, refresh_token=refresh_token)
 
 
 @router.get("/me", response_model=UserResponse)

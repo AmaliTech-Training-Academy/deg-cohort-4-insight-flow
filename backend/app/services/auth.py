@@ -1,10 +1,17 @@
 """Authentication logic, kept out of the routes."""
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from app.core.security import DUMMY_HASH, verify_password
-from app.models import User
+from app.core.security import (
+    DUMMY_HASH,
+    TokenError,
+    create_access_token,
+    create_refresh_token,
+    decode_refresh_token,
+    verify_password,
+)
+from app.models import RefreshToken, User
 
 
 def normalize_email(email: str) -> str:
@@ -25,3 +32,44 @@ def authenticate_user(db: Session, email: str, password: str) -> User | None:
     if not verify_password(password, user.password_hash) or not user.is_active:
         return None
     return user
+
+
+def issue_refresh_token(db: Session, user_id: int) -> str:
+    """Create a refresh token and record its jti so it can be rotated or revoked later."""
+    token, jti, expires_at = create_refresh_token(user_id)
+    db.add(RefreshToken(jti=jti, user_id=user_id, expires_at=expires_at))
+    db.commit()
+    return token
+
+
+def revoke_all_refresh_tokens(db: Session, user_id: int) -> None:
+    db.execute(
+        update(RefreshToken)
+        .where(RefreshToken.user_id == user_id, RefreshToken.revoked.is_(False))
+        .values(revoked=True)
+    )
+    db.commit()
+
+
+def rotate_refresh_token(db: Session, refresh_token: str) -> tuple[str, str] | None:
+    """Swap a valid refresh token for a new (access, refresh) pair, or return None.
+
+    Each refresh token works once. If a used one comes back, it was copied:
+    we can't tell the attacker from the user, so every token of that user is revoked.
+    """
+    try:
+        user_id, jti = decode_refresh_token(refresh_token)
+    except TokenError:
+        return None
+    # Row lock: two concurrent requests with the same token can't both succeed.
+    stored = db.get(RefreshToken, jti, with_for_update=True)
+    if stored is None or stored.user_id != user_id or stored.revoked:
+        return None
+    if stored.used:
+        revoke_all_refresh_tokens(db, user_id)
+        return None
+    user = db.get(User, user_id)
+    if user is None or not user.is_active:
+        return None
+    stored.used = True
+    return create_access_token(user_id), issue_refresh_token(db, user_id)
