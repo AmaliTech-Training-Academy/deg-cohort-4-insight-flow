@@ -73,8 +73,6 @@ services:
   frontend:
     build:
       context: ./frontend
-      # VITE_API_URL is written into the JavaScript while the image builds,
-      # so it is a build argument. Change it in .env, then rebuild with --build.
       args:
         VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
     container_name: insightflow-frontend
