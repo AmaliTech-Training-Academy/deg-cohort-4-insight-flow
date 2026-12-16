@@ -1,0 +1,261 @@
+snapshot_date,product,region,opening_stock,units_received,units_sold,closing_stock
+2026-09-15,Anker PowerCore 20000,Ghana-Accra,120,0,1,119
+2026-09-15,Anker PowerCore 20000,Ghana-Kumasi,120,0,3,117
+2026-09-15,Anker PowerCore 20000,Rwanda-Huye,120,0,0,120
+2026-09-15,Anker PowerCore 20000,Rwanda-Kigali,120,0,0,120
+2026-09-15,HP 250 G9 Laptop,Ghana-Accra,120,0,10,110
+2026-09-15,HP 250 G9 Laptop,Ghana-Kumasi,120,0,2,118
+2026-09-15,HP 250 G9 Laptop,Rwanda-Huye,120,0,0,120
+2026-09-15,HP 250 G9 Laptop,Rwanda-Kigali,120,0,0,120
+2026-09-15,JBL Flip 6 Speaker,Ghana-Accra,120,0,0,120
+2026-09-15,JBL Flip 6 Speaker,Ghana-Kumasi,120,0,1,119
+2026-09-15,JBL Flip 6 Speaker,Rwanda-Huye,120,0,0,120
+2026-09-15,JBL Flip 6 Speaker,Rwanda-Kigali,120,0,21,99
+2026-09-15,Samsung Galaxy A15,Ghana-Accra,120,0,4,116
+2026-09-15,Samsung Galaxy A15,Ghana-Kumasi,120,0,4,116
+2026-09-15,Samsung Galaxy A15,Rwanda-Huye,120,0,1,119
+2026-09-15,Samsung Galaxy A15,Rwanda-Kigali,120,0,4,116
+2026-09-15,Tecno Spark 20,Ghana-Accra,120,0,26,94
+2026-09-15,Tecno Spark 20,Ghana-Kumasi,120,0,0,120
+2026-09-15,Tecno Spark 20,Rwanda-Huye,120,0,12,108
+2026-09-15,Tecno Spark 20,Rwanda-Kigali,120,0,6,114
+2026-09-22,Anker PowerCore 20000,Ghana-Accra,119,0,3,116
+2026-09-22,Anker PowerCore 20000,Ghana-Kumasi,117,0,2,115
+2026-09-22,Anker PowerCore 20000,Rwanda-Huye,120,0,2,118
+2026-09-22,Anker PowerCore 20000,Rwanda-Kigali,120,0,6,114
+2026-09-22,HP 250 G9 Laptop,Ghana-Accra,110,0,0,110
+2026-09-22,HP 250 G9 Laptop,Ghana-Kumasi,118,0,6,112
+2026-09-22,HP 250 G9 Laptop,Rwanda-Huye,120,0,1,119
+2026-09-22,HP 250 G9 Laptop,Rwanda-Kigali,120,0,6,114
+2026-09-22,JBL Flip 6 Speaker,Ghana-Accra,120,0,1,119
+2026-09-22,JBL Flip 6 Speaker,Ghana-Kumasi,119,0,0,119
+2026-09-22,JBL Flip 6 Speaker,Rwanda-Huye,120,0,2,118
+2026-09-22,JBL Flip 6 Speaker,Rwanda-Kigali,99,0,2,97
+2026-09-22,Samsung Galaxy A15,Ghana-Accra,116,0,4,112
+2026-09-22,Samsung Galaxy A15,Ghana-Kumasi,116,0,24,92
+2026-09-22,Samsung Galaxy A15,Rwanda-Huye,119,0,39,80
+2026-09-22,Samsung Galaxy A15,Rwanda-Kigali,116,0,27,89
+2026-09-22,Tecno Spark 20,Ghana-Accra,94,0,5,89
+2026-09-22,Tecno Spark 20,Ghana-Kumasi,120,0,10,110
+2026-09-22,Tecno Spark 20,Rwanda-Huye,108,0,4,104
+2026-09-22,Tecno Spark 20,Rwanda-Kigali,114,0,7,107
+2026-09-29,Anker PowerCore 20000,Ghana-Accra,116,0,0,116
+2026-09-29,Anker PowerCore 20000,Ghana-Kumasi,115,0,2,113
+2026-09-29,Anker PowerCore 20000,Rwanda-Huye,118,0,10,108
+2026-09-29,Anker PowerCore 20000,Rwanda-Kigali,114,0,6,108
+2026-09-29,HP 250 G9 Laptop,Ghana-Accra,110,0,4,106
+2026-09-29,HP 250 G9 Laptop,Ghana-Kumasi,112,0,2,110
+2026-09-29,HP 250 G9 Laptop,Rwanda-Huye,119,0,0,119
+2026-09-29,HP 250 G9 Laptop,Rwanda-Kigali,114,0,0,114
+2026-09-29,JBL Flip 6 Speaker,Ghana-Accra,119,0,1,118
+2026-09-29,JBL Flip 6 Speaker,Ghana-Kumasi,119,0,0,119
+2026-09-29,JBL Flip 6 Speaker,Rwanda-Huye,118,0,0,118
+2026-09-29,JBL Flip 6 Speaker,Rwanda-Kigali,97,0,4,93
+2026-09-29,Samsung Galaxy A15,Ghana-Accra,112,0,22,90
+2026-09-29,Samsung Galaxy A15,Ghana-Kumasi,92,0,5,87
+2026-09-29,Samsung Galaxy A15,Rwanda-Huye,80,0,0,80
+2026-09-29,Samsung Galaxy A15,Rwanda-Kigali,89,0,3,86
+2026-09-29,Tecno Spark 20,Ghana-Accra,89,0,3,86
+2026-09-29,Tecno Spark 20,Ghana-Kumasi,110,0,4,106
+2026-09-29,Tecno Spark 20,Rwanda-Huye,104,0,3,101
+2026-09-29,Tecno Spark 20,Rwanda-Kigali,107,0,36,71
+2026-10-06,Anker PowerCore 20000,Ghana-Accra,116,0,1,115
+2026-10-06,Anker PowerCore 20000,Ghana-Kumasi,113,0,1,112
+2026-10-06,Anker PowerCore 20000,Rwanda-Huye,108,0,0,108
+2026-10-06,Anker PowerCore 20000,Rwanda-Kigali,108,0,0,108
+2026-10-06,HP 250 G9 Laptop,Ghana-Accra,106,0,2,104
+2026-10-06,HP 250 G9 Laptop,Ghana-Kumasi,110,0,12,98
+2026-10-06,HP 250 G9 Laptop,Rwanda-Huye,119,0,0,119
+2026-10-06,HP 250 G9 Laptop,Rwanda-Kigali,114,0,2,112
+2026-10-06,JBL Flip 6 Speaker,Ghana-Accra,118,0,7,111
+2026-10-06,JBL Flip 6 Speaker,Ghana-Kumasi,119,0,8,111
+2026-10-06,JBL Flip 6 Speaker,Rwanda-Huye,118,0,2,116
+2026-10-06,JBL Flip 6 Speaker,Rwanda-Kigali,93,0,12,81
+2026-10-06,Samsung Galaxy A15,Ghana-Accra,90,0,31,59
+2026-10-06,Samsung Galaxy A15,Ghana-Kumasi,87,0,3,84
+2026-10-06,Samsung Galaxy A15,Rwanda-Huye,80,0,7,73
+2026-10-06,Samsung Galaxy A15,Rwanda-Kigali,86,0,2,84
+2026-10-06,Tecno Spark 20,Ghana-Accra,86,0,30,56
+2026-10-06,Tecno Spark 20,Ghana-Kumasi,106,0,18,88
+2026-10-06,Tecno Spark 20,Rwanda-Huye,101,0,0,101
+2026-10-06,Tecno Spark 20,Rwanda-Kigali,71,0,28,43
+2026-10-13,Anker PowerCore 20000,Ghana-Accra,115,0,16,99
+2026-10-13,Anker PowerCore 20000,Ghana-Kumasi,112,0,1,111
+2026-10-13,Anker PowerCore 20000,Rwanda-Huye,108,0,2,106
+2026-10-13,Anker PowerCore 20000,Rwanda-Kigali,108,0,3,105
+2026-10-13,HP 250 G9 Laptop,Ghana-Accra,104,0,3,101
+2026-10-13,HP 250 G9 Laptop,Ghana-Kumasi,98,0,5,93
+2026-10-13,HP 250 G9 Laptop,Rwanda-Huye,119,0,0,119
+2026-10-13,HP 250 G9 Laptop,Rwanda-Kigali,112,0,2,110
+2026-10-13,JBL Flip 6 Speaker,Ghana-Accra,111,0,0,111
+2026-10-13,JBL Flip 6 Speaker,Ghana-Kumasi,111,0,1,110
+2026-10-13,JBL Flip 6 Speaker,Rwanda-Huye,116,0,17,99
+2026-10-13,JBL Flip 6 Speaker,Rwanda-Kigali,81,0,9,72
+2026-10-13,Samsung Galaxy A15,Ghana-Accra,59,0,2,57
+2026-10-13,Samsung Galaxy A15,Ghana-Kumasi,84,0,16,68
+2026-10-13,Samsung Galaxy A15,Rwanda-Huye,73,0,7,66
+2026-10-13,Samsung Galaxy A15,Rwanda-Kigali,84,0,6,78
+2026-10-13,Tecno Spark 20,Ghana-Accra,56,100,40,116
+2026-10-13,Tecno Spark 20,Ghana-Kumasi,88,0,24,64
+2026-10-13,Tecno Spark 20,Rwanda-Huye,101,0,2,99
+2026-10-13,Tecno Spark 20,Rwanda-Kigali,43,100,41,102
+2026-10-20,Anker PowerCore 20000,Ghana-Accra,99,0,3,96
+2026-10-20,Anker PowerCore 20000,Ghana-Kumasi,111,0,3,108
+2026-10-20,Anker PowerCore 20000,Rwanda-Huye,106,0,0,106
+2026-10-20,Anker PowerCore 20000,Rwanda-Kigali,105,0,0,105
+2026-10-20,HP 250 G9 Laptop,Ghana-Accra,101,0,28,73
+2026-10-20,HP 250 G9 Laptop,Ghana-Kumasi,93,0,1,92
+2026-10-20,HP 250 G9 Laptop,Rwanda-Huye,119,0,2,117
+2026-10-20,HP 250 G9 Laptop,Rwanda-Kigali,110,0,11,99
+2026-10-20,JBL Flip 6 Speaker,Ghana-Accra,111,0,28,83
+2026-10-20,JBL Flip 6 Speaker,Ghana-Kumasi,110,0,15,95
+2026-10-20,JBL Flip 6 Speaker,Rwanda-Huye,99,0,3,96
+2026-10-20,JBL Flip 6 Speaker,Rwanda-Kigali,72,0,7,65
+2026-10-20,Samsung Galaxy A15,Ghana-Accra,57,100,29,128
+2026-10-20,Samsung Galaxy A15,Ghana-Kumasi,68,0,2,66
+2026-10-20,Samsung Galaxy A15,Rwanda-Huye,66,0,0,66
+2026-10-20,Samsung Galaxy A15,Rwanda-Kigali,78,0,6,72
+2026-10-20,Tecno Spark 20,Ghana-Accra,116,0,25,91
+2026-10-20,Tecno Spark 20,Ghana-Kumasi,64,0,8,56
+2026-10-20,Tecno Spark 20,Rwanda-Huye,99,0,24,75
+2026-10-20,Tecno Spark 20,Rwanda-Kigali,102,0,30,72
+2026-10-27,Anker PowerCore 20000,Ghana-Accra,96,0,2,94
+2026-10-27,Anker PowerCore 20000,Ghana-Kumasi,108,0,0,108
+2026-10-27,Anker PowerCore 20000,Rwanda-Huye,106,0,7,99
+2026-10-27,Anker PowerCore 20000,Rwanda-Kigali,105,0,3,102
+2026-10-27,HP 250 G9 Laptop,Ghana-Accra,73,0,8,65
+2026-10-27,HP 250 G9 Laptop,Ghana-Kumasi,92,0,0,92
+2026-10-27,HP 250 G9 Laptop,Rwanda-Huye,117,0,26,91
+2026-10-27,HP 250 G9 Laptop,Rwanda-Kigali,99,0,2,97
+2026-10-27,JBL Flip 6 Speaker,Ghana-Accra,83,0,1,82
+2026-10-27,JBL Flip 6 Speaker,Ghana-Kumasi,95,0,34,61
+2026-10-27,JBL Flip 6 Speaker,Rwanda-Huye,96,0,44,52
+2026-10-27,JBL Flip 6 Speaker,Rwanda-Kigali,65,100,48,117
+2026-10-27,Samsung Galaxy A15,Ghana-Accra,128,0,2,126
+2026-10-27,Samsung Galaxy A15,Ghana-Kumasi,66,0,1,65
+2026-10-27,Samsung Galaxy A15,Rwanda-Huye,66,0,5,61
+2026-10-27,Samsung Galaxy A15,Rwanda-Kigali,72,0,3,69
+2026-10-27,Tecno Spark 20,Ghana-Accra,91,0,7,84
+2026-10-27,Tecno Spark 20,Ghana-Kumasi,56,0,0,56
+2026-10-27,Tecno Spark 20,Rwanda-Huye,75,0,33,42
+2026-10-27,Tecno Spark 20,Rwanda-Kigali,72,0,8,64
+2026-11-03,Anker PowerCore 20000,Ghana-Accra,94,0,2,92
+2026-11-03,Anker PowerCore 20000,Ghana-Kumasi,108,0,4,104
+2026-11-03,Anker PowerCore 20000,Rwanda-Huye,99,0,2,97
+2026-11-03,Anker PowerCore 20000,Rwanda-Kigali,102,0,2,100
+2026-11-03,HP 250 G9 Laptop,Ghana-Accra,65,0,6,59
+2026-11-03,HP 250 G9 Laptop,Ghana-Kumasi,92,0,3,89
+2026-11-03,HP 250 G9 Laptop,Rwanda-Huye,91,0,2,89
+2026-11-03,HP 250 G9 Laptop,Rwanda-Kigali,97,0,3,94
+2026-11-03,JBL Flip 6 Speaker,Ghana-Accra,82,0,0,82
+2026-11-03,JBL Flip 6 Speaker,Ghana-Kumasi,61,0,4,57
+2026-11-03,JBL Flip 6 Speaker,Rwanda-Huye,52,100,23,129
+2026-11-03,JBL Flip 6 Speaker,Rwanda-Kigali,117,0,28,89
+2026-11-03,Samsung Galaxy A15,Ghana-Accra,126,0,41,85
+2026-11-03,Samsung Galaxy A15,Ghana-Kumasi,65,0,5,60
+2026-11-03,Samsung Galaxy A15,Rwanda-Huye,61,0,6,55
+2026-11-03,Samsung Galaxy A15,Rwanda-Kigali,69,0,27,42
+2026-11-03,Tecno Spark 20,Ghana-Accra,84,0,9,75
+2026-11-03,Tecno Spark 20,Ghana-Kumasi,56,0,0,56
+2026-11-03,Tecno Spark 20,Rwanda-Huye,42,100,30,112
+2026-11-03,Tecno Spark 20,Rwanda-Kigali,64,0,12,52
+2026-11-10,Anker PowerCore 20000,Ghana-Accra,92,0,6,86
+2026-11-10,Anker PowerCore 20000,Ghana-Kumasi,104,0,2,102
+2026-11-10,Anker PowerCore 20000,Rwanda-Huye,97,0,0,97
+2026-11-10,Anker PowerCore 20000,Rwanda-Kigali,100,0,1,99
+2026-11-10,HP 250 G9 Laptop,Ghana-Accra,59,0,8,51
+2026-11-10,HP 250 G9 Laptop,Ghana-Kumasi,89,0,5,84
+2026-11-10,HP 250 G9 Laptop,Rwanda-Huye,89,0,4,85
+2026-11-10,HP 250 G9 Laptop,Rwanda-Kigali,94,0,28,66
+2026-11-10,JBL Flip 6 Speaker,Ghana-Accra,82,0,9,73
+2026-11-10,JBL Flip 6 Speaker,Ghana-Kumasi,57,0,7,50
+2026-11-10,JBL Flip 6 Speaker,Rwanda-Huye,129,0,0,129
+2026-11-10,JBL Flip 6 Speaker,Rwanda-Kigali,89,0,2,87
+2026-11-10,Samsung Galaxy A15,Ghana-Accra,85,0,5,80
+2026-11-10,Samsung Galaxy A15,Ghana-Kumasi,60,0,2,58
+2026-11-10,Samsung Galaxy A15,Rwanda-Huye,55,100,28,127
+2026-11-10,Samsung Galaxy A15,Rwanda-Kigali,42,100,37,105
+2026-11-10,Tecno Spark 20,Ghana-Accra,75,0,5,70
+2026-11-10,Tecno Spark 20,Ghana-Kumasi,56,100,20,136
+2026-11-10,Tecno Spark 20,Rwanda-Huye,112,0,0,112
+2026-11-10,Tecno Spark 20,Rwanda-Kigali,52,100,46,106
+2026-11-17,Anker PowerCore 20000,Ghana-Accra,86,0,16,70
+2026-11-17,Anker PowerCore 20000,Ghana-Kumasi,102,0,3,99
+2026-11-17,Anker PowerCore 20000,Rwanda-Huye,97,0,0,97
+2026-11-17,Anker PowerCore 20000,Rwanda-Kigali,99,0,1,98
+2026-11-17,HP 250 G9 Laptop,Ghana-Accra,51,0,0,51
+2026-11-17,HP 250 G9 Laptop,Ghana-Kumasi,84,0,4,80
+2026-11-17,HP 250 G9 Laptop,Rwanda-Huye,85,0,1,84
+2026-11-17,HP 250 G9 Laptop,Rwanda-Kigali,66,0,1,65
+2026-11-17,JBL Flip 6 Speaker,Ghana-Accra,73,0,3,70
+2026-11-17,JBL Flip 6 Speaker,Ghana-Kumasi,50,0,6,44
+2026-11-17,JBL Flip 6 Speaker,Rwanda-Huye,129,0,2,127
+2026-11-17,JBL Flip 6 Speaker,Rwanda-Kigali,87,100,59,128
+2026-11-17,Samsung Galaxy A15,Ghana-Accra,80,0,4,76
+2026-11-17,Samsung Galaxy A15,Ghana-Kumasi,58,0,2,56
+2026-11-17,Samsung Galaxy A15,Rwanda-Huye,127,0,19,108
+2026-11-17,Samsung Galaxy A15,Rwanda-Kigali,105,0,6,99
+2026-11-17,Tecno Spark 20,Ghana-Accra,70,0,28,42
+2026-11-17,Tecno Spark 20,Ghana-Kumasi,136,0,14,122
+2026-11-17,Tecno Spark 20,Rwanda-Huye,112,0,5,107
+2026-11-17,Tecno Spark 20,Rwanda-Kigali,106,0,13,93
+2026-11-24,Anker PowerCore 20000,Ghana-Accra,70,0,4,66
+2026-11-24,Anker PowerCore 20000,Ghana-Kumasi,99,0,1,98
+2026-11-24,Anker PowerCore 20000,Rwanda-Huye,97,0,12,85
+2026-11-24,Anker PowerCore 20000,Rwanda-Kigali,98,0,5,93
+2026-11-24,HP 250 G9 Laptop,Ghana-Accra,51,100,79,72
+2026-11-24,HP 250 G9 Laptop,Ghana-Kumasi,80,0,0,80
+2026-11-24,HP 250 G9 Laptop,Rwanda-Huye,84,0,0,84
+2026-11-24,HP 250 G9 Laptop,Rwanda-Kigali,65,0,2,63
+2026-11-24,JBL Flip 6 Speaker,Ghana-Accra,70,0,3,67
+2026-11-24,JBL Flip 6 Speaker,Ghana-Kumasi,44,100,5,139
+2026-11-24,JBL Flip 6 Speaker,Rwanda-Huye,127,0,3,124
+2026-11-24,JBL Flip 6 Speaker,Rwanda-Kigali,128,0,7,121
+2026-11-24,Samsung Galaxy A15,Ghana-Accra,76,0,10,66
+2026-11-24,Samsung Galaxy A15,Ghana-Kumasi,56,0,4,52
+2026-11-24,Samsung Galaxy A15,Rwanda-Huye,108,0,13,95
+2026-11-24,Samsung Galaxy A15,Rwanda-Kigali,99,0,56,43
+2026-11-24,Tecno Spark 20,Ghana-Accra,42,100,4,138
+2026-11-24,Tecno Spark 20,Ghana-Kumasi,122,0,26,96
+2026-11-24,Tecno Spark 20,Rwanda-Huye,107,0,27,80
+2026-11-24,Tecno Spark 20,Rwanda-Kigali,93,0,2,91
+2026-12-01,Anker PowerCore 20000,Ghana-Accra,66,0,3,63
+2026-12-01,Anker PowerCore 20000,Ghana-Kumasi,98,0,25,73
+2026-12-01,Anker PowerCore 20000,Rwanda-Huye,85,0,7,78
+2026-12-01,Anker PowerCore 20000,Rwanda-Kigali,93,0,0,93
+2026-12-01,HP 250 G9 Laptop,Ghana-Accra,72,0,7,65
+2026-12-01,HP 250 G9 Laptop,Ghana-Kumasi,80,0,0,80
+2026-12-01,HP 250 G9 Laptop,Rwanda-Huye,84,0,0,84
+2026-12-01,HP 250 G9 Laptop,Rwanda-Kigali,63,0,3,60
+2026-12-01,JBL Flip 6 Speaker,Ghana-Accra,67,0,2,65
+2026-12-01,JBL Flip 6 Speaker,Ghana-Kumasi,139,0,2,137
+2026-12-01,JBL Flip 6 Speaker,Rwanda-Huye,124,0,2,122
+2026-12-01,JBL Flip 6 Speaker,Rwanda-Kigali,121,0,5,116
+2026-12-01,Samsung Galaxy A15,Ghana-Accra,66,0,16,50
+2026-12-01,Samsung Galaxy A15,Ghana-Kumasi,52,100,16,136
+2026-12-01,Samsung Galaxy A15,Rwanda-Huye,95,0,0,95
+2026-12-01,Samsung Galaxy A15,Rwanda-Kigali,43,100,34,109
+2026-12-01,Tecno Spark 20,Ghana-Accra,138,0,33,105
+2026-12-01,Tecno Spark 20,Ghana-Kumasi,96,0,32,64
+2026-12-01,Tecno Spark 20,Rwanda-Huye,80,0,23,57
+2026-12-01,Tecno Spark 20,Rwanda-Kigali,91,0,33,58
+2026-12-08,Anker PowerCore 20000,Ghana-Accra,63,100,69,94
+2026-12-08,Anker PowerCore 20000,Ghana-Kumasi,73,0,15,58
+2026-12-08,Anker PowerCore 20000,Rwanda-Huye,78,0,17,61
+2026-12-08,Anker PowerCore 20000,Rwanda-Kigali,93,0,0,93
+2026-12-08,HP 250 G9 Laptop,Ghana-Accra,65,0,3,62
+2026-12-08,HP 250 G9 Laptop,Ghana-Kumasi,80,0,1,79
+2026-12-08,HP 250 G9 Laptop,Rwanda-Huye,84,0,0,84
+2026-12-08,HP 250 G9 Laptop,Rwanda-Kigali,60,0,2,58
+2026-12-08,JBL Flip 6 Speaker,Ghana-Accra,65,0,3,62
+2026-12-08,JBL Flip 6 Speaker,Ghana-Kumasi,137,0,15,122
+2026-12-08,JBL Flip 6 Speaker,Rwanda-Huye,122,0,0,122
+2026-12-08,JBL Flip 6 Speaker,Rwanda-Kigali,116,0,1,115
+2026-12-08,Samsung Galaxy A15,Ghana-Accra,50,0,8,42
+2026-12-08,Samsung Galaxy A15,Ghana-Kumasi,136,0,2,134
+2026-12-08,Samsung Galaxy A15,Rwanda-Huye,95,0,30,65
+2026-12-08,Samsung Galaxy A15,Rwanda-Kigali,109,0,0,109
+2026-12-08,Tecno Spark 20,Ghana-Accra,105,0,26,79
+2026-12-08,Tecno Spark 20,Ghana-Kumasi,64,0,3,61
+2026-12-08,Tecno Spark 20,Rwanda-Huye,57,100,33,124
+2026-12-08,Tecno Spark 20,Rwanda-Kigali,58,0,8,50
