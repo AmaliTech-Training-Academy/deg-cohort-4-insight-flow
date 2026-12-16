@@ -7,6 +7,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentSession, CurrentUser, get_current_user
+from app.core.rate_limit import limit_login_attempts
 from app.db.session import get_db
 from app.models import User
 from app.schemas.auth import RefreshRequest, TokenResponse, UserResponse
@@ -25,7 +26,9 @@ public_router = APIRouter(prefix="/auth", tags=["auth"])
 router = APIRouter(prefix="/auth", tags=["auth"], dependencies=[Depends(get_current_user)])
 
 
-@public_router.post("/login", response_model=TokenResponse)
+@public_router.post(
+    "/login", response_model=TokenResponse, dependencies=[Depends(limit_login_attempts)]
+)
 def login(
     form: Annotated[OAuth2PasswordRequestForm, Depends()],
     db: Annotated[Session, Depends(get_db)],
