@@ -3,7 +3,7 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Path, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import AdminUser, require_admin
@@ -21,11 +21,17 @@ router = APIRouter(
 
 DbSession = Annotated[Session, Depends(get_db)]
 
+# Listed in the API schema so /docs offers a dropdown. Kept as str (not Literal) so
+# an unknown kind still gets the documented 404 instead of FastAPI's 422.
+UploadKind = Annotated[
+    str, Path(description="Which CSV source", json_schema_extra={"enum": list(UPLOAD_KINDS)})
+]
+
 
 @router.post(
     "/uploads/{kind}", response_model=UploadResponse, status_code=status.HTTP_201_CREATED
 )
-def upload_csv(kind: str, file: UploadFile, db: DbSession, admin: AdminUser) -> UploadedFile:
+def upload_csv(kind: UploadKind, file: UploadFile, db: DbSession, admin: AdminUser) -> UploadedFile:
     """Check a POS sales or feedback CSV file and save it for the next pipeline run."""
     if kind not in UPLOAD_KINDS:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Unknown upload kind")
