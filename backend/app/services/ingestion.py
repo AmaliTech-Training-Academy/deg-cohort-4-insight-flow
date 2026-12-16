@@ -14,6 +14,7 @@ from app.connectors.inventory_connector import read_inventory
 from app.connectors.orders_json_connector import fetch_orders, read_orders
 from app.core.config import Settings, get_settings
 from app.db.session import SessionLocal
+from app.services.etl_queue import enqueue_run
 from app.models import (
     PipelineRun,
     RawFeedback,
@@ -189,9 +190,9 @@ def ingest_all(run_id: uuid.UUID, session_factory: Callable[[], Session] = Sessi
     Sources: every pending CSV upload, the online orders feed (from ORDERS_API_URL,
     or else ORDERS_JSON_PATH) when one is set, and the inventory table when
     INVENTORY_DATABASE_URL is set. Runs in the background after the trigger has
-    answered. On success the run is "ingested"; on any error nothing is stored
-    and the run is "failed" with a generic message (the details go to the
-    server log only).
+    answered. On success the run is "ingested" and its id is queued for the ETL
+    worker; on any error nothing is stored and the run is "failed" with a
+    generic message (the details go to the server log only).
     """
     settings = get_settings()
     inventory_url = settings.inventory_database_url
@@ -219,6 +220,9 @@ def ingest_all(run_id: uuid.UUID, session_factory: Callable[[], Session] = Sessi
             run.error_message = "Ingestion failed; the server log has the details"
             run.finished_at = func.now()
             db.commit()
+            return
+    # Only now, with "ingested" saved: the worker must never see a run before its data.
+    enqueue_run(run_id)
 
 
 def _still_running(db: Session, run_id: uuid.UUID) -> bool:

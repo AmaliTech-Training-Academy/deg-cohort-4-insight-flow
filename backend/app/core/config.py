@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     # e.g. postgresql+psycopg://user:pass@data-postgres:5432/insightflow_data.
     # Empty = inventory is not ingested. A read-only database user is enough.
     inventory_database_url: SecretStr | None = None
+    # Redis, where finished ingestions are queued for the ETL worker (LPUSH of the
+    # run id). Empty = runs are not queued: they stay "ingested" until queued by hand.
+    redis_url: SecretStr | None = None
 
 
 MIN_PROD_SECRET_LENGTH = 32
