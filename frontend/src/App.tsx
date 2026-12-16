@@ -5,16 +5,30 @@ import Filters from './components/Filters'
 import MetricCard from './components/MetricCard'
 import LineChart from './components/LineChart'
 import BarChart from './components/BarChart'
+import GroupedBarChart from './components/GroupedBarChart'
 import {
   fakeSummary,
   fakeDailyRevenue,
   fakeTopProducts,
-  fakeRevenueByRegion,
+  fakeMonthlyRevenueByRegion,
+  FIRST_DAY,
+  LAST_DAY,
 } from './fakeData'
 import { filterByDateRange, filterByRegion } from './filterData'
 import LoginPage from './components/LoginPage'
 import { getToken, logout, getCurrentUser, SessionExpiredError } from './api'
 import type { CurrentUser } from './api'
+
+// Turns a change into an arrow and a number, e.g. 0.3 -> "↑ 0.3", -0.2 -> "↓ 0.2".
+function trendText(change: number): string {
+  if (change > 0) {
+    return '↑ ' + change.toFixed(1)
+  }
+  if (change < 0) {
+    return '↓ ' + Math.abs(change).toFixed(1)
+  }
+  return 'No change'
+}
 
 function App() {
   // Logged in if a token is already saved (so a page refresh keeps you in).
@@ -42,13 +56,13 @@ function App() {
   const summary = fakeSummary
 
   // The filter values the user has picked. Each one starts with a default.
-  const [startDate, setStartDate] = useState('2026-12-08')
-  const [endDate, setEndDate] = useState('2026-12-14')
+  const [startDate, setStartDate] = useState(FIRST_DAY)
+  const [endDate, setEndDate] = useState(LAST_DAY)
   const [region, setRegion] = useState('All')
 
   // Recalculated every time a filter changes.
   const dailyRevenue = filterByDateRange(fakeDailyRevenue, startDate, endDate)
-  const revenueByRegion = filterByRegion(fakeRevenueByRegion, region)
+  const revenueByRegion = filterByRegion(fakeMonthlyRevenueByRegion, region)
 
   async function handleLogout() {
     await logout()
@@ -91,13 +105,22 @@ function App() {
           <MetricCard
             title="Customer satisfaction"
             value={summary.avg_satisfaction.toFixed(1) + ' / 5'}
+            note={trendText(summary.satisfaction_change) + ' vs previous 30 days'}
+          />
+          <MetricCard
+            title="Inventory turnover"
+            value={summary.inventory_turnover.toFixed(1) + '×'}
+            note="Times stock sold through"
           />
         </div>
 
         <div className="chart-grid">
           <LineChart title="Daily revenue ($)" data={dailyRevenue} />
           <BarChart title="Top 5 products by revenue ($)" data={fakeTopProducts} />
-          <BarChart title="Revenue by region ($)" data={revenueByRegion} />
+          <GroupedBarChart
+            title="Monthly revenue: Ghana vs Rwanda ($)"
+            data={revenueByRegion}
+          />
         </div>
       </main>
     </div>
