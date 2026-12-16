@@ -1,6 +1,6 @@
 """Card #42 - API tests: ingestion endpoints (sources and runs).
 
-Source: Aline's doc, "Ingestion endpoints" and "Roles" sections.
+Source: user stories US-04, US-07, US-13 (PO, 16 Dec) and Aline's backend code.
 All tests skip until the ingestion API is built (see the ingestion_api fixture).
 """
 import time
@@ -52,8 +52,13 @@ def test_api22_user_cannot_trigger_a_run(client, user_headers, new_source, data_
     assert r.status_code == 403
 
 
-def test_api23_user_can_list_sources_and_view_runs(client, user_headers, new_source):
-    assert client.get("/api/ingestion/sources", headers=user_headers).status_code == 200
+def test_api23_user_cannot_view_source_configurations(client, user_headers, new_source):
+    # US-04: only ADMIN can view and change source configurations
+    assert client.get("/api/ingestion/sources", headers=user_headers).status_code == 403
+
+
+def test_api23b_user_can_view_run_history(client, user_headers, new_source):
+    # US-13: USER can view, but not change
     r = client.get(f"/api/ingestion/runs?source_id={new_source['id']}", headers=user_headers)
     assert r.status_code == 200
 

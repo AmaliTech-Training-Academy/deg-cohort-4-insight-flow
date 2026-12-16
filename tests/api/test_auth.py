@@ -3,9 +3,10 @@
 Source: Aline's doc "InsightFlow backend: auth and ingestion details for QA" (15 Dec)
 and her code on develop (backend/app/api/routes/auth.py, deps.py).
 Tests for features that are not merged yet skip themselves until they land:
-refresh tokens (PR #60), logout, login rate limit, disabling users.
+refresh tokens, logout, login rate limit, admin user management (feature/user-status).
 """
 import os
+import time
 
 import pytest
 
@@ -169,6 +170,47 @@ def test_api17_sixth_login_within_a_minute_returns_429(client):
     assert codes[-1] == 429, f"status codes were {codes}"
 
 
-@pytest.mark.skip(reason="PENDING Aline: no way yet to disable a user from the API or seed script")
-def test_api18_disabled_user_cannot_log_in_and_token_stops_working(client):
-    pass
+@pytest.fixture
+def users_api(client, admin_headers):
+    """Skip until Aline's admin user management is merged (feature/user-status)."""
+    r = client.get("/api/users", headers=admin_headers)
+    if r.status_code in (404, 405):
+        pytest.skip("Admin user management not merged yet (GET /api/users returns 404)")
+
+
+@pytest.fixture
+def throwaway_user(client, admin_headers, users_api):
+    """Create a fresh USER account (so the shared dev accounts are never disabled)."""
+    email = f"qa-{time.time_ns()}@amalitech.com"
+    password = "qa-password-123"
+    r = client.post("/api/users", headers=admin_headers,
+                    json={"email": email, "password": password, "role": "user"})
+    assert r.status_code == 201, r.text
+    return {"id": r.json()["id"], "email": email, "password": password}
+
+
+def test_api18_disabled_user_cannot_log_in_and_token_stops_working(
+        client, admin_headers, throwaway_user):
+    u = throwaway_user
+    r = login(client, u["email"], u["password"])
+    assert r.status_code == 200, r.text
+    token = r.json()["access_token"]
+    assert client.get("/api/auth/me", headers=bearer(token)).status_code == 200
+
+    r = client.patch(f"/api/users/{u['id']}", headers=admin_headers, json={"is_active": False})
+    assert r.status_code == 200, r.text
+    assert r.json()["is_active"] is False
+
+    assert client.get("/api/auth/me", headers=bearer(token)).status_code == 401, \
+        "an existing token must stop working once the user is disabled"
+    r = login(client, u["email"], u["password"])
+    assert r.status_code == 401
+    assert r.json()["detail"] == WRONG_LOGIN_MESSAGE
+
+
+def test_api19_user_cannot_manage_users(client, user_headers, users_api):
+    # US-13: USERs view reports but cannot change anything
+    assert client.get("/api/users", headers=user_headers).status_code == 403
+    r = client.post("/api/users", headers=user_headers,
+                    json={"email": "qa-nope@amalitech.com", "password": "qa-password-123"})
+    assert r.status_code == 403
