@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Header from './components/Header'
 import Sidebar from './components/Sidebar'
 import Filters from './components/Filters'
@@ -12,8 +12,33 @@ import {
   fakeRevenueByRegion,
 } from './fakeData'
 import { filterByDateRange, filterByRegion } from './filterData'
+import LoginPage from './components/LoginPage'
+import { getToken, logout, getCurrentUser, SessionExpiredError } from './api'
+import type { CurrentUser } from './api'
 
 function App() {
+  // Logged in if a token is already saved (so a page refresh keeps you in).
+  const [loggedIn, setLoggedIn] = useState(getToken() !== null)
+
+  // Who is logged in (email and role). Empty until the backend answers.
+  const [user, setUser] = useState<CurrentUser | null>(null)
+
+  // After logging in (or on page load with a saved token), ask the backend who we are.
+  useEffect(() => {
+    if (!loggedIn) {
+      return
+    }
+    getCurrentUser()
+      .then((me) => setUser(me))
+      .catch((error) => {
+        // Token expired or invalid: go back to the login page.
+        if (error instanceof SessionExpiredError) {
+          setUser(null)
+          setLoggedIn(false)
+        }
+      })
+  }, [loggedIn])
+
   const summary = fakeSummary
 
   // The filter values the user has picked. Each one starts with a default.
@@ -25,9 +50,20 @@ function App() {
   const dailyRevenue = filterByDateRange(fakeDailyRevenue, startDate, endDate)
   const revenueByRegion = filterByRegion(fakeRevenueByRegion, region)
 
+  async function handleLogout() {
+    await logout()
+    setUser(null)
+    setLoggedIn(false)
+  }
+
+  // Not logged in: show only the login page.
+  if (!loggedIn) {
+    return <LoginPage onLoginSuccess={() => setLoggedIn(true)} />
+  }
+
   return (
     <div className="layout">
-      <Header />
+      <Header user={user} onLogout={handleLogout} />
       <Sidebar />
       <main className="content">
         <h1>Overview</h1>
