@@ -147,14 +147,14 @@ def ingest_all(run_id: uuid.UUID, session_factory: Callable[[], Session] = Sessi
         try:
             run = db.get(PipelineRun, run_id)
             _ingest_pending_uploads(db, run)
-            if orders_path is not None:
-                _ingest_orders(db, run, orders_path)
+            _ingest_orders(db, run, settings)
+            if inventory_url is not None:
+                _ingest_inventory(db, run, inventory_url.get_secret_value())
+            # Last step before saving: every source is read, so the lock is held briefly.
             if not _still_running(db, run_id):
                 db.rollback()  # closed by an admin meanwhile: keep nothing
                 logger.warning("Run %s was closed during ingestion; rows discarded", run_id)
                 return
-            if inventory_url is not None:
-                _ingest_inventory(db, run, inventory_url.get_secret_value())
             run.status = "ingested"
             db.commit()
         except Exception:
