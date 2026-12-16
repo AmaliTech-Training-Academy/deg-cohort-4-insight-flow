@@ -11,12 +11,14 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, undefer
 
 from app.connectors.csv_connector import check_filename, parse_csv, read_limited
+from app.connectors.inventory_connector import read_inventory
 from app.connectors.orders_json_connector import read_orders
 from app.core.config import get_settings
 from app.db.session import SessionLocal
 from app.models import (
     PipelineRun,
     RawFeedback,
+    RawInventory,
     RawOnlineOrder,
     RawPosSale,
     UploadedFile,
@@ -90,19 +92,24 @@ def start_run(db: Session, user: User) -> PipelineRun:
 def ingest_all(run_id: uuid.UUID, session_factory: Callable[[], Session] = SessionLocal) -> None:
     """Store every source's rows raw under this run, all or nothing.
 
-    Sources: every pending CSV upload, and the online orders feed when
-    ORDERS_JSON_PATH is set. Runs in the background after the trigger has
+    Sources: every pending CSV upload, the online orders feed when
+    ORDERS_JSON_PATH is set, and the inventory table when INVENTORY_DATABASE_URL
+    is set. Runs in the background after the trigger has
     answered. On success the run is "ingested"; on any error nothing is stored
     and the run is "failed" with a generic message (the details go to the
     server log only).
     """
-    orders_path = get_settings().orders_json_path
+    settings = get_settings()
+    orders_path = settings.orders_json_path
+    inventory_url = settings.inventory_database_url
     with session_factory() as db:
         try:
             run = db.get(PipelineRun, run_id)
             _ingest_pending_uploads(db, run)
             if orders_path is not None:
                 _ingest_orders(db, run, orders_path)
+            if inventory_url is not None:
+                _ingest_inventory(db, run, inventory_url.get_secret_value())
             run.status = "ingested"
             db.commit()
         except Exception:
@@ -140,6 +147,13 @@ def _ingest_orders(db: Session, run: PipelineRun, path: Path) -> None:
     rows = read_orders(path)
     _insert_raw(db, RawOnlineOrder, run, rows, "order_id")
     run.online_orders_rows = len(rows)
+
+
+def _ingest_inventory(db: Session, run: PipelineRun, database_url: str) -> None:
+    """The inventory table (inventory_db) into raw_inventory."""
+    rows = read_inventory(database_url)
+    _insert_raw(db, RawInventory, run, rows, "source_record_id")
+    run.inventory_rows = len(rows)
 
 
 def _insert_raw(

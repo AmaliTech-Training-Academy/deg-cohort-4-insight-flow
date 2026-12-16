@@ -27,6 +27,10 @@ class Settings(BaseSettings):
     # Online orders feed (US-02): a JSON file of order objects. Empty = orders are
     # not ingested. Set by whoever runs the server, never by a request.
     orders_json_path: Path | None = None
+    # Inventory source (inventory_db): the database holding the `inventory` table,
+    # e.g. postgresql+psycopg://user:pass@data-postgres:5432/insightflow_data.
+    # Empty = inventory is not ingested. A read-only database user is enough.
+    inventory_database_url: SecretStr | None = None
 
 
 MIN_PROD_SECRET_LENGTH = 32
