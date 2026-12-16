@@ -114,6 +114,54 @@ body {
   color: #b91c1c;
 }
 
+.success-text {
+  color: #047857;
+}
+
+/* Data imports: upload boxes side by side */
+.upload-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.upload-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px;
+  background-color: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.upload-box h3 {
+  margin: 0;
+}
+
+.upload-description {
+  margin: 0;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.upload-box button,
+.run-button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  background-color: #1e3a8a;
+  color: white;
+  cursor: pointer;
+}
+
+.upload-box button:disabled,
+.run-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 .inline-form {
   display: flex;
   flex-wrap: wrap;
