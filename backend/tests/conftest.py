@@ -31,7 +31,11 @@ from app.services.auth import start_session  # noqa: E402
 def db() -> Iterator[Session]:
     """A fresh in-memory database per test (StaticPool keeps one shared connection)."""
     engine = create_engine(
-        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+        # SQLite has no schemas: put the "staging" tables in the default one.
+        execution_options={"schema_translate_map": {"staging": None}},
     )
     Base.metadata.create_all(engine)
     with sessionmaker(bind=engine)() as session:
