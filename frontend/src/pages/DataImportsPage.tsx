@@ -1,4 +1,5 @@
 import UploadBox from '../components/UploadBox'
+import RunPanel from '../components/RunPanel'
 
 type DataImportsPageProps = {
   onSessionExpired: () => void
@@ -62,6 +63,9 @@ function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
           onSessionExpired={onSessionExpired}
         />
       </div>
+
+      <h2>Run pipeline</h2>
+      <RunPanel onSessionExpired={onSessionExpired} />
     </>
   )
 }

@@ -162,6 +162,38 @@ body {
   cursor: default;
 }
 
+.run-panel {
+  padding: 16px;
+  background-color: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.run-status p {
+  margin: 8px 0 0;
+}
+
+/* Coloured pill showing a run's status */
+.status-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: #dbeafe;
+  color: #1e3a8a;
+  font-size: 12px;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.status-badge.status-reconciled {
+  background-color: #d1fae5;
+  color: #047857;
+}
+
+.status-badge.status-failed {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
 .inline-form {
   display: flex;
   flex-wrap: wrap;
