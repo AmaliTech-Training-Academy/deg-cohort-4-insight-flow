@@ -3,7 +3,7 @@ import Header from './components/Header'
 import Sidebar from './components/Sidebar'
 import LoginPage from './components/LoginPage'
 import OverviewPage from './pages/OverviewPage'
-import DataSourcesPage from './pages/DataSourcesPage'
+import DataImportsPage from './pages/DataImportsPage'
 import type { Page } from './components/Sidebar'
 import { getToken, logout, getCurrentUser, SessionExpiredError } from './api'
 import type { CurrentUser } from './api'
@@ -61,8 +61,8 @@ function App() {
       <Sidebar currentPage={page} isAdmin={isAdmin} onNavigate={setPage} />
       <main className="content">
         {/* Admin pages only for admins; everyone else always sees the overview. */}
-        {page === 'sources' && isAdmin ? (
-          <DataSourcesPage onSessionExpired={handleSessionExpired} />
+        {page === 'imports' && isAdmin ? (
+          <DataImportsPage onSessionExpired={handleSessionExpired} />
         ) : (
           <OverviewPage />
         )}

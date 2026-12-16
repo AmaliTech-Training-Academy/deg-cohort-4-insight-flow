@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     # Host names the API answers to (Host header, port ignored). "backend" is the
     # Docker Compose service name. Production must list its real domain(s).
     allowed_hosts: list[str] = ["localhost", "127.0.0.1", "backend"]
+    # Online orders feed (US-02): a JSON file of order objects. Empty = orders are
+    # not ingested. Set by whoever runs the server, never by a request.
+    orders_json_path: Path | None = None
 
 
 MIN_PROD_SECRET_LENGTH = 32

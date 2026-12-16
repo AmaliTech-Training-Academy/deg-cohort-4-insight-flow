@@ -1,5 +1,5 @@
 // The pages the sidebar can open.
-export type Page = 'overview' | 'sources'
+export type Page = 'overview' | 'imports'
 
 type SidebarProps = {
   currentPage: Page
@@ -23,8 +23,8 @@ function Sidebar({ currentPage, isAdmin, onNavigate }: SidebarProps) {
       {isAdmin && (
         <>
           <p className="nav-section">Admin</p>
-          <button className={linkClass('sources')} onClick={() => onNavigate('sources')}>
-            Data sources
+          <button className={linkClass('imports')} onClick={() => onNavigate('imports')}>
+            Data imports
           </button>
         </>
       )}
