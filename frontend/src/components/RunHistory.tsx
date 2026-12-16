@@ -49,6 +49,7 @@ function RunHistory({ onSessionExpired }: RunHistoryProps) {
           <th>Started</th>
           <th>Status</th>
           <th>POS sales rows</th>
+          <th>Online orders rows</th>
           <th>Feedback rows</th>
           <th>Finished</th>
         </tr>
@@ -61,6 +62,7 @@ function RunHistory({ onSessionExpired }: RunHistoryProps) {
               <span className={'status-badge status-' + run.status}>{run.status}</span>
             </td>
             <td>{run.pos_sales_rows || 0}</td>
+            <td>{run.online_orders_rows || 0}</td>
             <td>{run.feedback_rows || 0}</td>
             <td>{run.finished_at ? new Date(run.finished_at).toLocaleString() : '—'}</td>
           </tr>

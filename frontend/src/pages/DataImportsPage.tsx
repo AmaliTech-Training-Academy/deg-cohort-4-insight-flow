@@ -38,8 +38,8 @@ function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
           </tr>
           <tr>
             <td>Online orders</td>
-            <td>REST API</td>
-            <td>Not connected yet</td>
+            <td>Orders feed, read automatically during each run</td>
+            <td>Needs server setup</td>
           </tr>
           <tr>
             <td>Inventory</td>
@@ -50,20 +50,7 @@ function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
       </table>
 
       <h2>Upload files</h2>
-      <div className="upload-row">
-        <UploadBox
-          kind="pos_sales"
-          title="POS sales"
-          description="Store transactions exported from the tills."
-          onSessionExpired={onSessionExpired}
-        />
-        <UploadBox
-          kind="feedback"
-          title="Customer feedback"
-          description="Survey answers with satisfaction scores."
-          onSessionExpired={onSessionExpired}
-        />
-      </div>
+      <UploadBox onSessionExpired={onSessionExpired} />
 
       <h2>Run pipeline</h2>
       <RunPanel onSessionExpired={onSessionExpired} />
