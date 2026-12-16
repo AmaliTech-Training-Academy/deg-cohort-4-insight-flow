@@ -18,12 +18,12 @@ from sqlalchemy import create_engine  # noqa: E402
 from sqlalchemy.orm import Session, sessionmaker  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
-from app.core.rate_limit import reset_rate_limits  # noqa: E402
-from app.core.security import hash_password  # noqa: E402
+from app.core.security import create_access_token, hash_password  # noqa: E402
 from app.db.base import Base  # noqa: E402
 from app.db.session import get_db  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import User, UserRole  # noqa: E402
+from app.services.auth import start_session  # noqa: E402
 
 
 @pytest.fixture
@@ -65,7 +65,12 @@ def make_user(db: Session) -> Callable[..., User]:
     return _make_user
 
 
-@pytest.fixture(autouse=True)
-def _reset_rate_limits() -> None:
-    """Every test starts with fresh login-attempt counters."""
-    reset_rate_limits()
+@pytest.fixture
+def token_for(db: Session) -> Callable[[User], str]:
+    """An access token from a real login session for the given user."""
+
+    def _token_for(user: User) -> str:
+        access_token, _ = start_session(db, user.id)
+        return access_token
+
+    return _token_for
