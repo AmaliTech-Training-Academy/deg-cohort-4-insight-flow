@@ -87,6 +87,15 @@ def start_run(db: Session, user: User) -> PipelineRun:
     return run
 
 
+def list_runs(db: Session, limit: int, offset: int) -> list[PipelineRun]:
+    """One page of runs, newest first."""
+    return list(
+        db.scalars(
+            select(PipelineRun).order_by(PipelineRun.started_at.desc()).limit(limit).offset(offset)
+        )
+    )
+
+
 def ingest_all(run_id: uuid.UUID, session_factory: Callable[[], Session] = SessionLocal) -> None:
     """Store every source's rows raw under this run, all or nothing.
 

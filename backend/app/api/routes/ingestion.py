@@ -3,6 +3,7 @@
 import uuid
 from typing import Annotated
 
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, UploadFile, status
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Path, UploadFile, status
 from sqlalchemy.orm import Session
 
@@ -12,7 +13,13 @@ from app.db.session import get_db
 from app.models import PipelineRun, UploadedFile
 from app.models.uploaded_file import UPLOAD_KINDS
 from app.schemas.ingestion import RunResponse, RunStarted, UploadResponse
-from app.services.ingestion import RunActiveError, ingest_all, save_upload, start_run
+from app.services.ingestion import (
+    RunActiveError,
+    ingest_all,
+    list_runs,
+    save_upload,
+    start_run,
+)
 
 # Every route here requires a logged-in ADMIN (401 without a token, 403 for a USER).
 router = APIRouter(
@@ -59,6 +66,16 @@ def trigger_run(db: DbSession, admin: AdminUser, background: BackgroundTasks) ->
         ) from None
     background.add_task(ingest_all, run.run_id)
     return run
+
+
+@router.get("/runs", response_model=list[RunResponse])
+def run_history(
+    db: DbSession,
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> list[PipelineRun]:
+    """Run history, newest first, paginated with limit and offset."""
+    return list_runs(db, limit, offset)
 
 
 @router.get("/runs/{run_id}", response_model=RunResponse)
