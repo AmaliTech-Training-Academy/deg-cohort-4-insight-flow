@@ -57,10 +57,10 @@ def test_api23_user_cannot_view_source_configurations(client, user_headers, new_
     assert client.get("/api/ingestion/sources", headers=user_headers).status_code == 403
 
 
-def test_api23b_user_can_view_run_history(client, user_headers, new_source):
-    # US-13: USER can view, but not change
+def test_api23b_user_cannot_view_run_history(client, user_headers, new_source):
+    # Aline's doc (16 Dec): run status and run history are ADMIN-only
     r = client.get(f"/api/ingestion/runs?source_id={new_source['id']}", headers=user_headers)
-    assert r.status_code == 200
+    assert r.status_code == 403
 
 
 # ---------- sources ----------

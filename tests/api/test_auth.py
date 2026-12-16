@@ -3,7 +3,7 @@
 Source: Aline's doc "InsightFlow backend: auth and ingestion details for QA" (15 Dec)
 and her code on develop (backend/app/api/routes/auth.py, deps.py).
 Tests for features that are not merged yet skip themselves until they land:
-refresh tokens, logout, login rate limit, admin user management (feature/user-status).
+none: all auth features are merged into develop (16 Dec).
 """
 import os
 import time
@@ -22,9 +22,13 @@ def bearer(token):
 
 
 @pytest.fixture
-def fresh_login(client):
-    """A new admin login for tests that use up or revoke tokens."""
-    r = login(client, ADMIN_EMAIL, ADMIN_PASSWORD)
+def fresh_login(client, throwaway_user):
+    """A new login on a throwaway account, for tests that use up or revoke tokens.
+
+    Reusing a refresh token revokes ALL of that user's sessions (theft protection),
+    so these tests must never use the shared admin/user accounts.
+    """
+    r = login(client, throwaway_user["email"], throwaway_user["password"])
     assert r.status_code == 200, r.text
     return r.json()
 
@@ -150,14 +154,40 @@ def test_api15_reused_refresh_token_is_rejected_and_revokes_newest(client, refre
     assert after.status_code == 401, "reuse must revoke all of the user's tokens"
 
 
-def test_api16_logout_revokes_refresh_token(client, refresh_endpoint):
-    r = client.post("/api/auth/logout", headers=bearer(refresh_endpoint["access_token"]),
-                    json={"refresh_token": refresh_endpoint["refresh_token"]})
+def test_api16_logout_ends_this_session_only(client):
+    # Aline's doc: logout needs no body; that session's access AND refresh tokens stop
+    # working at once, while another device stays logged in.
+    s1 = login(client, ADMIN_EMAIL, ADMIN_PASSWORD).json()
+    s2 = login(client, ADMIN_EMAIL, ADMIN_PASSWORD).json()
+
+    r = client.post("/api/auth/logout", headers=bearer(s1["access_token"]))
     if r.status_code in (404, 405):
         pytest.skip("Logout not built yet")
     assert r.status_code == 204, r.text
-    again = client.post("/api/auth/refresh", json={"refresh_token": refresh_endpoint["refresh_token"]})
-    assert again.status_code == 401
+
+    assert client.get("/api/auth/me", headers=bearer(s1["access_token"])).status_code == 401
+    assert client.post("/api/auth/refresh",
+                       json={"refresh_token": s1["refresh_token"]}).status_code == 401
+    assert client.get("/api/auth/me", headers=bearer(s2["access_token"])).status_code == 200, \
+        "the other session must stay logged in"
+
+
+def test_api32_logout_all_ends_every_session(client, throwaway_user):
+    # Uses a throwaway account: logout-all on the shared admin would also end the
+    # session every other test is using.
+    u = throwaway_user
+    s1 = login(client, u["email"], u["password"]).json()
+    s2 = login(client, u["email"], u["password"]).json()
+
+    r = client.post("/api/auth/logout-all", headers=bearer(s1["access_token"]))
+    if r.status_code in (404, 405):
+        pytest.skip("Logout-all not built yet")
+    assert r.status_code == 204, r.text
+
+    for s in (s1, s2):
+        assert client.get("/api/auth/me", headers=bearer(s["access_token"])).status_code == 401
+        assert client.post("/api/auth/refresh",
+                           json={"refresh_token": s["refresh_token"]}).status_code == 401
 
 
 # ---------- not testable yet ----------
@@ -165,9 +195,13 @@ def test_api16_logout_revokes_refresh_token(client, refresh_endpoint):
 @pytest.mark.skipif(os.getenv("RUN_RATE_LIMIT_TEST") != "1",
                     reason="Opt-in: uses up the login limit. Run alone with RUN_RATE_LIMIT_TEST=1")
 def test_api17_sixth_login_within_a_minute_returns_429(client):
-    codes = [login(client, ADMIN_EMAIL, "wrong-password", retry_on_429=False).status_code
+    # Every attempt counts, even with the right password (Aline's doc).
+    codes = [login(client, ADMIN_EMAIL, ADMIN_PASSWORD, retry_on_429=False).status_code
              for _ in range(6)]
-    assert codes[-1] == 429, f"status codes were {codes}"
+    assert 429 in codes, f"status codes were {codes}"
+    r = login(client, ADMIN_EMAIL, ADMIN_PASSWORD, retry_on_429=False)
+    assert r.status_code == 429
+    assert r.headers.get("Retry-After") == "60"
 
 
 @pytest.fixture
