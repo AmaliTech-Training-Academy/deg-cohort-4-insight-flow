@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes import auth, users
+from app.api.routes import auth, ingestion, users
 from app.core.config import get_settings
 
 settings = get_settings()
@@ -53,3 +53,4 @@ def health() -> dict[str, str]:
 app.include_router(auth.public_router, prefix="/api")
 app.include_router(auth.router, prefix="/api")
 app.include_router(users.router, prefix="/api")
+app.include_router(ingestion.router, prefix="/api")
