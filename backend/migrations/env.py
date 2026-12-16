@@ -18,12 +18,21 @@ target_metadata = Base.metadata
 # The URL comes from settings (env vars / .env), never from alembic.ini.
 DATABASE_URL = get_settings().database_url.get_secret_value()
 
+# Our tables live in the default schema and in "staging"; ignore any other schema.
+OUR_SCHEMAS = {None, "staging"}
+
+
+def include_name(name: str | None, type_: str, parent_names: dict) -> bool:
+    return name in OUR_SCHEMAS if type_ == "schema" else True
+
 
 def run_migrations_offline() -> None:
     """Generate SQL without connecting (alembic upgrade --sql)."""
     context.configure(
         url=DATABASE_URL,
         target_metadata=target_metadata,
+        include_schemas=True,
+        include_name=include_name,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
     )
@@ -35,7 +44,12 @@ def run_migrations_online() -> None:
     """Connect to the database and apply migrations."""
     engine = create_engine(DATABASE_URL, poolclass=pool.NullPool)
     with engine.connect() as connection:
-        context.configure(connection=connection, target_metadata=target_metadata)
+        context.configure(
+            connection=connection,
+            target_metadata=target_metadata,
+            include_schemas=True,
+            include_name=include_name,
+        )
         with context.begin_transaction():
             context.run_migrations()
 
