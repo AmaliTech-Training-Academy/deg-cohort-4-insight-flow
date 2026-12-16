@@ -38,8 +38,8 @@ function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
           </tr>
           <tr>
             <td>Online orders</td>
-            <td>REST API</td>
-            <td>Not connected yet</td>
+            <td>Orders feed, read automatically during each run</td>
+            <td>Needs server setup</td>
           </tr>
           <tr>
             <td>Inventory</td>
