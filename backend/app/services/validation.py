@@ -5,8 +5,10 @@ the rules below and then:
 
 - writes a valid row, typed and standardised, to its clean_* table;
 - writes an invalid row to rejected_records with the rule it broke, a reason and the
-  original row unchanged;
-- sets the run's status from "ingested" to "validated".
+  original row unchanged.
+
+The caller owns the transaction and the run's status: validate_run only adds rows to the
+session and returns the counts. Ingestion commits them and sets the run to "validated".
 
 A row is checked in column order and stops at its first problem. A row whose ID was
 already seen in this run is rejected as "duplicate" (the first copy is kept).
@@ -54,6 +56,10 @@ FIRST_DATE = date(2026, 9, 15)  # the dataset's fixed 90-day window
 LAST_DATE = date(2026, 12, 13)
 CUSTOMER_IDS = (1000, 9999)
 RATINGS = (1, 5)
+# Largest values the clean_* columns can store: INTEGER and NUMERIC(10, 2). A bigger value
+# is rejected as out_of_range here, instead of making the whole run fail in Postgres.
+MAX_INTEGER = 2_147_483_647
+MAX_MONEY = Decimal("99999999.99")
 
 _ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 _DMY_DATE = re.compile(r"(\d{2})/(\d{2})/(\d{4})")
@@ -89,7 +95,9 @@ class _Row:
         return value.strip()
 
     def optional_text(self, column: str) -> str | None:
-        return getattr(self.raw, column)
+        """The value as received, or None when it is missing or empty."""
+        value = getattr(self.raw, column)
+        return None if value is None or value.strip() == "" else value
 
     def code(self, column: str, allowed: set[str]) -> str:
         """Upper-case, trimmed code that must be one of `allowed` (e.g. " p003" -> P003)."""
@@ -129,13 +137,14 @@ class _Row:
         if not _INTEGER.fullmatch(value):
             raise RowRejected("invalid_number", f"{column} {value!r} is not a whole number")
         number = int(value)
-        if (low is not None and number < low) or (high is not None and number > high):
-            limits = f"{'' if low is None else low}..{'' if high is None else high}"
+        high = MAX_INTEGER if high is None else high
+        if (low is not None and number < low) or number > high:
+            limits = f"{'' if low is None else low}..{high}"
             raise RowRejected("out_of_range", f"{column} {number} is outside {limits}")
         return number
 
     def money(self, column: str) -> Decimal:
-        """A non-negative amount, rounded to cents."""
+        """An amount from 0 to MAX_MONEY, rounded to cents."""
         value = self.text(column)
         try:
             amount = Decimal(value)
@@ -145,6 +154,8 @@ class _Row:
             raise RowRejected("invalid_number", f"{column} {value!r} is not a number")
         if amount < 0:
             raise RowRejected("out_of_range", f"{column} {amount} is negative")
+        if amount > MAX_MONEY:
+            raise RowRejected("out_of_range", f"{column} {amount} is larger than {MAX_MONEY}")
         return amount.quantize(_CENT, rounding=ROUND_HALF_UP)
 
     def channel(self, column: str) -> str:
@@ -210,7 +221,7 @@ def _feedback(row: _Row) -> dict[str, Any]:
         "product_code": row.code("product_code", PRODUCT_CODES),
         "rating": row.integer("rating", *RATINGS),
         "channel": row.channel("channel"),
-        "comment": row.optional_text("comment"),  # an empty comment is valid
+        "comment": row.optional_text("comment"),  # an empty comment is valid: stored as NULL
     }
 
 
@@ -256,28 +267,22 @@ SOURCES: dict[str, _Source] = {
 
 # --- The step itself ------------------------------------------------------------------
 def validate_run(db: Session, run_id: uuid.UUID) -> dict[str, dict[str, int]]:
-    """Validate and clean every raw row of an "ingested" run; the run becomes "validated".
+    """Validate and clean every raw row of an "ingested" run.
 
-    Returns the counts per source, e.g.
-    {"pos_csv": {"raw": 343, "clean": 331, "rejected": 12, "fixed": 6}, ...}
+    Adds the clean_* and rejected_records rows to the session and returns the counts per
+    source, e.g. {"pos_csv": {"raw": 343, "clean": 331, "rejected": 12, "fixed": 6}, ...}
     where raw = clean + rejected, and fixed counts the clean rows that needed a fix.
-    Commits once at the end; on an error nothing is written and the error is raised.
+    Does not commit and does not change the run's status: the caller does both.
     """
     run = db.get(PipelineRun, run_id)
     if run is None or run.status != "ingested":
         status = None if run is None else run.status
         raise RunNotIngestedError(f"Run {run_id} is not ingested (status: {status})")
 
-    counts = {}
-    try:
-        for source_name, source in SOURCES.items():
-            counts[source_name] = _validate_source(db, run_id, source_name, source)
-        run.status = "validated"
-        db.commit()
-    except Exception:
-        db.rollback()
-        raise
-    return counts
+    return {
+        source_name: _validate_source(db, run_id, source_name, source)
+        for source_name, source in SOURCES.items()
+    }
 
 
 def _validate_source(
@@ -314,7 +319,9 @@ def _validate_source(
             **values,
             "run_id": run_id,
             "source_name": source_name,
-            "source_record_id": record_id,
+            # the ID exactly as ingestion stored it, so reconciliation can match raw to clean
+            "source_record_id": raw.source_record_id if raw.source_record_id is not None
+            else record_id,
         })
 
     if clean:

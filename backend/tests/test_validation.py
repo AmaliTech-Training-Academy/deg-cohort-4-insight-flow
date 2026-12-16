@@ -199,6 +199,11 @@ def validate_one_sale(db: Session, run: PipelineRun, **changes) -> RejectedRecor
     ({"quantity": "0"}, "out_of_range"),
     ({"customer_id": "123"}, "out_of_range"),
     ({"customer_id": ""}, "missing_value"),
+    # Too big for the clean columns (NUMERIC(10, 2), INTEGER): rejected, not a failed run
+    ({"unit_price": "123456789"}, "out_of_range"),
+    ({"unit_price": "1e999999"}, "out_of_range"),
+    ({"quantity": "99999999999"}, "out_of_range"),
+    ({"unit_price": "NaN"}, "invalid_number"),
 ])
 def test_a_bad_sale_is_rejected_with_its_rule(
     db: Session, run: PipelineRun, changes: dict, rule: str
@@ -267,8 +272,35 @@ def test_feedback_channel_and_empty_comment(db: Session, run: PipelineRun) -> No
     result = validate_run(db, run.run_id)
 
     clean = db.scalars(select(CleanFeedback)).one()
-    assert (clean.channel, clean.comment) == ("in_store", "")
+    assert (clean.channel, clean.comment) == ("in_store", None)  # empty comment -> NULL
     assert result["feedback_csv"]["fixed"] == 1
+
+
+def test_the_largest_allowed_values_are_kept(db: Session, run: PipelineRun) -> None:
+    clean = validate_one_sale(db, run, unit_price="99999999.99", quantity="2147483647")
+
+    assert isinstance(clean, CleanPosSale)
+    assert (clean.unit_price, clean.quantity) == (Decimal("99999999.99"), 2147483647)
+
+
+def test_clean_rows_keep_the_raw_source_record_id(db: Session, run: PipelineRun) -> None:
+    add_raw(db, RawPosSale, run.run_id, [{**GOOD_SALE, "sale_id": " S000001 "}],
+            lambda r: r["sale_id"])
+
+    validate_run(db, run.run_id)
+
+    clean = db.scalars(select(CleanPosSale)).one()
+    assert (clean.sale_id, clean.source_record_id) == ("S000001", " S000001 ")
+
+
+def test_huge_stock_is_rejected(db: Session, run: PipelineRun) -> None:
+    row = dict(snapshot_date="2026-09-15", product_code="P001", region_code="GH-ACC",
+               stock_on_hand="99999999999", unit_cost="12.00")
+    add_raw(db, RawInventory, run.run_id, [row], inventory_id)
+
+    validate_run(db, run.run_id)
+
+    assert db.scalars(select(RejectedRecord.rule)).one() == "out_of_range"
 
 
 def test_inventory_for_a_service_is_rejected(db: Session, run: PipelineRun) -> None:
@@ -283,11 +315,16 @@ def test_inventory_for_a_service_is_rejected(db: Session, run: PipelineRun) -> N
 
 
 # --- The run ----------------------------------------------------------------------------
-def test_run_becomes_validated(db: Session, run: PipelineRun) -> None:
+def test_the_caller_owns_the_status_and_the_commit(db: Session, run: PipelineRun) -> None:
+    add_raw(db, RawPosSale, run.run_id, [GOOD_SALE], lambda r: r["sale_id"])
+
     validate_run(db, run.run_id)
+    assert count(db, CleanPosSale) == 1  # added to the session...
+    db.rollback()
 
     db.refresh(run)
-    assert run.status == "validated"
+    assert run.status == "ingested"      # ...status untouched
+    assert count(db, CleanPosSale) == 0  # ...and nothing committed
 
 
 def test_only_an_ingested_run_can_be_validated(db: Session, run: PipelineRun) -> None:
