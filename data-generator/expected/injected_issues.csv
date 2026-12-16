@@ -35,7 +35,7 @@ feedback_csv,F000139,missing_value,reject,customer_id
 feedback_csv,F000057,missing_value,reject,customer_id
 feedback_csv,F000035,invalid_date,reject,not-a-date
 feedback_csv,F000197,code_format,fix,in-store
-feedback_csv,F000105,code_format,fix,online
+feedback_csv,F000105,code_format,fix,Online
 feedback_csv,F000212,duplicate,reject,second copy of the row
 feedback_csv,F000213,duplicate,reject,second copy of the row
 feedback_csv,F000146,duplicate,reject,second copy of the row

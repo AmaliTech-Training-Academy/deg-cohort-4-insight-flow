@@ -3,16 +3,16 @@
 import logging
 import uuid
 from collections.abc import Callable
-from pathlib import Path
 from typing import BinaryIO
 
-from sqlalchemy import func, insert, select
+from sqlalchemy import func, insert, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, undefer
 
 from app.connectors.csv_connector import check_filename, parse_csv, read_limited
-from app.connectors.orders_json_connector import read_orders
-from app.core.config import get_settings
+from app.connectors.inventory_connector import read_inventory
+from app.connectors.orders_json_connector import fetch_orders, read_orders
+from app.core.config import Settings, get_settings
 from app.db.session import SessionLocal
 from app.models import (
     PipelineRun,
@@ -36,6 +36,17 @@ RAW_TARGETS = {
 }
 
 
+class RunNotFoundError(Exception):
+    """No pipeline run has this id."""
+
+
+class RunNotActiveError(Exception):
+    """The run has already finished (reconciled or failed), so it cannot be closed."""
+
+
+CLOSED_BY_ADMIN = "Closed by an admin"
+
+
 class RunActiveError(Exception):
     """A pipeline run is already active, so a new one cannot start."""
 
@@ -44,8 +55,11 @@ def list_sources(db: Session) -> list[dict]:
     """The four sources fixed by the staging contract, and whether the next run reads them.
 
     Names come from the raw tables (the source_name stored on every raw row).
-    Inventory has no connector yet, so it is listed as not configured.
+    "configured" says whether the server has a setting for that source; the
+    addresses themselves are never shown.
     """
+    settings = get_settings()
+    orders_from_api = settings.orders_api_url is not None
     pending = dict(
         db.execute(
             select(UploadedFile.kind, func.count())
@@ -63,16 +77,20 @@ def list_sources(db: Session) -> list[dict]:
         },
         {
             "name": RawOnlineOrder.SOURCE_NAME,
-            "type": "json_file",
-            "description": "Online orders, read from a JSON file (ORDERS_JSON_PATH)",
-            "configured": get_settings().orders_json_path is not None,
+            "type": "api" if orders_from_api else "json_file",
+            "description": (
+                "Online orders, fetched from the orders API (ORDERS_API_URL)"
+                if orders_from_api
+                else "Online orders, read from a JSON file (ORDERS_JSON_PATH)"
+            ),
+            "configured": orders_from_api or settings.orders_json_path is not None,
             "pending_uploads": None,
         },
         {
             "name": RawInventory.SOURCE_NAME,
             "type": "database",
-            "description": "Inventory snapshot from a database (not connected yet)",
-            "configured": False,
+            "description": "Inventory snapshot, read from a database (INVENTORY_DATABASE_URL)",
+            "configured": settings.inventory_database_url is not None,
             "pending_uploads": None,
         },
         {
@@ -133,32 +151,87 @@ def start_run(db: Session, user: User) -> PipelineRun:
     return run
 
 
+def list_runs(db: Session, limit: int, offset: int) -> list[PipelineRun]:
+    """One page of runs, newest first."""
+    return list(
+        db.scalars(
+            select(PipelineRun).order_by(PipelineRun.started_at.desc()).limit(limit).offset(offset)
+        )
+    )
+
+
+def close_run(db: Session, run_id: uuid.UUID, admin: User) -> PipelineRun:
+    """Mark an active run "failed" so a new run can start (e.g. after a crash).
+
+    It does not stop work that is still going on: each pipeline step checks the
+    status before it saves, so a closed run is never brought back. The update
+    only applies while the run is still active, so it cannot overwrite a run
+    that finished at the same moment.
+    """
+    closed = db.execute(
+        update(PipelineRun)
+        .where(PipelineRun.run_id == run_id, PipelineRun.status.in_(ACTIVE_STATUSES))
+        .values(status="failed", error_message=CLOSED_BY_ADMIN, finished_at=func.now())
+    )
+    if closed.rowcount == 0:
+        db.rollback()
+        if db.get(PipelineRun, run_id) is None:
+            raise RunNotFoundError
+        raise RunNotActiveError
+    db.commit()
+    logger.warning("Run %s closed by admin user %s", run_id, admin.id)
+    return db.get(PipelineRun, run_id)  # the commit expired it: loads the saved values
+
+
 def ingest_all(run_id: uuid.UUID, session_factory: Callable[[], Session] = SessionLocal) -> None:
     """Store every source's rows raw under this run, all or nothing.
 
-    Sources: every pending CSV upload, and the online orders feed when
-    ORDERS_JSON_PATH is set. Runs in the background after the trigger has
+    Sources: every pending CSV upload, the online orders feed (from ORDERS_API_URL,
+    or else ORDERS_JSON_PATH) when one is set, and the inventory table when
+    INVENTORY_DATABASE_URL is set. Runs in the background after the trigger has
     answered. On success the run is "ingested"; on any error nothing is stored
     and the run is "failed" with a generic message (the details go to the
     server log only).
     """
-    orders_path = get_settings().orders_json_path
+    settings = get_settings()
+    inventory_url = settings.inventory_database_url
     with session_factory() as db:
         try:
             run = db.get(PipelineRun, run_id)
             _ingest_pending_uploads(db, run)
             if orders_path is not None:
                 _ingest_orders(db, run, orders_path)
+            if not _still_running(db, run_id):
+                db.rollback()  # closed by an admin meanwhile: keep nothing
+                logger.warning("Run %s was closed during ingestion; rows discarded", run_id)
+                return
+            if inventory_url is not None:
+                _ingest_inventory(db, run, inventory_url.get_secret_value())
             run.status = "ingested"
             db.commit()
         except Exception:
             db.rollback()
             logger.exception("Ingestion failed for run %s", run_id)
             run = db.get(PipelineRun, run_id)
+            if run.status != "running":
+                return  # closed by an admin meanwhile: keep the admin's message
             run.status = "failed"
             run.error_message = "Ingestion failed; the server log has the details"
             run.finished_at = func.now()
             db.commit()
+
+
+def _still_running(db: Session, run_id: uuid.UUID) -> bool:
+    """Read the run's current status, locking its row until the commit.
+
+    The lock makes an admin's close wait until this transaction ends, so the
+    two can never both think they decided the run's final status.
+    """
+    db.flush()
+    current = db.scalar(
+        select(PipelineRun.status).where(PipelineRun.run_id == run_id).with_for_update()
+    )
+    return current == "running"
 
 
 def _ingest_pending_uploads(db: Session, run: PipelineRun) -> None:
@@ -181,11 +254,27 @@ def _ingest_pending_uploads(db: Session, run: PipelineRun) -> None:
         setattr(run, count_column, counts[kind])
 
 
-def _ingest_orders(db: Session, run: PipelineRun, path: Path) -> None:
-    """The online orders feed (US-02) into raw_online_orders."""
-    rows = read_orders(path)
+def _ingest_orders(db: Session, run: PipelineRun, settings: Settings) -> None:
+    """The online orders feed (US-02) into raw_online_orders: the API, else the file."""
+    if settings.orders_api_url is not None:
+        token = settings.orders_api_token
+        rows = fetch_orders(
+            settings.orders_api_url.get_secret_value(),
+            token.get_secret_value() if token is not None else None,
+        )
+    elif settings.orders_json_path is not None:
+        rows = read_orders(settings.orders_json_path)
+    else:
+        return  # no orders source configured
     _insert_raw(db, RawOnlineOrder, run, rows, "order_id")
     run.online_orders_rows = len(rows)
+
+
+def _ingest_inventory(db: Session, run: PipelineRun, database_url: str) -> None:
+    """The inventory table (inventory_db) into raw_inventory."""
+    rows = read_inventory(database_url)
+    _insert_raw(db, RawInventory, run, rows, "source_record_id")
+    run.inventory_rows = len(rows)
 
 
 def _insert_raw(

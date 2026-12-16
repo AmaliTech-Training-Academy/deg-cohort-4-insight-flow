@@ -40,6 +40,10 @@ function OverviewPage() {
   return (
     <>
       <h1>Overview</h1>
+      <p className="notice">
+        Sample data: these numbers are made up for now. Real figures will appear
+        once the reporting endpoints are ready.
+      </p>
       <Filters
         startDate={startDate}
         endDate={endDate}
