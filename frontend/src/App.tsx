@@ -1,10 +1,29 @@
+import { useState } from 'react'
 import Header from './components/Header'
 import Sidebar from './components/Sidebar'
+import Filters from './components/Filters'
 import MetricCard from './components/MetricCard'
-import { fakeSummary } from './fakeData'
+import LineChart from './components/LineChart'
+import BarChart from './components/BarChart'
+import {
+  fakeSummary,
+  fakeDailyRevenue,
+  fakeTopProducts,
+  fakeRevenueByRegion,
+} from './fakeData'
+import { filterByDateRange, filterByRegion } from './filterData'
 
 function App() {
   const summary = fakeSummary
+
+  // The filter values the user has picked. Each one starts with a default.
+  const [startDate, setStartDate] = useState('2026-12-08')
+  const [endDate, setEndDate] = useState('2026-12-14')
+  const [region, setRegion] = useState('All')
+
+  // Recalculated every time a filter changes.
+  const dailyRevenue = filterByDateRange(fakeDailyRevenue, startDate, endDate)
+  const revenueByRegion = filterByRegion(fakeRevenueByRegion, region)
 
   return (
     <div className="layout">
@@ -12,6 +31,14 @@ function App() {
       <Sidebar />
       <main className="content">
         <h1>Overview</h1>
+        <Filters
+          startDate={startDate}
+          endDate={endDate}
+          region={region}
+          onStartDateChange={setStartDate}
+          onEndDateChange={setEndDate}
+          onRegionChange={setRegion}
+        />
         <div className="card-row">
           <MetricCard
             title="Total revenue"
@@ -29,6 +56,12 @@ function App() {
             title="Customer satisfaction"
             value={summary.avg_satisfaction.toFixed(1) + ' / 5'}
           />
+        </div>
+
+        <div className="chart-grid">
+          <LineChart title="Daily revenue ($)" data={dailyRevenue} />
+          <BarChart title="Top 5 products by revenue ($)" data={fakeTopProducts} />
+          <BarChart title="Revenue by region ($)" data={revenueByRegion} />
         </div>
       </main>
     </div>

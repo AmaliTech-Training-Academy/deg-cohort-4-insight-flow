@@ -49,18 +49,18 @@ def test_hash_is_argon2id_not_plain_text() -> None:
 
 
 def test_access_token_round_trip_returns_user_id() -> None:
-    assert decode_token(create_access_token(42), "access") == 42
+    assert decode_token(create_access_token(42, "session-1"), "access") == 42
 
 
 def test_access_token_contains_only_expected_claims() -> None:
-    claims = jwt.decode(create_access_token(42), options={"verify_signature": False})
-    assert set(claims) == {"sub", "type", "iat", "exp"}
+    claims = jwt.decode(create_access_token(42, "session-1"), options={"verify_signature": False})
+    assert set(claims) == {"sub", "sid", "type", "iat", "exp"}
     assert claims["exp"] - claims["iat"] == 15 * 60
 
 
 def test_access_token_rejected_where_refresh_expected() -> None:
     with pytest.raises(TokenError):
-        decode_token(create_access_token(42), "refresh")
+        decode_token(create_access_token(42, "session-1"), "refresh")
 
 
 @pytest.mark.parametrize(
@@ -81,7 +81,7 @@ def test_invalid_access_tokens_are_rejected(token: str) -> None:
 
 
 def test_tampered_token_is_rejected() -> None:
-    header, _, signature = create_access_token(42).split(".")
+    header, _, signature = create_access_token(42, "session-1").split(".")
     forged_payload = make_token(sub="1").split(".")[1]  # claims a different user
     with pytest.raises(TokenError):
         decode_token(f"{header}.{forged_payload}.{signature}", "access")

@@ -50,6 +50,30 @@ body {
   padding: 24px;
 }
 
+/* Filter bar above the cards */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.filters input,
+.filters select {
+  padding: 6px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
 /* Metric cards sit side by side and wrap on small screens */
 .card-row {
   display: flex;
@@ -76,4 +100,24 @@ body {
   margin: 8px 0 0;
   font-size: 28px;
   font-weight: bold;
+}
+
+/* Charts: two per row on wide screens, one per row on small screens */
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.chart-card {
+  padding: 16px;
+  background-color: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.chart-title {
+  margin: 0 0 12px;
+  font-size: 16px;
 }
