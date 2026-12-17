@@ -65,10 +65,11 @@ const options: ChartOptions<'line'> = {
 type LineChartProps = {
   data: ChartData // the days inside the chosen date range
   allDays: ChartData // every day we have, used for the 7-day average
+  withTitle?: boolean // false when the page shows the title somewhere else (the report layout)
 }
 
 // Daily revenue (thin grey line) with its 7-day average (thick gradient line) on top.
-function LineChart({ data, allDays }: LineChartProps) {
+function LineChart({ data, allDays, withTitle = true }: LineChartProps) {
   const average = sevenDayAverage(allDays, data.labels)
   const title = dailyRevenueHeadline(data, average)
 
@@ -108,30 +109,48 @@ function LineChart({ data, allDays }: LineChartProps) {
       ? formatRange(data.labels[0], data.labels[data.labels.length - 1])
       : 'the chosen dates'
 
+  const legend = (
+    <div className="legend">
+      <span className="legend-item">
+        <span className="legend-swatch swatch-average" />
+        7-day average
+      </span>
+      <span className="legend-item">
+        <span className="legend-swatch swatch-daily" />
+        Each day
+      </span>
+    </div>
+  )
+
+  const chart = (
+    <div className="chart-canvas line">
+      <Line
+        data={chartData}
+        options={options}
+        plugins={[tint]}
+        role="img"
+        aria-label={'Daily revenue from ' + range + ', with a 7-day average. ' + title + '.'}
+      />
+    </div>
+  )
+
+  // Without a title: just the colour key and the chart.
+  if (!withTitle) {
+    return (
+      <div>
+        {legend}
+        {chart}
+      </div>
+    )
+  }
+
   return (
     <section className="chart-section">
       <div className="chart-header">
         <h2 className="section-title">{title}</h2>
-        <div className="legend">
-          <span className="legend-item">
-            <span className="legend-swatch swatch-average" />
-            7-day average
-          </span>
-          <span className="legend-item">
-            <span className="legend-swatch swatch-daily" />
-            Each day
-          </span>
-        </div>
+        {legend}
       </div>
-      <div className="chart-canvas line">
-        <Line
-          data={chartData}
-          options={options}
-          plugins={[tint]}
-          role="img"
-          aria-label={'Daily revenue from ' + range + ', with a 7-day average. ' + title + '.'}
-        />
-      </div>
+      {chart}
     </section>
   )
 }
