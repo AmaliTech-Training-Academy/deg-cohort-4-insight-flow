@@ -35,15 +35,15 @@ RAW_SQL = Path(__file__).parent / "fixtures" / "raw_staging.sql"
 RAW_FROM_CLEAN = {
     "raw_pos_sales": ("clean_pos_sales", "pos_csv",
                       ("sale_id, sale_date, product_code, region_code, customer_id, quantity, "
-                      "unit_price")),
+                       "unit_price")),
     "raw_online_orders": ("clean_online_orders", "orders_api",
                           ("order_id, order_date, product_code, region_code, customer_id, "
-                          "quantity, unit_price, order_status")),
+                           "quantity, unit_price, order_status")),
     "raw_inventory": ("clean_inventory", "inventory_db",
                       "snapshot_date, product_code, region_code, stock_on_hand, unit_cost"),
     "raw_feedback": ("clean_feedback", "feedback_csv",
                      ("feedback_id, feedback_date, customer_id, product_code, rating, channel, "
-                     "comment")),
+                      "comment")),
 }
 
 REJECTED_SALE = """
@@ -75,6 +75,9 @@ def staging(databases):  # noqa: F811 - the fixture imported above
         for statement in REJECTED_SALE.split(";"):
             if statement.strip():
                 conn.execute(text(statement), {"run": RUN_1})
+        # The backend validated the run and queued it: the worker only takes 'validated'.
+        conn.execute(text("UPDATE staging.pipeline_runs SET status = 'validated' "
+                          "WHERE run_id = :run"), {"run": RUN_1})
     empty_warehouse()
     yield
     empty_warehouse()

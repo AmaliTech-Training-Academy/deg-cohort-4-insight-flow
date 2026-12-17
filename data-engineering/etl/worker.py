@@ -35,12 +35,6 @@ MAX_ERROR_LENGTH = 1000
 QUEUE_WAIT_SECONDS = 5  # BRPOP timeout, so a stop request is noticed within 5 s
 SWEEP_SECONDS = 300  # how often to look for 'validated' runs that never reached the queue
 
-# error_message is shown to admins (GET /api/ingestion/runs). Only these errors carry our
-# own, safe messages (unknown codes, reconciliation mismatches, a missing step); any other
-# error (e.g. a database error with SQL or a hostname) is stored as GENERIC_ERROR.
-SAFE_ERRORS = (ValueError, NotImplementedError)
-GENERIC_ERROR = "Warehouse load failed; the worker log has the details"
-
 
 def _not_available(name: str, owner: str):
     """Stand-in for a step that is not written yet: the run fails with a clear message."""
@@ -53,9 +47,19 @@ def _not_available(name: str, owner: str):
 
 # Prince's reconciliation step (validate_run runs in the backend, not here).
 try:
-    from quality import reconcile_run  # data-engineering/quality (Prince)
+    from quality import ReconciliationError, reconcile_run  # data-engineering/quality (Prince)
 except ImportError:
     reconcile_run = _not_available("reconcile_run", "Prince")
+
+
+    class ReconciliationError(Exception):
+        """Stand-in so SAFE_ERRORS below still works without the quality package."""
+
+# error_message is shown to admins (GET /api/ingestion/runs). Only these errors carry our
+# own, safe messages (unknown codes, reconciliation mismatches, a missing step); any other
+# error (e.g. a database error with SQL or a hostname) is stored as GENERIC_ERROR.
+SAFE_ERRORS = (ValueError, NotImplementedError, ReconciliationError)
+GENERIC_ERROR = "Warehouse load failed; the worker log has the details"
 
 # The worker only takes runs the backend has validated.
 READY_STATUS = "validated"
