@@ -31,6 +31,8 @@ function UploadBox({ onSessionExpired, onNotify, posOn, feedbackOn }: UploadBoxP
   const [kind, setKind] = useState<UploadKind>(savedKind())
   const [file, setFile] = useState<File | null>(null)
   const [uploading, setUploading] = useState(false)
+  // True once the chosen file was uploaded: its name stays, but it can't be sent again.
+  const [uploaded, setUploaded] = useState(false)
   // True while a file is being dragged over the drop area, to highlight it.
   const [dragging, setDragging] = useState(false)
   // Changing this number gives the file input a new key, so React replaces it with an
@@ -58,11 +60,13 @@ function UploadBox({ onSessionExpired, onNotify, posOn, feedbackOn }: UploadBoxP
       return
     }
     setFile(chosen)
+    setUploaded(false)
   }
 
   // Forget the chosen file, so another one can be picked.
   function removeFile() {
     setFile(null)
+    setUploaded(false)
     setInputKey(inputKey + 1)
   }
 
@@ -78,8 +82,8 @@ function UploadBox({ onSessionExpired, onNotify, posOn, feedbackOn }: UploadBoxP
         result.original_filename + ': ' + result.row_count + ' rows accepted. They will be imported in the next run.',
         'success',
       )
-      // Done with this file: empty the box so it can't be uploaded twice by mistake.
-      removeFile()
+      // Keep the name in the box, marked as uploaded, so people see what they sent.
+      setUploaded(true)
     } catch (err) {
       if (err instanceof SessionExpiredError) {
         onSessionExpired()
@@ -161,6 +165,7 @@ function UploadBox({ onSessionExpired, onNotify, posOn, feedbackOn }: UploadBoxP
           {file ? (
             <>
               <span className="dropzone-file">{file.name}</span>
+              {uploaded && <span className="uploaded-tag">Uploaded</span>}
               <button
                 type="button"
                 className="remove-file"
@@ -177,7 +182,7 @@ function UploadBox({ onSessionExpired, onNotify, posOn, feedbackOn }: UploadBoxP
         </div>
 
         <div>
-          <button type="submit" className="btn pill-primary" disabled={file === null || uploading || allOff}>
+          <button type="submit" className="btn pill-primary" disabled={file === null || uploading || uploaded || allOff}>
             {uploading ? 'Uploading…' : 'Upload'}
           </button>
         </div>

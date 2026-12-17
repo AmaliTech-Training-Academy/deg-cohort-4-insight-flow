@@ -1035,6 +1035,13 @@ a {
 }
 
 /* Small text button next to the chosen file name. */
+/* Small green tag next to a file that was uploaded. */
+.uploaded-tag {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--success);
+}
+
 .remove-file {
   padding: 0;
   font: inherit;
