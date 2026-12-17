@@ -3,6 +3,7 @@ import UploadBox from '../components/UploadBox'
 import RunPanel from '../components/RunPanel'
 import RunHistory from '../components/RunHistory'
 import Toast from '../components/Toast'
+import SourceAddressForm from '../components/SourceAddressForm'
 import type { ToastKind } from '../components/Toast'
 import { listSources, setSourceEnabled, SessionExpiredError } from '../api'
 import type { Source } from '../api'
@@ -39,6 +40,9 @@ function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
 
   // The source whose switch is being saved right now, so its switch waits. '' = none.
   const [switching, setSwitching] = useState('')
+
+  // The source whose address form is open, e.g. 'inventory_db'. '' = no form.
+  const [editing, setEditing] = useState('')
 
   // Goes up by 1 each time a run finishes; the history reloads when it changes.
   const [historyVersion, setHistoryVersion] = useState(0)
@@ -98,6 +102,16 @@ function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
     return server.configured ? 'ready' : 'setup'
   }
 
+  // Put the backend's updated source in place of the old one, so only its row changes.
+  // Object.assign copies the old list into a new {}: React needs a new object to see the change.
+  function replaceSource(updated: Source) {
+    setFromServer((current) => {
+      const next: Record<string, Source> = Object.assign({}, current)
+      next[updated.name] = updated
+      return next
+    })
+  }
+
   // Flip a source on or off. The backend answers with the updated source,
   // so only that row changes.
   async function toggleSource(key: string, name: string) {
@@ -108,14 +122,7 @@ function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
     const turnOn = !server.enabled
     setSwitching(key)
     try {
-      const updated = await setSourceEnabled(key, turnOn)
-      // A copy of the old list (Object.assign copies it into a new {}),
-      // with this one source replaced. React needs a new object to see the change.
-      setFromServer((current) => {
-        const next: Record<string, Source> = Object.assign({}, current)
-        next[key] = updated
-        return next
-      })
+      replaceSource(await setSourceEnabled(key, turnOn))
       if (turnOn) {
         notify(name + ' is on. The next run will read it.', 'success')
       } else {
@@ -172,7 +179,19 @@ function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
                       <th scope="row" className={muted}>
                         {source.name}
                       </th>
-                      <td className={muted}>{source.how}</td>
+                      <td className={muted}>
+                        {source.how}
+                        {/* An address an admin set here (never a secret). */}
+                        {fromServer[source.key] !== undefined && fromServer[source.key].address !== null && (
+                          <span className="source-changed">Address set here: {fromServer[source.key].address}</span>
+                        )}
+                        {/* Only if this server allows changing the address. */}
+                        {fromServer[source.key] !== undefined && fromServer[source.key].address_editable && (
+                          <button type="button" className="text-link source-address-link" onClick={() => setEditing(source.key)}>
+                            Change address
+                          </button>
+                        )}
+                      </td>
                       <td>
                         {/* A dot plus words, so the status never depends on colour alone. */}
                         <span className={'status status-' + status}>
@@ -206,6 +225,19 @@ function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
               </tbody>
             </table>
           </div>
+
+          {/* The address form, under the table, for the source being edited. */}
+          {editing !== '' && fromServer[editing] !== undefined && (
+            <SourceAddressForm
+              key={editing}
+              source={fromServer[editing]}
+              name={editing === 'orders_api' ? 'Online orders' : 'Inventory'}
+              onSaved={replaceSource}
+              onClose={() => setEditing('')}
+              onNotify={notify}
+              onSessionExpired={onSessionExpired}
+            />
+          )}
         </section>
 
         <div className="imports-pair">
