@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { startRun, getRun, listRuns, closeRun, SessionExpiredError } from '../api'
+import { startRun, getRun, listRuns, closeRun, RunAlreadyFinishedError, SessionExpiredError } from '../api'
 import type { PipelineRun } from '../api'
 import { formatDayTime, formatTime, isSameDay } from '../format'
 import { recall, remember } from '../remember'
@@ -102,6 +102,9 @@ function RunPanel({ onSessionExpired, onRunFinished, onNotify }: RunPanelProps) 
   const [waiting, setWaiting] = useState(false)
   // The timer that will really start the run, kept so Close run can cancel it.
   const startTimer = useRef<number | null>(null)
+  // The id of the run whose end was already shown (finished or closed), so each run
+  // gets one end message, even when a status check and Close run cross each other.
+  const endedRunId = useRef('')
 
   const isActive = run !== null && ACTIVE_STATUSES.includes(run.status)
 
@@ -143,10 +146,15 @@ function RunPanel({ onSessionExpired, onRunFinished, onNotify }: RunPanelProps) 
     const timer = setTimeout(() => {
       getRun(run.run_id)
         .then((updated) => {
+          // Its end was already shown (for example it was just closed): ignore this late answer.
+          if (endedRunId.current === updated.run_id) {
+            return
+          }
           setRun(updated)
           setPolls(polls + 1)
           // The run just finished: tell the page (so the history reloads) and pop up a message.
           if (!ACTIVE_STATUSES.includes(updated.status)) {
+            endedRunId.current = updated.run_id
             onRunFinished()
             const message = endMessage(updated)
             onNotify(message.text, message.kind)
@@ -202,6 +210,7 @@ function RunPanel({ onSessionExpired, onRunFinished, onNotify }: RunPanelProps) 
       showRun(fresh)
       // A very quick run can be over before the first status check.
       if (!ACTIVE_STATUSES.includes(fresh.status)) {
+        endedRunId.current = fresh.run_id
         onRunFinished()
         const message = endMessage(fresh)
         onNotify(message.text, message.kind)
@@ -230,11 +239,15 @@ function RunPanel({ onSessionExpired, onRunFinished, onNotify }: RunPanelProps) 
     setClosing(true)
     try {
       setRun(await closeRun(run.run_id))
+      endedRunId.current = run.run_id
       onRunFinished()
       onNotify('Run closed. You can start a new one.', 'error')
     } catch (err) {
       if (err instanceof SessionExpiredError) {
         onSessionExpired()
+      } else if (err instanceof RunAlreadyFinishedError) {
+        // It finished while the "Close this run?" box was open. Say nothing here:
+        // the status check shows how it really ended (one message, not two).
       } else {
         onNotify(err instanceof Error ? err.message : 'Could not close the run.', 'error')
       }

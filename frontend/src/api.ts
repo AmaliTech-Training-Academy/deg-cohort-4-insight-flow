@@ -251,8 +251,14 @@ export async function getRun(runId: string): Promise<PipelineRun> {
 }
 
 // Stops a stuck run: the backend marks it "failed" so a new run can start.
+// Thrown when Close run comes too late: the run finished before the server got the request.
+export class RunAlreadyFinishedError extends Error {}
+
 export async function closeRun(runId: string): Promise<PipelineRun> {
   const response = await authorizedFetch('/api/ingestion/runs/' + runId + '/fail', 'POST')
+  if (response.status === 409) {
+    throw new RunAlreadyFinishedError(await readErrorMessage(response, 'The run has already finished.'))
+  }
   if (!response.ok) {
     throw new Error(await readErrorMessage(response, 'Could not close the run.'))
   }
