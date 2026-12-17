@@ -13,16 +13,53 @@ import {
   LAST_DAY,
 } from '../fakeData'
 import { filterByDateRange, filterByRegion } from '../filterData'
+import { recall, remember } from '../remember'
 import { money } from '../format'
 import { ratingChangeText, summarySentence } from '../insights'
+
+// A saved date, used only if it is inside the data we have (YYYY-MM-DD text
+// compares in date order). Otherwise the default.
+function savedDate(key: string, fallback: string): string {
+  const saved = recall(key, fallback)
+  if (saved < FIRST_DAY || saved > LAST_DAY) {
+    return fallback
+  }
+  return saved
+}
+
+// The saved region, used only if it is one of the tabs. Otherwise "All".
+function savedRegion(): string {
+  const saved = recall('overview_region', 'All')
+  if (saved === 'Ghana' || saved === 'Rwanda') {
+    return saved
+  }
+  return 'All'
+}
 
 function OverviewPage() {
   const summary = fakeSummary
 
-  // The filter values the user has picked. Each one starts with a default.
-  const [startDate, setStartDate] = useState(FIRST_DAY)
-  const [endDate, setEndDate] = useState(LAST_DAY)
-  const [region, setRegion] = useState('All')
+  // The filter values the user has picked. Each one starts from what was
+  // picked before the last refresh, or from the default.
+  const [startDate, setStartDate] = useState(savedDate('overview_start', FIRST_DAY))
+  const [endDate, setEndDate] = useState(savedDate('overview_end', LAST_DAY))
+  const [region, setRegion] = useState(savedRegion())
+
+  // Each change is shown and also saved for the next refresh.
+  function changeStartDate(value: string) {
+    setStartDate(value)
+    remember('overview_start', value)
+  }
+
+  function changeEndDate(value: string) {
+    setEndDate(value)
+    remember('overview_end', value)
+  }
+
+  function changeRegion(value: string) {
+    setRegion(value)
+    remember('overview_region', value)
+  }
 
   // Recalculated every time a filter changes.
   const dailyRevenue = filterByDateRange(fakeDailyRevenue, startDate, endDate)
@@ -47,9 +84,9 @@ function OverviewPage() {
           region={region}
           firstDay={FIRST_DAY}
           lastDay={LAST_DAY}
-          onStartDateChange={setStartDate}
-          onEndDateChange={setEndDate}
-          onRegionChange={setRegion}
+          onStartDateChange={changeStartDate}
+          onEndDateChange={changeEndDate}
+          onRegionChange={changeRegion}
         />
 
         {/* The headline numbers, said as a sentence first. */}
