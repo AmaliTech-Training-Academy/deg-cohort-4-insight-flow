@@ -6,6 +6,7 @@ The backend validates a run, sets it to 'validated' and queues it. The worker mu
     - leave a finished run ('reconciled' / 'failed') exactly as it is
     - end the run 'failed' (never crash) when a step raises, with a safe message
     - never overwrite a run an admin closed while a step was running
+    - find and process 'validated' runs that never reached it (the recovery sweep)
 These tests call process_run directly (no Redis needed). Fixture runs: 1111 starts
 'ingested', 2222 is 'reconciled'.
 """
@@ -15,7 +16,8 @@ from sqlalchemy.exc import OperationalError
 
 from etl.db import staging_engine
 from etl.pipeline import run_pipeline
-from etl.worker import process_run
+from etl import worker
+from etl.worker import process_run, sweep_stuck_runs
 from tests.etl.conftest import RUN_1, RUN_2, warehouse_value
 
 pytestmark = pytest.mark.etl
@@ -135,3 +137,40 @@ def test_etl14_a_database_error_is_stored_as_a_generic_message(fresh):
     status, finished, error = run_row(RUN_1)
     assert (status, finished) == ("failed", True)
     assert error == "Warehouse load failed; the worker log has the details"  # no SQL, no host
+
+
+def test_etl15_the_sweep_processes_a_validated_run_that_was_never_queued(fresh):
+    set_run_status(RUN_1, "validated")  # validated, but its id never reached the worker
+
+    assert sweep_stuck_runs(STEPS_OK) == 1
+
+    assert run_row(RUN_1) == ("reconciled", True, None)
+    assert warehouse_value("SELECT COUNT(*) FROM fact_sales") == 7
+
+
+def test_etl16_the_sweep_leaves_runs_that_are_not_validated_alone(fresh):
+    before = (run_row(RUN_1), run_row(RUN_2))  # 'ingested' and 'reconciled'
+
+    assert sweep_stuck_runs(STEPS_OK) == 0
+
+    assert (run_row(RUN_1), run_row(RUN_2)) == before
+    assert warehouse_value("SELECT COUNT(*) FROM fact_sales") == 0
+
+
+def test_etl17_the_sweep_survives_staging_being_down(fresh, monkeypatch):
+    def staging_down() -> list[str]:
+        raise OperationalError("SELECT run_id ...", {}, Exception("connection refused"))
+
+    monkeypatch.setattr(worker, "find_stuck_runs", staging_down)
+
+    assert sweep_stuck_runs(STEPS_OK) == 0  # logged, not raised: the worker keeps running
+
+
+def test_etl18_a_swept_run_whose_id_comes_out_of_the_queue_later_is_skipped(fresh):
+    set_run_status(RUN_1, "validated")
+    sweep_stuck_runs(STEPS_OK)
+
+    assert process_run(RUN_1, STEPS_OK) is False  # the late queue message: already done
+
+    assert run_row(RUN_1) == ("reconciled", True, None)
+    assert warehouse_value("SELECT COUNT(*) FROM fact_sales") == 7
