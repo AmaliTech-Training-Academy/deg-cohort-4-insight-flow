@@ -264,11 +264,24 @@ export async function listRuns(limit = 50, offset = 0): Promise<PipelineRun[]> {
 
 // One data source, and whether the server has a setting for it.
 export type Source = {
-  name: string
+  name: string // "pos_csv", "feedback_csv", "orders_api" or "inventory_db"
   type: string
   description: string
   configured: boolean
   pending_uploads: number | null
+  enabled: boolean // the admin's on/off switch: runs skip a source that is off (US-04)
+  address: string | null // an address an admin set here; null = the server's own setting
+  address_editable: boolean // true only if this server allows changing the address
+  updated_by: string | null // email of the admin who last changed it
+  updated_at: string | null // when they did
+}
+
+// The inventory database address an admin can set. No password: it stays on the server.
+export type InventoryAddress = {
+  host: string
+  port: number
+  database: string
+  user: string
 }
 
 // The four data sources the next run reads.
@@ -276,6 +289,49 @@ export async function listSources(): Promise<Source[]> {
   const response = await authorizedFetch('/api/ingestion/sources', 'GET')
   if (!response.ok) {
     throw new Error('Could not load the sources.')
+  }
+  return await response.json()
+}
+
+// The four functions below each answer with the updated source,
+// so the page can refresh just that row. A 400 comes with a message
+// that is safe to show as is (for example why an address was refused).
+
+// Turn a source on or off.
+export async function setSourceEnabled(name: string, enabled: boolean): Promise<Source> {
+  const body = JSON.stringify({ enabled: enabled })
+  const response = await authorizedFetch('/api/ingestion/sources/' + name, 'PATCH', body, 'application/json')
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response, 'Could not change the source.'))
+  }
+  return await response.json()
+}
+
+// Point the online orders feed at another https address.
+export async function setOrdersAddress(url: string): Promise<Source> {
+  const body = JSON.stringify({ url: url })
+  const response = await authorizedFetch('/api/ingestion/sources/orders_api/address', 'PUT', body, 'application/json')
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response, 'Could not save the address.'))
+  }
+  return await response.json()
+}
+
+// Point the inventory source at another database.
+export async function setInventoryAddress(address: InventoryAddress): Promise<Source> {
+  const body = JSON.stringify(address)
+  const response = await authorizedFetch('/api/ingestion/sources/inventory_db/address', 'PUT', body, 'application/json')
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response, 'Could not save the address.'))
+  }
+  return await response.json()
+}
+
+// Forget the address set here and use the server's own setting again.
+export async function clearSourceAddress(name: string): Promise<Source> {
+  const response = await authorizedFetch('/api/ingestion/sources/' + name + '/address', 'DELETE')
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response, 'Could not go back to the server settings.'))
   }
   return await response.json()
 }
