@@ -129,6 +129,14 @@ function OverviewPage({ onSessionExpired }: OverviewPageProps) {
     ratingTrend = 'down'
   }
 
+  // Feedback has no region, so the rating always covers every region.
+  let ratingNote: string | undefined
+  if (summary.satisfaction_change !== null) {
+    ratingNote = ratingChangeText(summary.satisfaction_change)
+  } else if (region !== 'All') {
+    ratingNote = 'All regions: feedback has no region'
+  }
+
   return (
     <div className="page page-overview">
       <div className="container">
@@ -156,7 +164,7 @@ function OverviewPage({ onSessionExpired }: OverviewPageProps) {
             title="Customer rating"
             value={summary.avg_satisfaction.toFixed(1)}
             unit="/ 5"
-            note={summary.satisfaction_change === null ? undefined : ratingChangeText(summary.satisfaction_change)}
+            note={ratingNote}
             trend={ratingTrend}
           />
           <MetricCard
