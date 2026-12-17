@@ -341,6 +341,16 @@ export async function getMetric(name: MetricName, filters: MetricFilters = {}): 
   return await response.json()
 }
 
+// The newest run, or null if there has never been one (for the failed-run banner).
+export async function getLatestRun(): Promise<PipelineRun | null> {
+  const response = await authorizedFetch('/api/ingestion/runs?limit=1', 'GET')
+  if (!response.ok) {
+    throw new Error('Could not load the latest run.')
+  }
+  const runs: PipelineRun[] = await response.json()
+  return runs.length > 0 ? runs[0] : null
+}
+
 // --- Logout ---
 
 // Tells the backend to end this session, then forgets the token.

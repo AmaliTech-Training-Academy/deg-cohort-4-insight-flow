@@ -1434,3 +1434,35 @@ a {
     animation: none;
   }
 }
+
+/* --- Failed run banner (admins, every page) ------------------------------ */
+
+.failed-banner-wrap {
+  position: relative;
+  z-index: 1;
+  margin-top: 16px;
+}
+
+.failed-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid rgba(180, 35, 24, 0.3);
+  border-left: 4px solid var(--error);
+  border-radius: 10px;
+  background: #fef3f2;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.failed-banner strong {
+  color: var(--error);
+}
+
+.failed-banner-actions {
+  display: flex;
+  gap: 8px;
+}
