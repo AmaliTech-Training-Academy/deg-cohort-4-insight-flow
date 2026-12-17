@@ -836,6 +836,12 @@ a {
   gap: 12px;
 }
 
+/* Close run and Run pipeline, side by side. */
+.run-actions {
+  display: flex;
+  gap: 8px;
+}
+
 .run-status {
   margin-top: 20px;
 }

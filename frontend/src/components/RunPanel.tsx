@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { startRun, getRun, SessionExpiredError } from '../api'
+import { startRun, getRun, listRuns, closeRun, SessionExpiredError } from '../api'
 import type { PipelineRun } from '../api'
 import { formatDayTime, formatTime, isSameDay } from '../format'
 
@@ -22,7 +22,7 @@ const STEPS = [
 // Plain-English sentence for each status.
 const STATUS_TEXT: Record<string, string> = {
   running: 'Reading the uploaded files…',
-  ingested: 'Raw data stored. Checking it now…',
+  ingested: 'Raw data stored. Waiting for the cleaning step…',
   validated: 'Data checked and cleaned. Loading it now…',
   loaded: 'Loaded into the warehouse. Checking totals…',
   reconciled: 'Done: the data is in the warehouse and totals match.',
@@ -49,9 +49,27 @@ function RunPanel({ onSessionExpired }: RunPanelProps) {
   const [run, setRun] = useState<PipelineRun | null>(null)
   const [polls, setPolls] = useState(0)
   const [starting, setStarting] = useState(false)
+  const [closing, setClosing] = useState(false)
   const [error, setError] = useState('')
 
   const isActive = run !== null && ACTIVE_STATUSES.includes(run.status)
+
+  // When the page opens, show the latest run if it is still active,
+  // so a run left running from before can be followed or closed.
+  useEffect(() => {
+    listRuns()
+      .then((runs) => {
+        if (runs.length > 0 && ACTIVE_STATUSES.includes(runs[0].status)) {
+          setRun(runs[0])
+        }
+      })
+      .catch((err) => {
+        if (err instanceof SessionExpiredError) {
+          onSessionExpired()
+        }
+        // Other errors: just show nothing; the Run pipeline button still works.
+      })
+  }, [onSessionExpired])
 
   // While the run is active, ask for its status again after 3 seconds.
   // Each answer updates `run`, which runs this effect again: a simple polling loop.
@@ -96,6 +114,30 @@ function RunPanel({ onSessionExpired }: RunPanelProps) {
     }
   }
 
+  // Stop a stuck run so a new one can start. Asks first, because it can't be undone.
+  async function handleClose() {
+    if (run === null) {
+      return
+    }
+    const sure = window.confirm('Close this run? It will be marked as failed so you can start a new one.')
+    if (!sure) {
+      return
+    }
+    setError('')
+    setClosing(true)
+    try {
+      setRun(await closeRun(run.run_id))
+    } catch (err) {
+      if (err instanceof SessionExpiredError) {
+        onSessionExpired()
+      } else {
+        setError(err instanceof Error ? err.message : 'Could not close the run.')
+      }
+    } finally {
+      setClosing(false)
+    }
+  }
+
   // How many of the five steps the run has reached (0 when failed or unknown).
   const reached = run ? STEPS.findIndex((step) => step.status === run.status) + 1 : 0
 
@@ -103,14 +145,21 @@ function RunPanel({ onSessionExpired }: RunPanelProps) {
     <section>
       <div className="run-header">
         <h2 className="section-title">Run the pipeline</h2>
-        <button
-          type="button"
-          className="btn pill-primary"
-          onClick={handleStart}
-          disabled={starting || isActive}
-        >
-          {starting ? 'Starting…' : 'Run pipeline'}
-        </button>
+        <div className="run-actions">
+          {isActive && (
+            <button type="button" className="btn pill-secondary" onClick={handleClose} disabled={closing}>
+              {closing ? 'Closing…' : 'Close run'}
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn pill-primary"
+            onClick={handleStart}
+            disabled={starting || isActive}
+          >
+            {starting ? 'Starting…' : 'Run pipeline'}
+          </button>
+        </div>
       </div>
       <p className="section-intro">
         A run imports every file uploaded since the last run, plus the online orders feed.
