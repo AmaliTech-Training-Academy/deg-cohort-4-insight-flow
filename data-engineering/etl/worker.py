@@ -1,11 +1,12 @@
 """ETL worker: waits for run ids on a Redis queue and runs the data steps for each run.
 
-Agreed hand-off (option B):
-    backend : ingest_all -> status 'ingested' -> LPUSH insightflow:etl:runs <run_id>
-    worker  : BRPOP -> validate_run -> 'validated' -> run_pipeline -> 'loaded'
+Hand-off (option B, validation in the backend):
+    backend : ingest_all -> 'ingested' -> validate_run -> 'validated' -> LPUSH insightflow:etl:runs
+    worker  : BRPOP -> run is 'validated'? -> run_pipeline -> 'loaded'
                     -> reconcile_run -> 'reconciled'   (any error -> 'failed' + message)
-The worker writes only status, error_message and finished_at of staging.pipeline_runs.
-
+The worker writes only status, error_message and finished_at of staging.pipeline_runs, and
+each update only applies while the run still has the status the worker expects: a run an
+admin closes meanwhile keeps the admin's status and message.
 Run it: python -m etl.worker   (stop with Ctrl+C; in Docker, `docker stop` lets the
 current run finish first).
 """
@@ -15,7 +16,7 @@ import time
 import uuid
 
 import redis
-from sqlalchemy import text
+from sqlalchemy import bindparam, text
 
 from etl import config
 from etl.db import staging_engine
@@ -28,31 +29,61 @@ _FINAL_SQL = ", ".join(f"'{status}'" for status in FINAL_STATUSES)  # 'reconcile
 MAX_ERROR_LENGTH = 1000
 QUEUE_WAIT_SECONDS = 5  # BRPOP timeout, so a stop request is noticed within 5 s
 
+# error_message is shown to admins (GET /api/ingestion/runs). Only these errors carry our
+# own, safe messages (unknown codes, reconciliation mismatches, a missing step); any other
+# error (e.g. a database error with SQL or a hostname) is stored as GENERIC_ERROR.
+SAFE_ERRORS = (ValueError, NotImplementedError)
+GENERIC_ERROR = "Warehouse load failed; the worker log has the details"
+
 
 def _not_available(name: str, owner: str):
     """Stand-in for a step that is not written yet: the run fails with a clear message."""
+
     def step(run_id: str) -> None:
         raise NotImplementedError(f"{name} is not available yet ({owner})")
+
     return step
 
 
-# Prince's steps: one import to update when his module path is confirmed.
+# Prince's reconciliation step (validate_run runs in the backend, not here).
 try:
-    from quality import reconcile_run, validate_run  # data-engineering/quality (Prince)
+    from quality import reconcile_run  # data-engineering/quality (Prince)
 except ImportError:
-    validate_run = _not_available("validate_run", "Prince")
     reconcile_run = _not_available("reconcile_run", "Prince")
+
+# The worker only takes runs the backend has validated.
+READY_STATUS = "validated"
 
 # The steps of one run, in order: (status to set after the step, the step itself).
 STEPS = (
-    ("validated", validate_run),
     ("loaded", run_pipeline),
     ("reconciled", reconcile_run),
 )
 
+# The active statuses the worker owns: only these may become 'failed' by the worker.
+WORKER_STATUSES = (READY_STATUS, "loaded")
 
-def set_status(run_id: str, status: str, error_message: str | None = None) -> None:
-    """Update one run in staging.pipeline_runs (status, error_message, finished_at only)."""
+
+def get_status(run_id: str) -> str:
+    """Read one run's status from staging.pipeline_runs (LookupError if it is not there)."""
+    with staging_engine().connect() as conn:
+        status = conn.execute(
+            text(f"SELECT status FROM {config.STAGING_SCHEMA}.pipeline_runs "
+                 "WHERE run_id = :run_id"),
+            {"run_id": run_id},
+        ).scalar_one_or_none()
+    if status is None:
+        raise LookupError(f"run {run_id} not found in {config.STAGING_SCHEMA}.pipeline_runs")
+    return status
+
+
+def set_status(run_id: str, status: str, expected: tuple[str, ...],
+               error_message: str | None = None) -> bool:
+    """Set one run's status, but only while it is still one of `expected`.
+
+    Returns False (and changes nothing) if the status changed meanwhile, e.g. an admin
+    closed the run. Writes status, error_message and finished_at only.
+    """
     with staging_engine().begin() as conn:
         updated = conn.execute(
             text(f"""
@@ -61,14 +92,23 @@ def set_status(run_id: str, status: str, error_message: str | None = None) -> No
                     error_message = :error_message,
                     finished_at = CASE WHEN :status IN ({_FINAL_SQL}) THEN now()
                                        ELSE finished_at END
-                WHERE run_id = :run_id
+                WHERE run_id = :run_id AND status IN :expected
                 RETURNING run_id
-            """),
-            {"run_id": run_id, "status": status, "error_message": error_message},
+            """).bindparams(bindparam("expected", expanding=True)),
+            {"run_id": run_id, "status": status, "error_message": error_message,
+             "expected": list(expected)},
         ).first()
     if updated is None:
-        raise LookupError(f"run {run_id} not found in {config.STAGING_SCHEMA}.pipeline_runs")
+        return False
     logger.info("run %s: status %s", run_id, status)
+    return True
+
+
+def safe_message(error: Exception) -> str:
+    """The error text to store for admins: ours as it is, anything else generic."""
+    if isinstance(error, SAFE_ERRORS):
+        return f"{type(error).__name__}: {error}"[:MAX_ERROR_LENGTH]
+    return GENERIC_ERROR
 
 
 def process_run(run_id: str, steps=STEPS) -> bool:
@@ -85,14 +125,26 @@ def process_run(run_id: str, steps=STEPS) -> bool:
 
     logger.info("run %s: received", run_id)
     try:
+        current = get_status(run_id)
+        if current != READY_STATUS:  # not validated yet, or already finished/closed: not ours
+            logger.warning("run %s: status is %r, expected %r: skipped", run_id, current,
+                           READY_STATUS)
+            return False
+        previous = READY_STATUS
         for status, step in steps:
             step(run_id)
-            set_status(run_id, status)
+            if not set_status(run_id, status, expected=(previous,)):
+                logger.warning("run %s: status changed before it could become %r "
+                               "(closed by an admin?): left as it is", run_id, status)
+                return False
+            previous = status
     except Exception as error:  # noqa: BLE001 - any failure must end the run as 'failed'
         logger.exception("run %s: failed", run_id)
-        message = f"{type(error).__name__}: {error}"[:MAX_ERROR_LENGTH]
         try:
-            set_status(run_id, "failed", message)
+            # Only a run the worker still owns: never replace an admin's close.
+            if not set_status(run_id, "failed", expected=WORKER_STATUSES,
+                              error_message=safe_message(error)):
+                logger.warning("run %s: already closed, its status was kept", run_id)
         except Exception:  # noqa: BLE001 - e.g. staging down: log it and keep the worker alive
             logger.exception("run %s: could not record the failure", run_id)
         return False
