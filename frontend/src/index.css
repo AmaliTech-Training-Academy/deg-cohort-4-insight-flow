@@ -1009,8 +1009,14 @@ a {
   color: var(--muted);
 }
 
-.status-off {
+.status-off,
+.status-checking {
   color: var(--muted);
+}
+
+/* While the server is being asked: a faint dot, no colour meaning yet. */
+.status-checking .status-dot {
+  background: #d5dbe3;
 }
 
 .status-off .status-dot {
