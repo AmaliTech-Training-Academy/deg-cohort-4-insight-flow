@@ -95,7 +95,7 @@ INSERT INTO staging.clean_inventory (run_id, source_record_id, snapshot_date, pr
 @pytest.fixture(scope="module")
 def engines():
     """Both local databases, or skip. Refuses anything that is not a local test database."""
-    wh_url = os.getenv("WAREHOUSE_DATABASE_URL") or os.getenv("WAREHOUSE_URL")  # CI uses WAREHOUSE_URL
+    wh_url = os.getenv("WAREHOUSE_URL") or os.getenv("WAREHOUSE_DATABASE_URL")  # WAREHOUSE_URL first: in CI, .env also sets WAREHOUSE_DATABASE_URL (the Docker-internal address)
     st_url = os.getenv("STAGING_DATABASE_URL")
     if not (wh_url and st_url):
         pytest.skip("WAREHOUSE_DATABASE_URL and STAGING_DATABASE_URL must both be set")

@@ -8,7 +8,7 @@ from tests.backend.conftest import (  # noqa: F401
     admin_headers, client, ingestion_api, user_headers,
 )
 
-WAREHOUSE_DATABASE_URL = os.getenv("WAREHOUSE_DATABASE_URL") or os.getenv("WAREHOUSE_URL")  # CI uses WAREHOUSE_URL
+WAREHOUSE_DATABASE_URL = os.getenv("WAREHOUSE_URL") or os.getenv("WAREHOUSE_DATABASE_URL")  # WAREHOUSE_URL first: in CI, .env also sets WAREHOUSE_DATABASE_URL (the Docker-internal address)
 
 
 @pytest.fixture(scope="session")
