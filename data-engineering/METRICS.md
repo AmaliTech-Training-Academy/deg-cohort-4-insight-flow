@@ -68,6 +68,19 @@ One row per region (sorted by revenue, highest first):
 - `level=country` groups the same fields by country instead of region (Ghana vs Rwanda). Shares again add up to exactly 100.0.
 - `monthly`: revenue per calendar month (`YYYY-MM`) per region or country = Σ quantity × unit_price for that month. Months with no sales show 0.
 
+## Testing on Prince's shared dataset (before the pipeline runs)
+`sample_loader.load_from_generator()` reads `data-generator/` (POS CSV, orders JSON, feedback CSV, inventory SQL seed),
+applies the data quality rules from `data-generator/README.md` and returns clean data in the same shape as the warehouse.
+`tests/test_sample_loader.py` checks it against Prince's answer keys: the same 35 rejected rows (same rules) and the
+manifest totals (514 sales, 61,250.50 USD, 1,286 units, 214 feedback with average 3.88, 206 inventory snapshots).
+
+```python
+from sample_loader import load_from_generator
+import business_metrics as bm
+sales, feedback, inventory = load_from_generator()
+bm.daily_revenue(sales, start_date="2026-09-15", end_date="2026-12-13")
+```
+
 ## Where the data comes from (warehouse)
 | Metric input | Warehouse source |
 |---|---|

@@ -5,7 +5,7 @@ Builds one self-contained HTML report (charts embedded, opens in any browser,
 can be emailed or printed to PDF) plus a JSON file with the same numbers.
 
 Usage
-    python report_generator.py                         # sample CSVs, all dates
+    python report_generator.py                         # Prince's sample data (data-generator/)
     python report_generator.py --source warehouse      # read the warehouse
     python report_generator.py --source warehouse --start 2026-11-01 --end 2026-11-30
     python report_generator.py --region Rwanda-Kigali
@@ -243,21 +243,25 @@ def render_html(metrics, title, period_text, source, generated_at, run_id=None, 
     return "".join(parts)
 
 
-def generate_report(source="csv", start_date=None, end_date=None, region=None,
+def generate_report(source="generator", start_date=None, end_date=None, region=None,
                     output_dir="reports", run_id=None, data=None, engine=None) -> dict:
     """Generate the HTML + JSON report and return their paths and the summary.
 
-    source: "csv" (sample files) or "warehouse".
+    source: "generator" (Prince's data-generator/ files, cleaned by sample_loader),
+            "warehouse", or "csv" (old starter sample_sales.csv / sample_feedback.csv).
     data:   optional (sales, feedback, inventory) tuple - skips loading (used by tests).
     """
     if data is not None:
         sales, feedback, inventory = data
     elif source == "warehouse":
         sales, feedback, inventory = bm.load_from_warehouse(engine)
+    elif source == "generator":
+        from sample_loader import load_from_generator
+        sales, feedback, inventory = load_from_generator()
     elif source == "csv":
         sales, feedback, inventory = bm.load_from_csv()
     else:
-        raise ValueError("source must be 'csv' or 'warehouse'")
+        raise ValueError("source must be 'generator', 'warehouse' or 'csv'")
 
     metrics = build_metrics(sales, feedback, inventory, start_date, end_date, region)
     labels = metrics["daily_revenue"]["labels"]
@@ -287,7 +291,7 @@ def generate_report(source="csv", start_date=None, end_date=None, region=None,
 
 def main():
     p = argparse.ArgumentParser(description="Generate the InsightFlow business report.")
-    p.add_argument("--source", choices=["csv", "warehouse"], default="csv")
+    p.add_argument("--source", choices=["generator", "warehouse", "csv"], default="generator")
     p.add_argument("--start", dest="start_date")
     p.add_argument("--end", dest="end_date")
     p.add_argument("--region")
