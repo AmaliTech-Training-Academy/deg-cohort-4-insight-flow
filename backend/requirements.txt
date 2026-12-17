@@ -11,3 +11,5 @@ email-validator==2.4.0
 limits==5.8.0
 httpx==0.29.0
 redis==8.2.1
+pandas==2.3.3
+numpy==2.4.6

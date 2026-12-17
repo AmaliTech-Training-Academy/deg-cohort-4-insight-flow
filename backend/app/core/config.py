@@ -39,6 +39,13 @@ class Settings(BaseSettings):
     # Redis, where finished ingestions are queued for the ETL worker (LPUSH of the
     # run id). Empty = runs are not queued: they stay "ingested" until queued by hand.
     redis_url: SecretStr | None = None
+    # Warehouse (star schema) read by the /api/metrics endpoints. Any PostgreSQL URL:
+    # the backend always connects with its own psycopg 3 driver, read-only. A
+    # read-only database user is recommended. Empty = metrics answer 503.
+    warehouse_database_url: SecretStr | None = None
+    # Folder holding the analytics team's business_metrics.py. Empty = the repo's
+    # data-engineering/ folder next to backend/ (how it runs locally).
+    metrics_module_dir: Path | None = None
 
 
 MIN_PROD_SECRET_LENGTH = 32
