@@ -277,5 +277,7 @@ export async function logout(): Promise<void> {
       // Server unreachable: nothing more we can do, we still log out locally.
     }
   }
-  clearToken()
+  // Wipe everything this tab kept: the tokens and the remembered page choices
+  // (filters, file type, last upload, last run), so the next person starts fresh.
+  sessionStorage.clear()
 }

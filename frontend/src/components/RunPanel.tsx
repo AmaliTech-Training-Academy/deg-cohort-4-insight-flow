@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react'
 import { startRun, getRun, listRuns, closeRun, SessionExpiredError } from '../api'
 import type { PipelineRun } from '../api'
 import { formatDayTime, formatTime, isSameDay } from '../format'
+import { recall, remember } from '../remember'
+
+// Where the id of the run on screen is kept, so it survives a page refresh.
+const RUN_KEY = 'run_id'
 
 // Statuses that mean "still in progress".
 const ACTIVE_STATUSES = ['running', 'ingested', 'validated', 'loaded']
@@ -54,13 +58,25 @@ function RunPanel({ onSessionExpired }: RunPanelProps) {
 
   const isActive = run !== null && ACTIVE_STATUSES.includes(run.status)
 
-  // When the page opens, show the latest run if it is still active,
+  // Shows a run and saves its id, so a refresh brings the same run back.
+  function showRun(next: PipelineRun) {
+    setRun(next)
+    remember(RUN_KEY, next.run_id)
+  }
+
+  // When the page opens, show the run that was on screen before the refresh.
+  // If there is none, show the latest run if it is still active,
   // so a run left running from before can be followed or closed.
   useEffect(() => {
+    const savedId = recall(RUN_KEY, '')
     listRuns()
       .then((runs) => {
-        if (runs.length > 0 && ACTIVE_STATUSES.includes(runs[0].status)) {
+        const saved = runs.find((r) => r.run_id === savedId)
+        if (saved) {
+          setRun(saved)
+        } else if (runs.length > 0 && ACTIVE_STATUSES.includes(runs[0].status)) {
           setRun(runs[0])
+          remember(RUN_KEY, runs[0].run_id)
         }
       })
       .catch((err) => {
@@ -102,7 +118,7 @@ function RunPanel({ onSessionExpired }: RunPanelProps) {
     try {
       const started = await startRun()
       setPolls(0)
-      setRun(await getRun(started.run_id))
+      showRun(await getRun(started.run_id))
     } catch (err) {
       if (err instanceof SessionExpiredError) {
         onSessionExpired()
