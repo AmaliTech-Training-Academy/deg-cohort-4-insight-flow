@@ -1,17 +1,13 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Filters from '../components/Filters'
 import MetricCard from '../components/MetricCard'
 import LineChart from '../components/LineChart'
 import BarChart from '../components/BarChart'
 import GroupedBarChart from '../components/GroupedBarChart'
-import {
-  fakeSummary,
-  fakeDailyRevenue,
-  fakeTopProducts,
-  fakeMonthlyRevenueByRegion,
-  FIRST_DAY,
-  LAST_DAY,
-} from '../fakeData'
+import { FIRST_DAY, LAST_DAY } from '../fakeData'
+import { SessionExpiredError } from '../api'
+import { loadOverviewData, SAMPLE_DATA } from '../overviewData'
+import type { OverviewData } from '../overviewData'
 import { filterByDateRange, filterByRegion } from '../filterData'
 import { recall, remember } from '../remember'
 import { money } from '../format'
@@ -36,8 +32,13 @@ function savedRegion(): string {
   return 'All'
 }
 
-function OverviewPage() {
-  const summary = fakeSummary
+type OverviewPageProps = {
+  onSessionExpired: () => void
+}
+
+function OverviewPage({ onSessionExpired }: OverviewPageProps) {
+  // The figures on the page. null while they are loading.
+  const [data, setData] = useState<OverviewData | null>(null)
 
   // The filter values the user has picked. Each one starts from what was
   // picked before the last refresh, or from the default.
@@ -61,15 +62,55 @@ function OverviewPage() {
     remember('overview_region', value)
   }
 
+  // Load the real figures once, when the page opens.
+  useEffect(() => {
+    loadOverviewData()
+      .then((real) => {
+        if (real === null) {
+          // The warehouse has no sales yet: show the sample instead of an empty page.
+          setData(SAMPLE_DATA)
+          return
+        }
+        setData(real)
+        // Make the date filter fit the real days (they differ from the sample's).
+        const first = real.dailyRevenue.labels[0]
+        const last = real.dailyRevenue.labels[real.dailyRevenue.labels.length - 1]
+        setStartDate((current) => (current === FIRST_DAY || current < first || current > last ? first : current))
+        setEndDate((current) => (current === LAST_DAY || current < first || current > last ? last : current))
+      })
+      .catch((err) => {
+        if (err instanceof SessionExpiredError) {
+          onSessionExpired()
+          return
+        }
+        // Backend down or metrics not ready: show the sample so the page still works.
+        setData(SAMPLE_DATA)
+      })
+  }, [onSessionExpired])
+
+  if (data === null) {
+    return (
+      <div className="page page-overview">
+        <div className="container">
+          <p className="notice">Loading the figures…</p>
+        </div>
+      </div>
+    )
+  }
+
+  const summary = data.summary
+  const firstDay = data.dailyRevenue.labels[0]
+  const lastDay = data.dailyRevenue.labels[data.dailyRevenue.labels.length - 1]
+
   // Recalculated every time a filter changes.
-  const dailyRevenue = filterByDateRange(fakeDailyRevenue, startDate, endDate)
-  const revenueByRegion = filterByRegion(fakeMonthlyRevenueByRegion, region)
+  const dailyRevenue = filterByDateRange(data.dailyRevenue, startDate, endDate)
+  const revenueByRegion = filterByRegion(data.revenueByRegion, region)
 
   // Blue note when the rating went up, orange when it went down.
   let ratingTrend: 'up' | 'down' | undefined
-  if (summary.satisfaction_change > 0) {
+  if (summary.satisfaction_change !== null && summary.satisfaction_change > 0) {
     ratingTrend = 'up'
-  } else if (summary.satisfaction_change < 0) {
+  } else if (summary.satisfaction_change !== null && summary.satisfaction_change < 0) {
     ratingTrend = 'down'
   }
 
@@ -82,8 +123,8 @@ function OverviewPage() {
           startDate={startDate}
           endDate={endDate}
           region={region}
-          firstDay={FIRST_DAY}
-          lastDay={LAST_DAY}
+          firstDay={firstDay}
+          lastDay={lastDay}
           onStartDateChange={changeStartDate}
           onEndDateChange={changeEndDate}
           onRegionChange={changeRegion}
@@ -100,24 +141,26 @@ function OverviewPage() {
             title="Customer rating"
             value={summary.avg_satisfaction.toFixed(1)}
             unit="/ 5"
-            note={ratingChangeText(summary.satisfaction_change)}
+            note={summary.satisfaction_change === null ? undefined : ratingChangeText(summary.satisfaction_change)}
             trend={ratingTrend}
           />
           <MetricCard
             title="Stock turnover"
-            value={summary.inventory_turnover.toFixed(1) + ' times'}
+            value={summary.inventory_turnover === null ? 'No data yet' : summary.inventory_turnover.toFixed(1) + ' times'}
             note="Stock sold through in the period"
           />
         </div>
 
-        <LineChart data={dailyRevenue} allDays={fakeDailyRevenue} />
+        <LineChart data={dailyRevenue} allDays={data.dailyRevenue} />
 
         <div className="chart-pair">
-          <BarChart data={fakeTopProducts} totalRevenue={summary.total_revenue} />
+          <BarChart data={data.topProducts} totalRevenue={summary.total_revenue} />
           <GroupedBarChart data={revenueByRegion} />
         </div>
 
-        <p className="footnote">Sample data until the reports endpoint is ready.</p>
+        {data.isSample && (
+          <p className="footnote">Sample data: the real figures could not be loaded yet.</p>
+        )}
       </div>
     </div>
   )

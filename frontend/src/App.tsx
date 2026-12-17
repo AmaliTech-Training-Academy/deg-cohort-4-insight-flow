@@ -99,7 +99,7 @@ function App() {
         {showImports ? (
           <DataImportsPage onSessionExpired={handleSessionExpired} />
         ) : (
-          <OverviewPage />
+          <OverviewPage onSessionExpired={handleSessionExpired} />
         )}
       </main>
     </div>
