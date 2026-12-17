@@ -76,3 +76,14 @@ class SourceResponse(BaseModel):
     description: str
     configured: bool
     pending_uploads: int | None
+    enabled: bool  # the admin's switch: runs skip a source that is off
+    updated_at: datetime | None  # when an admin last changed the switch
+    updated_by: str | None  # that admin's email
+
+
+class SourceUpdate(BaseModel):
+    """What an admin may change on a source. Unknown fields are refused."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    enabled: bool

@@ -14,6 +14,7 @@ from app.connectors.inventory_connector import read_inventory
 from app.connectors.orders_json_connector import fetch_orders, read_orders
 from app.core.config import Settings, get_settings
 from app.db.session import SessionLocal
+from app.services.data_sources import disabled_sources, source_settings
 from app.services.etl_queue import enqueue_run
 from app.services.validation import validate_run
 from app.models import (
@@ -37,6 +38,9 @@ RAW_TARGETS = {
     "feedback": (RawFeedback, "feedback_id", "feedback_rows"),
 }
 
+# Upload kind -> the source it feeds, so a source that is off also holds back its uploads.
+UPLOAD_SOURCE = {"pos_sales": RawPosSale.SOURCE_NAME, "feedback": RawFeedback.SOURCE_NAME}
+
 
 class RunNotFoundError(Exception):
     """No pipeline run has this id."""
@@ -58,7 +62,8 @@ def list_sources(db: Session) -> list[dict]:
 
     Names come from the raw tables (the source_name stored on every raw row).
     "configured" says whether the server has a setting for that source; the
-    addresses themselves are never shown.
+    addresses themselves are never shown. "enabled" is the admin's on/off switch
+    (US-04), with who changed it last and when.
     """
     settings = get_settings()
     orders_from_api = settings.orders_api_url is not None
@@ -69,7 +74,7 @@ def list_sources(db: Session) -> list[dict]:
             .group_by(UploadedFile.kind)
         ).all()
     )
-    return [
+    sources = [
         {
             "name": RawPosSale.SOURCE_NAME,
             "type": "csv_upload",
@@ -103,6 +108,9 @@ def list_sources(db: Session) -> list[dict]:
             "pending_uploads": pending.get("feedback", 0),
         },
     ]
+    switches = source_settings(db)
+    off = {"enabled": True, "updated_at": None, "updated_by": None}  # no row yet: on
+    return [source | switches.get(source["name"], off) for source in sources]
 
 
 def save_upload(
@@ -212,14 +220,20 @@ def ingest_all(run_id: uuid.UUID, session_factory: Callable[[], Session] = Sessi
 
 
 def _ingest_step(db: Session, run_id: uuid.UUID) -> bool:
-    """Store every source's rows raw under the run; True when it is "ingested"."""
+    """Store every source's rows raw under the run; True when it is "ingested".
+
+    Sources an admin turned off are skipped: their uploads stay pending for a later
+    run, and their row counts stay empty.
+    """
     settings = get_settings()
     inventory_url = settings.inventory_database_url
     try:
         run = db.get(PipelineRun, run_id)
-        _ingest_pending_uploads(db, run)
-        _ingest_orders(db, run, settings)
-        if inventory_url is not None:
+        off = disabled_sources(db)
+        _ingest_pending_uploads(db, run, off)
+        if RawOnlineOrder.SOURCE_NAME not in off:
+            _ingest_orders(db, run, settings)
+        if inventory_url is not None and RawInventory.SOURCE_NAME not in off:
             _ingest_inventory(db, run, inventory_url.get_secret_value())
         # Last step before saving: every source is read, so the lock is held briefly.
         if not _has_status(db, run_id, "running"):
@@ -279,15 +293,16 @@ def _has_status(db: Session, run_id: uuid.UUID, expected: str) -> bool:
     return current == expected
 
 
-def _ingest_pending_uploads(db: Session, run: PipelineRun) -> None:
+def _ingest_pending_uploads(db: Session, run: PipelineRun, off: set[str]) -> None:
+    kinds = [kind for kind in RAW_TARGETS if UPLOAD_SOURCE[kind] not in off]
     pending = db.scalars(
         select(UploadedFile)
-        .where(UploadedFile.run_id.is_(None))
+        .where(UploadedFile.run_id.is_(None), UploadedFile.kind.in_(kinds))
         .order_by(UploadedFile.uploaded_at)
         .options(undefer(UploadedFile.content))
     ).all()
 
-    counts = dict.fromkeys(RAW_TARGETS, 0)
+    counts = dict.fromkeys(kinds, 0)
     for upload in pending:
         table, id_column, _ = RAW_TARGETS[upload.kind]
         rows = parse_csv(upload.content, upload.kind)
@@ -295,8 +310,8 @@ def _ingest_pending_uploads(db: Session, run: PipelineRun) -> None:
         counts[upload.kind] += len(rows)
         upload.run_id = run.run_id  # consumed: never ingested again
 
-    for kind, (_, _, count_column) in RAW_TARGETS.items():
-        setattr(run, count_column, counts[kind])
+    for kind in kinds:
+        setattr(run, RAW_TARGETS[kind][2], counts[kind])
 
 
 def _ingest_orders(db: Session, run: PipelineRun, settings: Settings) -> None:
