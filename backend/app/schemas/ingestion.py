@@ -2,6 +2,7 @@
 
 import uuid
 from datetime import datetime
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -43,6 +44,28 @@ class RunResponse(BaseModel):
     feedback_rows: int | None
     inventory_rows: int | None
     error_message: str | None
+
+
+class RejectedRow(BaseModel):
+    """A row that failed validation: which rule, why, and the row exactly as received."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    source_name: str
+    source_record_id: str | None
+    rule: str
+    reason: str
+    raw_payload: dict[str, Any]
+    rejected_at: datetime
+
+
+class RejectedPage(BaseModel):
+    """One page of a run's rejected rows, plus the run's rejected count per source."""
+
+    run_id: uuid.UUID
+    counts: dict[str, int]
+    total: int
+    items: list[RejectedRow]
 
 
 class SourceResponse(BaseModel):

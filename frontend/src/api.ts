@@ -252,11 +252,91 @@ export async function closeRun(runId: string): Promise<PipelineRun> {
   return await response.json()
 }
 
-// Past runs, newest first.
-export async function listRuns(): Promise<PipelineRun[]> {
-  const response = await authorizedFetch('/api/ingestion/runs', 'GET')
+// Past runs, newest first. `limit` = how many, `offset` = how many to skip.
+export async function listRuns(limit = 50, offset = 0): Promise<PipelineRun[]> {
+  const path = '/api/ingestion/runs?limit=' + limit + '&offset=' + offset
+  const response = await authorizedFetch(path, 'GET')
   if (!response.ok) {
     throw new Error('Could not load the run history.')
+  }
+  return await response.json()
+}
+
+// One data source, and whether the server has a setting for it.
+export type Source = {
+  name: string
+  type: string
+  description: string
+  configured: boolean
+  pending_uploads: number | null
+}
+
+// The four data sources the next run reads.
+export async function listSources(): Promise<Source[]> {
+  const response = await authorizedFetch('/api/ingestion/sources', 'GET')
+  if (!response.ok) {
+    throw new Error('Could not load the sources.')
+  }
+  return await response.json()
+}
+
+// --- Metrics (for the Overview) ---
+
+// The five metrics the backend can calculate.
+export type MetricName =
+  | 'daily-revenue'
+  | 'top-products'
+  | 'satisfaction'
+  | 'inventory-turnover'
+  | 'regional-comparison'
+
+// Optional filters. Dates are "YYYY-MM-DD". Leave one out to not filter by it.
+export type MetricFilters = {
+  startDate?: string
+  endDate?: string
+  country?: string // "Ghana" or "Rwanda"
+}
+
+// Revenue per month for each region (only regional-comparison sends this).
+export type MonthlyBreakdown = {
+  labels: string[] // months, e.g. "2026-09"
+  series: { name: string; values: (number | null)[] }[]
+}
+
+// Every metric answers in this same shape:
+// labels + values for charts, summary for the figures, rows for tables.
+export type MetricResult = {
+  metric: string
+  labels: string[]
+  values: (number | null)[]
+  rows: Record<string, string | number | null>[]
+  summary: Record<string, string | number | null> | null
+  monthly: MonthlyBreakdown | null
+}
+
+// Asks the backend for one metric, e.g. getMetric('top-products', { country: 'Ghana' }).
+export async function getMetric(name: MetricName, filters: MetricFilters = {}): Promise<MetricResult> {
+  // Turn the filters into "?start_date=...&country=..." (only the ones that are set).
+  const params = new URLSearchParams()
+  if (filters.startDate) {
+    params.append('start_date', filters.startDate)
+  }
+  if (filters.endDate) {
+    params.append('end_date', filters.endDate)
+  }
+  if (filters.country) {
+    params.append('country', filters.country)
+  }
+
+  let path = '/api/metrics/' + name
+  const query = params.toString()
+  if (query !== '') {
+    path = path + '?' + query
+  }
+
+  const response = await authorizedFetch(path, 'GET')
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response, 'Could not load the ' + name + ' figures.'))
   }
   return await response.json()
 }

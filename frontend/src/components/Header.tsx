@@ -25,15 +25,6 @@ function Header({ user, currentPage, isAdmin, onNavigate, onLogout }: HeaderProp
         <div className="topbar-left">
           <Logo />
           <nav className="main-nav" aria-label="Main">
-            <button
-              type="button"
-              className="nav-link"
-              aria-current={current('overview')}
-              onClick={() => onNavigate('overview')}
-            >
-              Overview
-            </button>
-
             {/* Admin pages are only shown to admins (US-13). */}
             {isAdmin && (
               <button
@@ -45,6 +36,16 @@ function Header({ user, currentPage, isAdmin, onNavigate, onLogout }: HeaderProp
                 Data imports
               </button>
             )}
+
+            {/* Second in the bar, but still the page that opens after logging in (see App). */}
+            <button
+              type="button"
+              className="nav-link"
+              aria-current={current('overview')}
+              onClick={() => onNavigate('overview')}
+            >
+              Overview
+            </button>
           </nav>
         </div>
 

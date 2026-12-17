@@ -23,6 +23,8 @@
 
   /* Feedback */
   --error: #b42318;
+  --success: #16a34a; /* text for things that worked: uploads, finished runs, ready sources */
+  --success-bright: #22c55e; /* dots and ticks: brighter, since they don't need to be read */
   --warning-text: #a9472a;
 
   /* Lines and surfaces */
@@ -730,6 +732,20 @@ a {
   font-weight: 600;
 }
 
+/* Newer / Page 2 / Older, under the run history. */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.pager-text {
+  font-size: 14px;
+  color: var(--muted);
+}
+
 /* Source status: a dot plus a word, so colour is never the only signal. */
 .status {
   display: inline-flex;
@@ -744,17 +760,58 @@ a {
   border-radius: 50%;
 }
 
+.status-ready {
+  font-weight: 500;
+  color: var(--success);
+}
+
 .status-ready .status-dot {
-  background: var(--blue);
+  background: var(--success-bright);
 }
 
 .status-setup {
   font-weight: 500;
-  color: var(--warning-text);
+  color: var(--error);
 }
 
 .status-setup .status-dot {
-  background: var(--clay);
+  background: var(--error);
+}
+
+/* Run history results: same dots as the sources. */
+/* A long failure message wraps: keep the dot next to its first line. */
+.result .status {
+  align-items: flex-start;
+}
+
+.result .status-dot {
+  margin-top: 7px;
+}
+
+.status-done {
+  font-weight: 500;
+  color: var(--success);
+}
+
+.status-done .status-dot {
+  background: var(--success-bright);
+}
+
+.status-failed {
+  font-weight: 500;
+  color: var(--error);
+}
+
+.status-failed .status-dot {
+  background: var(--error);
+}
+
+.status-running {
+  color: var(--muted);
+}
+
+.status-running .status-dot {
+  border: 1.5px solid #9aa4b2;
 }
 
 .status-off {
@@ -831,16 +888,76 @@ a {
   color: var(--error);
 }
 
-.success-text {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  font-size: 14px;
+/* Pop-up messages (toasts), bottom-right, above everything else. */
+.toast-area {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 100;
+  max-width: calc(100vw - 48px);
 }
 
-.success-text .icon {
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 380px;
+  max-width: 100%;
+  padding: 14px 14px 14px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  background: #ffffff;
+  border: 1px solid var(--line-soft);
+  border-left-width: 5px;
+  border-radius: 10px;
+  box-shadow: 0 16px 40px -12px rgba(27, 34, 48, 0.3);
+  animation: toast-in 0.25s ease-out;
+}
+
+.toast-success {
+  color: var(--success);
+  border-left-color: var(--success-bright);
+}
+
+.toast-success .icon {
   margin-top: 3px;
-  color: var(--blue);
+  color: var(--success-bright);
+}
+
+.toast-error {
+  color: var(--error);
+  border-left-color: var(--error);
+}
+
+.toast-text {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.toast-close {
+  padding: 0 4px;
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.toast-close:hover {
+  color: var(--ink);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Run panel */
@@ -1076,5 +1193,9 @@ a {
 @media (prefers-reduced-motion: reduce) {
   .progress-fill {
     transition: none;
+  }
+
+  .toast {
+    animation: none;
   }
 }
