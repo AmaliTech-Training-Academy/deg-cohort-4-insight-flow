@@ -65,11 +65,16 @@ services:
       - "${BACKEND_PORT:-8000}:8000"
     volumes:
       - ./backend:/app
+      - ./data-generator/files:/data:ro
+      - ./data-engineering:/data-engineering:ro
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
+      # The warehouse schema must exist before the backend starts.
+      warehouse-migrate:
+        condition: service_completed_successfully
 
   # --- Data warehouse (star schema; migrations in data-engineering/warehouse) ---
   postgres-warehouse:
