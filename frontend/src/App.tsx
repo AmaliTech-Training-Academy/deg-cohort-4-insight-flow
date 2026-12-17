@@ -127,8 +127,12 @@ function App() {
       )}
       <main>
         {shown === 'imports' && <DataImportsPage onSessionExpired={handleSessionExpired} />}
-        {shown === 'sales' && <SalesTracePage onSessionExpired={handleSessionExpired} />}
-        {shown === 'overview' && <OverviewPage onSessionExpired={handleSessionExpired} />}
+        {shown === 'sales' && (
+          <SalesTracePage onSessionExpired={handleSessionExpired} onBack={() => goToPage('overview')} />
+        )}
+        {shown === 'overview' && (
+          <OverviewPage onSessionExpired={handleSessionExpired} onOpenSales={() => goToPage('sales')} />
+        )}
       </main>
     </div>
   )

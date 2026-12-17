@@ -46,10 +46,12 @@ function sourceText(sale: TracedSale): string {
 
 type SalesTracePageProps = {
   onSessionExpired: () => void
+  // Goes back to the Overview (its own filters are remembered, so nothing is lost).
+  onBack: () => void
 }
 
 // US-14: every sale counted in the Overview revenue, with where it came from.
-function SalesTracePage({ onSessionExpired }: SalesTracePageProps) {
+function SalesTracePage({ onSessionExpired, onBack }: SalesTracePageProps) {
   // Read once when the page opens.
   const [filters] = useState<MetricFilters>(savedFilters())
   const [page, setPage] = useState(0) // 0 = first page
@@ -86,6 +88,9 @@ function SalesTracePage({ onSessionExpired }: SalesTracePageProps) {
   return (
     <div className="page">
       <div className="container page-hero">
+        <button type="button" className="text-link back-link" onClick={onBack}>
+          ← Back to the Overview
+        </button>
         <h1 className="page-title">Sales behind the figures</h1>
         <p className="page-intro">{filtersText(filters)}</p>
       </div>

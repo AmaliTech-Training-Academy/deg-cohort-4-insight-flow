@@ -703,6 +703,33 @@ a {
 }
 
 /* Sales behind the figures (US-14) */
+
+/* A button that looks like a link: blue, underlined on hover. */
+.text-link {
+  padding: 0;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--blue);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.text-link:hover {
+  text-decoration: underline;
+}
+
+/* Under the Overview summary sentence. */
+.trace-link {
+  margin-top: 10px;
+}
+
+/* Above the sales page title. */
+.back-link {
+  margin-bottom: 12px;
+}
+
 .page-sales {
   padding-bottom: 64px;
 }
@@ -1380,7 +1407,8 @@ a {
   .topbar,
   .aurora,
   .filters,
-  .footnote {
+  .footnote,
+  .trace-link {
     display: none;
   }
 
