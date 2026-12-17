@@ -3,6 +3,7 @@ import { startRun, getRun, listRuns, closeRun, SessionExpiredError } from '../ap
 import type { PipelineRun } from '../api'
 import { formatDayTime, formatTime, isSameDay } from '../format'
 import { recall, remember } from '../remember'
+import type { ToastKind } from './Toast'
 
 // Where the id of the run on screen is kept, so it survives a page refresh.
 const RUN_KEY = 'run_id'
@@ -44,18 +45,30 @@ function timesText(run: PipelineRun): string {
   return text + '.'
 }
 
+// The pop-up message for a run that has just ended.
+function endMessage(run: PipelineRun): { text: string; kind: ToastKind } {
+  if (run.status === 'reconciled') {
+    return { text: 'Run finished: the data is in the warehouse and the totals match.', kind: 'success' }
+  }
+  if (run.error_message) {
+    return { text: 'The run failed: ' + run.error_message, kind: 'error' }
+  }
+  return { text: 'The run failed.', kind: 'error' }
+}
+
 type RunPanelProps = {
   onSessionExpired: () => void
   onRunFinished: () => void
+  // Shows a pop-up message (green for success, red for a problem).
+  onNotify: (text: string, kind: ToastKind) => void
 }
 
 // Start a pipeline run and follow its status (US-07).
-function RunPanel({ onSessionExpired, onRunFinished }: RunPanelProps) {
+function RunPanel({ onSessionExpired, onRunFinished, onNotify }: RunPanelProps) {
   const [run, setRun] = useState<PipelineRun | null>(null)
   const [polls, setPolls] = useState(0)
   const [starting, setStarting] = useState(false)
   const [closing, setClosing] = useState(false)
-  const [error, setError] = useState('')
 
   const isActive = run !== null && ACTIVE_STATUSES.includes(run.status)
 
@@ -99,36 +112,44 @@ function RunPanel({ onSessionExpired, onRunFinished }: RunPanelProps) {
         .then((updated) => {
           setRun(updated)
           setPolls(polls + 1)
-          // The run just finished: tell the page, so the history reloads.
+          // The run just finished: tell the page (so the history reloads) and pop up a message.
           if (!ACTIVE_STATUSES.includes(updated.status)) {
             onRunFinished()
+            const message = endMessage(updated)
+            onNotify(message.text, message.kind)
           }
         })
         .catch((err) => {
           if (err instanceof SessionExpiredError) {
             onSessionExpired()
           } else {
-            setError(err instanceof Error ? err.message : 'Could not load the run status.')
+            onNotify(err instanceof Error ? err.message : 'Could not load the run status.', 'error')
           }
         })
     }, POLL_EVERY_MS)
 
     // If the page closes before the 3 seconds are up, cancel the timer.
     return () => clearTimeout(timer)
-  }, [run, polls, onSessionExpired, onRunFinished])
+  }, [run, polls, onSessionExpired, onRunFinished, onNotify])
 
   async function handleStart() {
-    setError('')
     setStarting(true)
     try {
       const started = await startRun()
       setPolls(0)
-      showRun(await getRun(started.run_id))
+      const fresh = await getRun(started.run_id)
+      showRun(fresh)
+      // A very quick run can be over before the first status check.
+      if (!ACTIVE_STATUSES.includes(fresh.status)) {
+        onRunFinished()
+        const message = endMessage(fresh)
+        onNotify(message.text, message.kind)
+      }
     } catch (err) {
       if (err instanceof SessionExpiredError) {
         onSessionExpired()
       } else {
-        setError(err instanceof Error ? err.message : 'Could not start the run.')
+        onNotify(err instanceof Error ? err.message : 'Could not start the run.', 'error')
       }
     } finally {
       setStarting(false)
@@ -144,16 +165,16 @@ function RunPanel({ onSessionExpired, onRunFinished }: RunPanelProps) {
     if (!sure) {
       return
     }
-    setError('')
     setClosing(true)
     try {
       setRun(await closeRun(run.run_id))
       onRunFinished()
+      onNotify('Run closed. You can start a new one.', 'success')
     } catch (err) {
       if (err instanceof SessionExpiredError) {
         onSessionExpired()
       } else {
-        setError(err instanceof Error ? err.message : 'Could not close the run.')
+        onNotify(err instanceof Error ? err.message : 'Could not close the run.', 'error')
       }
     } finally {
       setClosing(false)
@@ -194,12 +215,6 @@ function RunPanel({ onSessionExpired, onRunFinished }: RunPanelProps) {
       <p className="section-intro">
         A run imports every file uploaded since the last run, plus the online orders feed.
       </p>
-
-      {error && (
-        <p className="error-text" role="alert">
-          {error}
-        </p>
-      )}
 
       {run && (
         <div className="run-status">

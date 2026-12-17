@@ -133,7 +133,7 @@ function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
 
         <div className="imports-pair">
           <UploadBox onSessionExpired={onSessionExpired} onNotify={notify} />
-          <RunPanel onSessionExpired={onSessionExpired} onRunFinished={refreshHistory} />
+          <RunPanel onSessionExpired={onSessionExpired} onRunFinished={refreshHistory} onNotify={notify} />
         </div>
 
         <section className="imports-history">
