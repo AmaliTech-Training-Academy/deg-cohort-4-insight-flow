@@ -1,11 +1,12 @@
 """Ingestion logic, kept out of the routes."""
 
+import hashlib
 import logging
 import uuid
 from collections.abc import Callable
 from typing import BinaryIO
 
-from sqlalchemy import URL, func, insert, select, update
+from sqlalchemy import URL, func, insert, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, undefer
 
@@ -57,6 +58,44 @@ CLOSED_BY_ADMIN = "Closed by an admin"
 
 class RunActiveError(Exception):
     """A pipeline run is already active, so a new one cannot start."""
+
+
+class DuplicateUploadError(Exception):
+    """The same file (same kind, same bytes) is already waiting or was already imported.
+
+    The message says when, and is safe to show.
+    """
+
+
+def _when(moment) -> str:
+    return moment.strftime("%d %b %Y at %H:%M UTC")
+
+
+def _check_not_uploaded_before(db: Session, kind: str, digest: str) -> None:
+    """Raise DuplicateUploadError if this exact file is pending or in a run that did not fail.
+
+    A file whose run failed may be uploaded again: its rows never reached the dashboard.
+    """
+    earlier = db.execute(
+        select(UploadedFile.original_filename, UploadedFile.uploaded_at, PipelineRun.started_at)
+        .outerjoin(PipelineRun, UploadedFile.run_id == PipelineRun.run_id)
+        .where(
+            UploadedFile.kind == kind,
+            UploadedFile.content_sha256 == digest,
+            or_(UploadedFile.run_id.is_(None), PipelineRun.status != "failed"),
+        )
+        .order_by(UploadedFile.uploaded_at.desc())
+        .limit(1)
+    ).first()
+    if earlier is None:
+        return
+    name, uploaded_at, run_started_at = earlier
+    first = f"This file was already uploaded on {_when(uploaded_at)} (as {name})"
+    if run_started_at is None:
+        raise DuplicateUploadError(f"{first}. It is waiting for the next run. Nothing was saved.")
+    raise DuplicateUploadError(
+        f"{first} and imported in the run of {_when(run_started_at)}. Nothing was saved."
+    )
 
 
 def list_sources(db: Session) -> list[dict]:
@@ -135,12 +174,15 @@ def save_upload(
 ) -> UploadedFile:
     """Check an uploaded CSV file and save it as pending for the next pipeline run.
 
-    Raises InvalidCsvError (422) or FileTooLargeError (413) from the CSV connector;
-    nothing is saved in that case. Rows are only counted here: the pipeline run
+    Raises InvalidCsvError (422) or FileTooLargeError (413) from the CSV connector,
+    or DuplicateUploadError (409) when the same file is already waiting or imported;
+    nothing is saved in those cases. Rows are only counted here: the pipeline run
     stores them raw later.
     """
     check_filename(filename)
     content = read_limited(stream)
+    digest = hashlib.sha256(content).hexdigest()
+    _check_not_uploaded_before(db, kind, digest)
     rows = parse_csv(content, kind)
 
     upload = UploadedFile(
@@ -150,6 +192,7 @@ def save_upload(
         size_bytes=len(content),
         row_count=len(rows),
         content=content,
+        content_sha256=digest,
         uploaded_by=user.id,
     )
     db.add(upload)
