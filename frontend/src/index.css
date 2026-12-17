@@ -23,6 +23,7 @@
 
   /* Feedback */
   --error: #b42318;
+  --success: #067647; /* things that worked: uploads, finished runs, ready sources */
   --warning-text: #a9472a;
 
   /* Lines and surfaces */
@@ -744,17 +745,22 @@ a {
   border-radius: 50%;
 }
 
+.status-ready {
+  font-weight: 500;
+  color: var(--success);
+}
+
 .status-ready .status-dot {
-  background: var(--blue);
+  background: var(--success);
 }
 
 .status-setup {
   font-weight: 500;
-  color: var(--warning-text);
+  color: var(--error);
 }
 
 .status-setup .status-dot {
-  background: var(--clay);
+  background: var(--error);
 }
 
 .status-off {
@@ -836,11 +842,11 @@ a {
   align-items: flex-start;
   gap: 8px;
   font-size: 14px;
+  color: var(--success);
 }
 
 .success-text .icon {
   margin-top: 3px;
-  color: var(--blue);
 }
 
 /* Run panel */
@@ -869,6 +875,10 @@ a {
 
 .run-sentence.failed {
   color: var(--error);
+}
+
+.run-sentence.done {
+  color: var(--success);
 }
 
 .run-meta {

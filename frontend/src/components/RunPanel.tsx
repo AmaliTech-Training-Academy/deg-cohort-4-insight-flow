@@ -160,6 +160,14 @@ function RunPanel({ onSessionExpired, onRunFinished }: RunPanelProps) {
     }
   }
 
+  // Red sentence when the run failed, green when it finished well, plain while it runs.
+  let sentenceClass = 'run-sentence'
+  if (run !== null && run.status === 'failed') {
+    sentenceClass = 'run-sentence failed'
+  } else if (run !== null && run.status === 'reconciled') {
+    sentenceClass = 'run-sentence done'
+  }
+
   // How many of the five steps the run has reached (0 when failed or unknown).
   const reached = run ? STEPS.findIndex((step) => step.status === run.status) + 1 : 0
 
@@ -196,7 +204,7 @@ function RunPanel({ onSessionExpired, onRunFinished }: RunPanelProps) {
       {run && (
         <div className="run-status">
           {/* role="status" makes screen readers announce each new step. */}
-          <p className={run.status === 'failed' ? 'run-sentence failed' : 'run-sentence'} role="status">
+          <p className={sentenceClass} role="status">
             {STATUS_TEXT[run.status] || run.status}
           </p>
           <p className="run-meta">{timesText(run)}</p>
