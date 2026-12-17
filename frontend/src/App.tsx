@@ -92,8 +92,9 @@ function App() {
 
   return (
     <div className={showImports ? 'app app-imports' : 'app app-overview'}>
-      {/* The colour cloud behind the top of the page: taller on the Overview. */}
-      <Aurora variant={showImports ? 'short' : 'tall'} />
+      {/* The colour cloud behind the top of the page: taller on the Overview.
+          The key gives each page its own cloud, so the new one fades in. */}
+      <Aurora key={showImports ? 'short' : 'tall'} variant={showImports ? 'short' : 'tall'} />
       <Header
         user={user}
         currentPage={showImports ? 'imports' : 'overview'}
