@@ -1,8 +1,8 @@
 """ETL worker: waits for run ids on a Redis queue and runs the data steps for each run.
 
-Agreed hand-off (option B):
-    backend : ingest_all -> status 'ingested' -> LPUSH insightflow:etl:runs <run_id>
-    worker  : BRPOP -> validate_run -> 'validated' -> run_pipeline -> 'loaded'
+Hand-off (option B, validation in the backend):
+    backend : ingest_all -> 'ingested' -> validate_run -> 'validated' -> LPUSH insightflow:etl:runs
+    worker  : BRPOP -> run is 'validated'? -> run_pipeline -> 'loaded'
                     -> reconcile_run -> 'reconciled'   (any error -> 'failed' + message)
 The worker writes only status, error_message and finished_at of staging.pipeline_runs.
 
@@ -31,24 +31,44 @@ QUEUE_WAIT_SECONDS = 5  # BRPOP timeout, so a stop request is noticed within 5 s
 
 def _not_available(name: str, owner: str):
     """Stand-in for a step that is not written yet: the run fails with a clear message."""
+
     def step(run_id: str) -> None:
         raise NotImplementedError(f"{name} is not available yet ({owner})")
+
     return step
 
 
-# Prince's steps: one import to update when his module path is confirmed.
+# Prince's reconciliation step (validate_run runs in the backend, not here).
 try:
-    from quality import reconcile_run, validate_run  # data-engineering/quality (Prince)
+    from quality import reconcile_run  # data-engineering/quality (Prince)
 except ImportError:
-    validate_run = _not_available("validate_run", "Prince")
     reconcile_run = _not_available("reconcile_run", "Prince")
+
+# The worker only takes runs the backend has validated.
+READY_STATUS = "validated"
 
 # The steps of one run, in order: (status to set after the step, the step itself).
 STEPS = (
-    ("validated", validate_run),
     ("loaded", run_pipeline),
     ("reconciled", reconcile_run),
 )
+
+
+class RunNotReadyError(Exception):
+    """The run is still active but not in READY_STATUS (e.g. not validated yet)."""
+
+
+def get_status(run_id: str) -> str:
+    """Read one run's status from staging.pipeline_runs (LookupError if it is not there)."""
+    with staging_engine().connect() as conn:
+        status = conn.execute(
+            text(f"SELECT status FROM {config.STAGING_SCHEMA}.pipeline_runs "
+                 "WHERE run_id = :run_id"),
+            {"run_id": run_id},
+        ).scalar_one_or_none()
+    if status is None:
+        raise LookupError(f"run {run_id} not found in {config.STAGING_SCHEMA}.pipeline_runs")
+    return status
 
 
 def set_status(run_id: str, status: str, error_message: str | None = None) -> None:
@@ -85,6 +105,13 @@ def process_run(run_id: str, steps=STEPS) -> bool:
 
     logger.info("run %s: received", run_id)
     try:
+        current = get_status(run_id)
+        if current in FINAL_STATUSES:  # e.g. closed by an admin: never overwrite a final status
+            logger.warning("run %s: already %s, nothing to do", run_id, current)
+            return False
+        if current != READY_STATUS:
+            raise RunNotReadyError(f"run is {current!r}, expected {READY_STATUS!r} "
+                                   "(validation runs in the backend before the hand-off)")
         for status, step in steps:
             step(run_id)
             set_status(run_id, status)
