@@ -22,6 +22,8 @@ from app.models import PipelineRun, UploadedFile
 from app.models.data_source import SOURCE_NAMES
 from app.models.uploaded_file import UPLOAD_KINDS
 from app.schemas.ingestion import (
+    InventoryAddress,
+    OrdersAddress,
     RejectedPage,
     RunResponse,
     RunStarted,
@@ -42,6 +44,14 @@ from app.services.ingestion import (
 )
 from app.services.data_sources import set_enabled
 from app.services.rejected_rows import list_rejected
+from app.services.source_addresses import (
+    INVENTORY,
+    ORDERS,
+    AddressRejectedError,
+    clear_address,
+    set_inventory_address,
+    set_orders_address,
+)
 
 # Every route here requires a logged-in ADMIN (401 without a token, 403 for a USER).
 router = APIRouter(
@@ -159,4 +169,54 @@ def update_source(name: str, change: SourceUpdate, db: DbSession, admin: AdminUs
     if name not in SOURCE_NAMES:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Source not found")
     set_enabled(db, name, change.enabled, admin)
+    return _source(db, name)
+
+
+def _source(db: Session, name: str) -> dict:
     return next(source for source in list_sources(db) if source["name"] == name)
+
+
+def _rejected(exc: AddressRejectedError) -> HTTPException:
+    return HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+
+
+@router.put("/sources/orders_api/address", response_model=SourceResponse)
+def set_orders_api_address(change: OrdersAddress, db: DbSession, admin: AdminUser) -> dict:
+    """Use a new orders API address (US-04), with the token from the server's .env.
+
+    Only https on a host in ORDERS_API_ALLOWED_HOSTS. The orders are fetched once
+    from it first; 400 with the reason if it is refused or does not work, and then
+    nothing is saved.
+    """
+    try:
+        set_orders_address(db, change.url, admin)
+    except AddressRejectedError as exc:
+        raise _rejected(exc) from None
+    return _source(db, ORDERS)
+
+
+@router.put("/sources/inventory_db/address", response_model=SourceResponse)
+def set_inventory_db_address(change: InventoryAddress, db: DbSession, admin: AdminUser) -> dict:
+    """Use a new inventory database (US-04), with INVENTORY_DB_PASSWORD from .env.
+
+    Only a host in INVENTORY_ALLOWED_HOSTS. The inventory table is read once from it
+    first; 400 with the reason if it is refused or does not work, and then nothing
+    is saved.
+    """
+    try:
+        set_inventory_address(db, change.host, change.port, change.database, change.user, admin)
+    except AddressRejectedError as exc:
+        raise _rejected(exc) from None
+    return _source(db, INVENTORY)
+
+
+@router.delete("/sources/{name}/address", response_model=SourceResponse)
+def reset_source_address(name: str, db: DbSession, admin: AdminUser) -> dict:
+    """Forget the dashboard address: runs use the server's .env address again.
+
+    404 for a source whose address cannot be set in the dashboard.
+    """
+    if name not in (ORDERS, INVENTORY):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Source not found")
+    clear_address(db, name, admin)
+    return _source(db, name)
