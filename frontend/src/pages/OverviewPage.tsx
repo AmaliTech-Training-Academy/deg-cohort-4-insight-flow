@@ -13,6 +13,7 @@ import type { OverviewData } from '../overviewData'
 import { filterByDateRange, filterByRegion } from '../filterData'
 import { recall, remember } from '../remember'
 import { formatRange } from '../format'
+import { SALES_FILTERS_KEY } from './SalesTracePage'
 import {
   dailyRevenueHeadline,
   regionHeadline,
@@ -43,9 +44,11 @@ function savedRegion(): string {
 
 type OverviewPageProps = {
   onSessionExpired: () => void
+  // Opens the Sales behind the figures page (US-14).
+  onOpenSales: () => void
 }
 
-function OverviewPage({ onSessionExpired }: OverviewPageProps) {
+function OverviewPage({ onSessionExpired, onOpenSales }: OverviewPageProps) {
   // The figures on the page. null while they are loading.
   const [data, setData] = useState<OverviewData | null>(null)
 
@@ -148,6 +151,18 @@ function OverviewPage({ onSessionExpired }: OverviewPageProps) {
   const reportTitle =
     'Sales report' + (region === 'All' ? '' : ' for ' + region) + ', ' + formatRange(startDate, endDate)
 
+  // Leave the filters for the sales page, then open it. JSON.stringify turns them into
+  // text, because sessionStorage only keeps text. "All" means no country at all.
+  function openSales() {
+    const filters = {
+      startDate: startDate,
+      endDate: endDate,
+      country: region === 'All' ? undefined : region,
+    }
+    remember(SALES_FILTERS_KEY, JSON.stringify(filters))
+    onOpenSales()
+  }
+
   return (
     <div className="page page-overview">
       <div className="container">
@@ -170,6 +185,12 @@ function OverviewPage({ onSessionExpired }: OverviewPageProps) {
 
         <h1 className="report-title">{reportTitle}</h1>
         <p className="report-lede">{summarySentence(summary)}</p>
+        {/* Only for real data: the list of sales would not match the sample figures. */}
+        {!data.isSample && (
+          <button type="button" className="text-link trace-link" onClick={openSales}>
+            See the sales behind this →
+          </button>
+        )}
 
         {/* One section per topic: the finding and its numbers on the left, the chart on the right. */}
         <div className="report">

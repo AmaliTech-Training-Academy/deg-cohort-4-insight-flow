@@ -5,15 +5,19 @@ import LoginPage from './components/LoginPage'
 import FailedRunBanner from './components/FailedRunBanner'
 import OverviewPage from './pages/OverviewPage'
 import DataImportsPage from './pages/DataImportsPage'
+import SalesTracePage from './pages/SalesTracePage'
 import type { Page } from './components/Header'
 import { getToken, logout, getCurrentUser, SessionExpiredError } from './api'
 import type { CurrentUser } from './api'
 
 // Reads the page from the end of the address: "#imports" means Data imports,
-// anything else means the Overview.
+// "#sales" the sales behind the figures, anything else means the Overview.
 function pageFromAddress(): Page {
   if (window.location.hash === '#imports') {
     return 'imports'
+  }
+  if (window.location.hash === '#sales') {
+    return 'sales'
   }
   return 'overview'
 }
@@ -88,16 +92,27 @@ function App() {
     return <LoginPage onLoginSuccess={handleLoginSuccess} />
   }
 
-  // Admin pages only for admins; everyone else always sees the overview.
-  const showImports = page === 'imports' && isAdmin
+  // The page actually shown. Data imports is for admins only;
+  // the sales page is for everyone; anything else is the Overview.
+  let shown: Page = 'overview'
+  if (page === 'imports' && isAdmin) {
+    shown = 'imports'
+  } else if (page === 'sales') {
+    shown = 'sales'
+  }
+  const showImports = shown === 'imports'
+
+  // The tall colour cloud is only for the Overview.
+  const cloud = shown === 'overview' ? 'tall' : 'short'
 
   return (
-    <div className={showImports ? 'app app-imports' : 'app app-overview'}>
+    <div className={shown === 'overview' ? 'app app-overview' : 'app app-imports'}>
       {/* The colour cloud behind the top of the page: taller on the Overview.
           The key gives each page its own cloud, so the new one fades in. */}
-      <Aurora key={showImports ? 'short' : 'tall'} variant={showImports ? 'short' : 'tall'} />
+      <Aurora key={cloud} variant={cloud} />
       <Header
         user={user}
+        // The sales page belongs to the Overview, so the Overview tab stays underlined.
         currentPage={showImports ? 'imports' : 'overview'}
         isAdmin={isAdmin}
         onNavigate={goToPage}
@@ -111,10 +126,12 @@ function App() {
         />
       )}
       <main>
-        {showImports ? (
-          <DataImportsPage onSessionExpired={handleSessionExpired} />
-        ) : (
-          <OverviewPage onSessionExpired={handleSessionExpired} />
+        {shown === 'imports' && <DataImportsPage onSessionExpired={handleSessionExpired} />}
+        {shown === 'sales' && (
+          <SalesTracePage onSessionExpired={handleSessionExpired} onBack={() => goToPage('overview')} />
+        )}
+        {shown === 'overview' && (
+          <OverviewPage onSessionExpired={handleSessionExpired} onOpenSales={() => goToPage('sales')} />
         )}
       </main>
     </div>
