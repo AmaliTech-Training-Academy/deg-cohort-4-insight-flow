@@ -1076,6 +1076,12 @@ a {
   color: var(--success-bright);
 }
 
+/* Amber: nothing broke, but worth reading (e.g. a file that was already uploaded). */
+.toast-warning {
+  color: #92400e;
+  border-left-color: #f59e0b;
+}
+
 .toast-error {
   color: var(--error);
   border-left-color: var(--error);

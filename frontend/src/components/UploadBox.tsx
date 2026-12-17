@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { uploadCsv, SessionExpiredError } from '../api'
+import { uploadCsv, DuplicateUploadError, SessionExpiredError } from '../api'
 import type { UploadKind } from '../api'
 import { UploadIcon } from './Icons'
 import { recall, remember } from '../remember'
@@ -69,6 +69,10 @@ function UploadBox({ onSessionExpired, onNotify }: UploadBoxProps) {
     } catch (err) {
       if (err instanceof SessionExpiredError) {
         onSessionExpired()
+      } else if (err instanceof DuplicateUploadError) {
+        // Already uploaded: a warning, not an error. Empty the box, as after a good upload.
+        onNotify(err.message, 'warning')
+        removeFile()
       } else {
         onNotify(err instanceof Error ? err.message : 'The upload failed.', 'error')
       }
