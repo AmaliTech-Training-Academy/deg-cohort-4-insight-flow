@@ -351,6 +351,56 @@ export async function getLatestRun(): Promise<PipelineRun | null> {
   return runs.length > 0 ? runs[0] : null
 }
 
+// --- Sales trace (US-14: the sales behind the revenue figures) ---
+
+// One sale, and where it came from.
+export type TracedSale = {
+  record_id: string // the sale or order id in the source, e.g. "S000067"
+  source: string // "pos_csv" or "orders_api"
+  date: string // "2026-11-01"
+  product: string
+  region: string // e.g. "Rwanda-Kigali"
+  country: string
+  channel: string // e.g. "in_store"
+  quantity: number
+  unit_price: number
+  amount: number
+  run: { run_id: string; started_at: string; status: string } | null
+  files: string[] // the uploaded files of that run; empty for the orders feed
+}
+
+// One page of sales. total_rows and total_amount count ALL pages, not just this one.
+export type SalesTracePage = {
+  total_rows: number
+  total_amount: number
+  limit: number
+  offset: number
+  items: TracedSale[]
+}
+
+// Asks for one page of the sales behind the figures, with the same filters as the Overview.
+// `limit` = how many sales, `offset` = how many to skip (like the run history).
+export async function getSalesTrace(filters: MetricFilters, limit: number, offset: number): Promise<SalesTracePage> {
+  const params = new URLSearchParams()
+  if (filters.startDate) {
+    params.append('start_date', filters.startDate)
+  }
+  if (filters.endDate) {
+    params.append('end_date', filters.endDate)
+  }
+  if (filters.country) {
+    params.append('country', filters.country)
+  }
+  params.append('limit', String(limit))
+  params.append('offset', String(offset))
+
+  const response = await authorizedFetch('/api/metrics/trace/sales?' + params.toString(), 'GET')
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response, 'Could not load the sales.'))
+  }
+  return await response.json()
+}
+
 // --- Logout ---
 
 // Tells the backend to end this session, then forgets the token.
