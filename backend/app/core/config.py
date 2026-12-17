@@ -16,7 +16,15 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=ROOT_ENV_FILE, extra="ignore")
 
     environment: Literal["dev", "test", "prod"]
+    # The app's database connection. With APP_DB_USER set, this should use that
+    # limited user: it can read and change rows, but not create or drop tables.
     database_url: SecretStr
+    # Migrations only: the database owner, who may change tables. Empty = DATABASE_URL.
+    migration_database_url: SecretStr | None = None
+    # The limited user the migrations create and grant row rights to. Both empty =
+    # no limited user (the app keeps whatever DATABASE_URL says).
+    app_db_user: str | None = None
+    app_db_password: SecretStr | None = None
     jwt_secret: SecretStr
     access_token_minutes: int = 15
     refresh_token_days: int = 7
