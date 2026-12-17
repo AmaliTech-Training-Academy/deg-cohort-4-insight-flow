@@ -17,6 +17,9 @@ function UploadBox({ onSessionExpired }: UploadBoxProps) {
   const [error, setError] = useState('')
   // True while a file is being dragged over the drop area, to highlight it.
   const [dragging, setDragging] = useState(false)
+  // Changing this number gives the file input a new key, so React replaces it with an
+  // empty one. Without it, choosing the same file again after Remove would do nothing.
+  const [inputKey, setInputKey] = useState(0)
 
   // Used by both the "Choose CSV file" button and drag and drop.
   function chooseFile(files: FileList | null) {
@@ -30,6 +33,14 @@ function UploadBox({ onSessionExpired }: UploadBoxProps) {
       return
     }
     setFile(chosen)
+  }
+
+  // Forget the chosen file, so another one can be picked.
+  function removeFile() {
+    setFile(null)
+    setResult(null)
+    setError('')
+    setInputKey(inputKey + 1)
   }
 
   async function handleSubmit(event: FormEvent) {
@@ -98,6 +109,7 @@ function UploadBox({ onSessionExpired }: UploadBoxProps) {
             <UploadIcon />
             Choose CSV file
             <input
+              key={inputKey}
               type="file"
               accept=".csv"
               className="visually-hidden"
@@ -105,7 +117,18 @@ function UploadBox({ onSessionExpired }: UploadBoxProps) {
             />
           </label>
           {file ? (
-            <span className="dropzone-file">{file.name}</span>
+            <>
+              <span className="dropzone-file">{file.name}</span>
+              <button
+                type="button"
+                className="remove-file"
+                onClick={removeFile}
+                disabled={uploading}
+                aria-label={'Remove ' + file.name}
+              >
+                Remove
+              </button>
+            </>
           ) : (
             <span className="dropzone-text">or drag it here</span>
           )}

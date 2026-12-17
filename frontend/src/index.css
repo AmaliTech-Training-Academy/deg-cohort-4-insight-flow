@@ -815,6 +815,22 @@ a {
   overflow-wrap: anywhere;
 }
 
+/* Small text button next to the chosen file name. */
+.remove-file {
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  color: var(--muted);
+  text-decoration: underline;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.remove-file:hover:not(:disabled) {
+  color: var(--error);
+}
+
 .success-text {
   display: flex;
   align-items: flex-start;
