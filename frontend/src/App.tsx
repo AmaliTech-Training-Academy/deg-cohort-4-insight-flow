@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Header from './components/Header'
 import Aurora from './components/Aurora'
 import LoginPage from './components/LoginPage'
+import FailedRunBanner from './components/FailedRunBanner'
 import OverviewPage from './pages/OverviewPage'
 import DataImportsPage from './pages/DataImportsPage'
 import type { Page } from './components/Header'
@@ -102,6 +103,13 @@ function App() {
         onNavigate={goToPage}
         onLogout={handleLogout}
       />
+      {/* Admins only: a warning on every page when the newest pipeline run failed. */}
+      {isAdmin && (
+        <FailedRunBanner
+          onView={showImports ? undefined : () => goToPage('imports')}
+          onSessionExpired={handleSessionExpired}
+        />
+      )}
       <main>
         {showImports ? (
           <DataImportsPage onSessionExpired={handleSessionExpired} />
