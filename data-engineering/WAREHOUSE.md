@@ -386,3 +386,57 @@ Expected output:
 
 Note: the worker starts before the backend's tables exist, so its first sweep logs an
 error until `alembic upgrade head` has run in the backend; it recovers by itself.
+
+## 6. Data lineage
+
+Every warehouse fact can be traced back to the source record, the file and the run that
+produced it. Each layer carries the same two keys: `run_id` and `source_record_id`.
+
+```
+fact_* (warehouse)        source_name, source_record_id, run_id, loaded_at
+   │  same run_id + source_record_id
+staging.clean_*           the validated values
+   │
+staging.raw_*             the values exactly as received (all text), ingested_at
+   │                      └─ or staging.rejected_records: rule, reason, raw_payload
+staging.uploaded_files    original_filename, uploaded_by, uploaded_at   (by run_id + kind)
+staging.pipeline_runs     who triggered the run, when, final status
+etl_run_log (warehouse)   rows read / inserted / updated per table and run
+```
+
+| Question | Answered by |
+|---|---|
+| Where did this fact come from? | `fact_*.source_name` + `source_record_id`, e.g. `pos_csv` / `S000069` |
+| Which run loaded it, and when? | `fact_*.run_id`, `loaded_at` |
+| What did the source originally say? | `staging.raw_*`, every value kept unchanged as text |
+| Did validation change it? | compare `staging.clean_*` with `staging.raw_*` (fixed dates and codes) |
+| Why is a record not in the warehouse? | `staging.rejected_records`: `rule`, `reason`, the original `raw_payload` |
+| Which file, uploaded by whom? | `staging.uploaded_files`: `original_filename`, `uploaded_by`, `uploaded_at` |
+| Did every row of the run arrive? | `etl_run_log` and `reconcile_run` (raw = clean + rejected = loaded) |
+
+### Trace one record
+
+POS sale `S000069` arrived with the date `08/11/2026`, which validation fixed to
+`2026-11-08`. The warehouse and the app database are separate, so two queries:
+
+```powershell
+# 1. The fact in the warehouse
+docker exec insightflow-warehouse psql -U insightflow_wh -d insightflow_warehouse -c "SELECT source_name, source_record_id, run_id, loaded_at, quantity, total_amount FROM fact_sales WHERE source_record_id = 'S000069';"
+
+# 2. Its clean and raw rows, and the file it came from
+docker exec insightflow-postgres psql -U insightflow -d insightflow -c "SELECT r.sale_id, r.sale_date AS raw_date, c.sale_date AS clean_date, r.ingested_at, f.original_filename, f.uploaded_by FROM staging.raw_pos_sales r JOIN staging.clean_pos_sales c USING (run_id, source_record_id) LEFT JOIN staging.uploaded_files f ON f.run_id = r.run_id AND f.kind = 'pos_sales' WHERE r.source_record_id = 'S000069';"
+```
+
+A record that never reached the warehouse, e.g. `S000086` (region `GH-XXX`):
+
+```powershell
+docker exec insightflow-postgres psql -U insightflow -d insightflow -c "SELECT source_name, source_record_id, rule, reason, raw_payload FROM staging.rejected_records WHERE source_record_id = 'S000086';"
+```
+
+### Limits (by design)
+
+| Limit | Why | If it is ever needed |
+|---|---|---|
+| A fact keeps only its **latest** `run_id`: a later run that re-delivers the record re-stamps it | so "what did run X deliver?" and reconciliation stay exact; the staging tables keep every run's raw, clean and rejected rows, so the history is not lost | a `fact_load_history (run_id, target_table, source_record_id, loaded_at)` table filled by `load.py` |
+| Raw rows link to a **run**, not to one uploaded file: two POS files in one run cannot be told apart row by row | the backend's `raw_*` tables have no upload id | an `upload_id` column on `raw_*` (backend) |
+| `dim_customer` has no lineage columns, only `first_seen_date` | it is a dimension shared by all sources | the facts that reference the customer carry the lineage |
