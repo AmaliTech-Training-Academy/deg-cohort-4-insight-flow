@@ -5,4 +5,5 @@ psycopg2-binary==2.9.11
 python-dotenv==1.2.1
 matplotlib==3.10.7
 alembic==1.20.1
+pytest
 redis==8.2.1
