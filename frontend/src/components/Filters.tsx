@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { CalendarIcon, ChevronDownIcon } from './Icons'
 import { addDays, formatRange } from '../format'
 
@@ -20,6 +21,7 @@ type FiltersProps = {
   onStartDateChange: (value: string) => void
   onEndDateChange: (value: string) => void
   onRegionChange: (value: string) => void
+  children?: ReactNode // extra buttons shown after 7d / 30d / 90d, e.g. Print
 }
 
 // Region buttons on the left; the date range pill and 7d / 30d / 90d on the right.
@@ -32,6 +34,7 @@ function Filters({
   onStartDateChange,
   onEndDateChange,
   onRegionChange,
+  children,
 }: FiltersProps) {
   // Whether the From / To box under the date pill is open.
   const [open, setOpen] = useState(false)
@@ -171,6 +174,8 @@ function Filters({
             </button>
           ))}
         </div>
+
+        {children}
       </div>
     </div>
   )

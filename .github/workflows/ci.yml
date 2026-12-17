@@ -43,7 +43,7 @@ jobs:
       - name: Start the backend stack
         run: |
           cp .env.example .env
-          docker compose up -d --build --wait postgres redis backend
+          docker compose up -d --build --wait postgres redis data-postgres backend
 
       - name: Wait for the API
         run: timeout 60 bash -c 'until curl -sf http://localhost:8000/api/health; do sleep 2; done'
