@@ -87,12 +87,19 @@ function OverviewPage({ onSessionExpired }: OverviewPageProps) {
           setData(SAMPLE_DATA)
           return
         }
-        setData(real)
         // Make the date filter fit the real days (they differ from the sample's).
         const first = real.dailyRevenue.labels[0]
         const last = real.dailyRevenue.labels[real.dailyRevenue.labels.length - 1]
-        setStartDate((current) => (current === FIRST_DAY || current < first || current > last ? first : current))
-        setEndDate((current) => (current === LAST_DAY || current < first || current > last ? last : current))
+        const fittedStart = startDate === FIRST_DAY || startDate < first || startDate > last ? first : startDate
+        const fittedEnd = endDate === LAST_DAY || endDate < first || endDate > last ? last : endDate
+        if (fittedStart !== startDate || fittedEnd !== endDate) {
+          // These figures are for the wrong dates: don't show them. Changing the
+          // dates loads the page again, and that answer is the one shown.
+          setStartDate(fittedStart)
+          setEndDate(fittedEnd)
+          return
+        }
+        setData(real)
       })
       .catch((err) => {
         if (ignore) {
