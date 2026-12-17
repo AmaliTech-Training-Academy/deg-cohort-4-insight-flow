@@ -1024,7 +1024,24 @@ a {
   overflow-wrap: anywhere;
 }
 
+/* "Choose CSV file" when both upload sources are switched off. */
+.file-button.is-disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.upload-off {
+  margin-top: 8px;
+}
+
 /* Small text button next to the chosen file name. */
+/* Small green tag next to a file that was uploaded. */
+.uploaded-tag {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--success);
+}
+
 .remove-file {
   padding: 0;
   font: inherit;
@@ -1074,6 +1091,12 @@ a {
 .toast-success .icon {
   margin-top: 3px;
   color: var(--success-bright);
+}
+
+/* Amber: nothing broke, but worth reading (e.g. a file that was already uploaded). */
+.toast-warning {
+  color: #92400e;
+  border-left-color: #f59e0b;
 }
 
 .toast-error {

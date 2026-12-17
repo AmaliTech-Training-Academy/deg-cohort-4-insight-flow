@@ -215,11 +215,18 @@ export type PipelineRun = {
 }
 
 // Uploads a CSV file; it waits on the server until the next pipeline run.
+// The same file was uploaded before (409). Nothing broke and nothing was saved;
+// the message says when it was uploaded and imported.
+export class DuplicateUploadError extends Error {}
+
 export async function uploadCsv(kind: UploadKind, file: File): Promise<UploadResult> {
   const form = new FormData()
   form.append('file', file)
   // No content type here: the browser sets it (with the file boundary) itself.
   const response = await authorizedFetch('/api/ingestion/uploads/' + kind, 'POST', form)
+  if (response.status === 409) {
+    throw new DuplicateUploadError(await readErrorMessage(response, 'This file was already uploaded.'))
+  }
   if (!response.ok) {
     throw new Error(await readErrorMessage(response, 'The upload failed.'))
   }
