@@ -30,6 +30,13 @@ export function summarySentence(summary: Summary): string {
     summary.total_sales.toLocaleString('en-US') +
     ' sales.'
 
+  const rating = ' Customers rate us ' + summary.avg_satisfaction.toFixed(1) + ' out of 5'
+
+  // No trend known (the real data has none yet): stop after the rating.
+  if (summary.satisfaction_change === null) {
+    return sales + rating + '.'
+  }
+
   const change = oneDecimal(summary.satisfaction_change)
   let trend = ', the same as the previous 30 days.'
   if (change > 0) {
@@ -38,7 +45,7 @@ export function summarySentence(summary: Summary): string {
     trend = ', down ' + Math.abs(change).toFixed(1) + ' on the previous 30 days.'
   }
 
-  return sales + ' Customers rate us ' + summary.avg_satisfaction.toFixed(1) + ' out of 5' + trend
+  return sales + rating + trend
 }
 
 // 7-day average for each of the chosen days: that day plus the 6 days before it.

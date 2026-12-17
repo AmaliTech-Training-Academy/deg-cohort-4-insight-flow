@@ -76,9 +76,15 @@ function App() {
     setLoggedIn(false)
   }
 
+  // After logging in, always start on the Overview.
+  function handleLoginSuccess() {
+    goToPage('overview')
+    setLoggedIn(true)
+  }
+
   // Not logged in: show only the login page.
   if (!loggedIn) {
-    return <LoginPage onLoginSuccess={() => setLoggedIn(true)} />
+    return <LoginPage onLoginSuccess={handleLoginSuccess} />
   }
 
   // Admin pages only for admins; everyone else always sees the overview.
@@ -99,7 +105,7 @@ function App() {
         {showImports ? (
           <DataImportsPage onSessionExpired={handleSessionExpired} />
         ) : (
-          <OverviewPage />
+          <OverviewPage onSessionExpired={handleSessionExpired} />
         )}
       </main>
     </div>

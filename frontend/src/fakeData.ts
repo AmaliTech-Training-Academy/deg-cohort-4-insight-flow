@@ -6,8 +6,8 @@ export type Summary = {
   total_sales: number
   avg_order_value: number
   avg_satisfaction: number
-  satisfaction_change: number // compared with the previous 30 days (US-10)
-  inventory_turnover: number // how many times stock was sold through in the period
+  satisfaction_change: number | null // compared with the previous 30 days (US-10); null = not known
+  inventory_turnover: number | null // how many times stock was sold through; null = no stock data
 }
 
 export const fakeSummary: Summary = {
