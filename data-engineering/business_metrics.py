@@ -238,7 +238,7 @@ def customer_satisfaction(feedback, start_date=None, end_date=None, region=None,
     rows = [
         {"product": r["product"],
          "average_rating": round(float(r["average_rating"]), 2),
-         "csat_percent": round(100 * r["satisfied"] / r["responses"], 1),
+         "csat_percent": round(float(100 * r["satisfied"] / r["responses"]), 1),
          "responses": int(r["responses"])}
         for _, r in per_product.iterrows()
     ]
@@ -250,7 +250,7 @@ def customer_satisfaction(feedback, start_date=None, end_date=None, region=None,
         "rows": rows,
         "summary": {
             "average_rating": round(float(df["rating"].mean()), 2) if n else None,
-            "csat_percent": round(100 * (df["rating"] >= 4).sum() / n, 1) if n else None,
+            "csat_percent": round(float(100 * (df["rating"] >= 4).sum() / n), 1) if n else None,
             "responses": n,
         },
     }
