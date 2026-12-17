@@ -40,3 +40,17 @@ export function CheckIcon() {
     </svg>
   )
 }
+
+export function PrintIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" className="icon">
+      <path
+        d="M4 6V2h8v4M4 12H2.5V7h11v5H12M4 10h8v4H4z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}

@@ -1,17 +1,26 @@
 import { useEffect, useState } from 'react'
 import Filters from '../components/Filters'
-import MetricCard from '../components/MetricCard'
 import LineChart from '../components/LineChart'
 import BarChart from '../components/BarChart'
 import GroupedBarChart from '../components/GroupedBarChart'
+import ReportSection from '../components/ReportSection'
+import RatingScale from '../components/RatingScale'
+import { PrintIcon } from '../components/Icons'
 import { FIRST_DAY, LAST_DAY } from '../fakeData'
 import { SessionExpiredError } from '../api'
 import { loadOverviewData, SAMPLE_DATA } from '../overviewData'
 import type { OverviewData } from '../overviewData'
 import { filterByDateRange, filterByRegion } from '../filterData'
 import { recall, remember } from '../remember'
-import { money } from '../format'
-import { ratingChangeText, summarySentence } from '../insights'
+import { formatRange } from '../format'
+import {
+  dailyRevenueHeadline,
+  regionHeadline,
+  sevenDayAverage,
+  summarySentence,
+  topProductHeadline,
+} from '../insights'
+import { customerFacts, productFacts, ratingHeadline, regionFacts, revenueFacts } from '../reportFacts'
 
 // A saved date, used only if it is inside the data we have (YYYY-MM-DD text
 // compares in date order). Otherwise the default.
@@ -121,27 +130,20 @@ function OverviewPage({ onSessionExpired }: OverviewPageProps) {
   const dailyRevenue = filterByDateRange(data.dailyRevenue, startDate, endDate)
   const revenueByRegion = filterByRegion(data.revenueByRegion, region)
 
-  // Blue note when the rating went up, orange when it went down.
-  let ratingTrend: 'up' | 'down' | undefined
-  if (summary.satisfaction_change !== null && summary.satisfaction_change > 0) {
-    ratingTrend = 'up'
-  } else if (summary.satisfaction_change !== null && summary.satisfaction_change < 0) {
-    ratingTrend = 'down'
-  }
+  // The 7-day average for the chosen days, used for the revenue title and facts.
+  const average = sevenDayAverage(data.dailyRevenue, dailyRevenue.labels)
 
-  // Feedback has no region, so the rating always covers every region.
-  let ratingNote: string | undefined
-  if (summary.satisfaction_change !== null) {
-    ratingNote = ratingChangeText(summary.satisfaction_change)
-  } else if (region !== 'All') {
-    ratingNote = 'All regions: feedback has no region'
-  }
+  // The rating before, if the backend tells us how much it changed.
+  const previousRating =
+    summary.satisfaction_change === null ? null : summary.avg_satisfaction - summary.satisfaction_change
+
+  // "Sales report, 16 Sep to 14 Dec 2026" or "Sales report for Ghana, ..."
+  const reportTitle =
+    'Sales report' + (region === 'All' ? '' : ' for ' + region) + ', ' + formatRange(startDate, endDate)
 
   return (
     <div className="page page-overview">
       <div className="container">
-        <h1 className="visually-hidden">Overview</h1>
-
         <Filters
           startDate={startDate}
           endDate={endDate}
@@ -151,34 +153,47 @@ function OverviewPage({ onSessionExpired }: OverviewPageProps) {
           onStartDateChange={changeStartDate}
           onEndDateChange={changeEndDate}
           onRegionChange={changeRegion}
-        />
+        >
+          {/* The browser's print window can also save the page as a PDF. */}
+          <button type="button" className="btn pill-secondary print-button" onClick={() => window.print()}>
+            <PrintIcon />
+            Print or save as PDF
+          </button>
+        </Filters>
 
-        {/* The headline numbers, said as a sentence first. */}
-        <p className="summary">{summarySentence(summary)}</p>
+        <h1 className="report-title">{reportTitle}</h1>
+        <p className="report-lede">{summarySentence(summary)}</p>
 
-        <div className="figures">
-          <MetricCard title="Total revenue" value={money(summary.total_revenue)} />
-          <MetricCard title="Sales" value={summary.total_sales.toLocaleString('en-US')} />
-          <MetricCard title="Average order" value={money(summary.avg_order_value, 2)} />
-          <MetricCard
-            title="Customer rating"
-            value={summary.avg_satisfaction.toFixed(1)}
-            unit="/ 5"
-            note={ratingNote}
-            trend={ratingTrend}
-          />
-          <MetricCard
-            title="Stock turnover"
-            value={summary.inventory_turnover === null ? 'No data yet' : summary.inventory_turnover.toFixed(1) + ' times'}
-            note="Stock sold through in the period"
-          />
-        </div>
+        {/* One section per topic: the finding and its numbers on the left, the chart on the right. */}
+        <div className="report">
+          <ReportSection
+            title={dailyRevenueHeadline(dailyRevenue, average)}
+            facts={revenueFacts(summary, dailyRevenue, average)}
+          >
+            <LineChart data={dailyRevenue} allDays={data.dailyRevenue} withTitle={false} />
+          </ReportSection>
 
-        <LineChart data={dailyRevenue} allDays={data.dailyRevenue} />
+          <ReportSection
+            title={topProductHeadline(data.topProducts, summary.total_revenue)}
+            facts={productFacts(data.topProducts, summary.total_revenue)}
+          >
+            <BarChart data={data.topProducts} totalRevenue={summary.total_revenue} withTitle={false} />
+          </ReportSection>
 
-        <div className="chart-pair">
-          <BarChart data={data.topProducts} totalRevenue={summary.total_revenue} />
-          <GroupedBarChart data={revenueByRegion} />
+          <ReportSection title={regionHeadline(revenueByRegion).title} facts={regionFacts(revenueByRegion)}>
+            <GroupedBarChart data={revenueByRegion} withTitle={false} />
+          </ReportSection>
+
+          <ReportSection title={ratingHeadline(summary)} facts={customerFacts(summary)}>
+            {summary.avg_satisfaction > 0 && (
+              <RatingScale rating={summary.avg_satisfaction} previous={previousRating} />
+            )}
+            <p className="chart-note">
+              Average rating from customer survey answers, out of 5.
+              {/* Feedback has no region, so the rating always covers every region. */}
+              {region !== 'All' && ' Feedback has no region, so this covers all regions.'}
+            </p>
+          </ReportSection>
         </div>
 
         {data.isSample && (

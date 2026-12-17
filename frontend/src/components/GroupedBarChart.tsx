@@ -20,23 +20,24 @@ function styleFor(name: string) {
   return REGION_STYLES[name] || OTHER_REGION
 }
 
-// Each month gets 60px: two 12px bars, each in an 18px slot so their labels don't touch.
-const ROW_HEIGHT = 54
+// Each month gets 50px: two 10px bars, each in a 15px slot so their labels don't touch.
+const ROW_HEIGHT = 50
 
 // Writes "$148k" just past the end of each bar, in the region's text colour.
 const labels = valueLabels({
   format: (value) => moneyShort(value),
   position: 'after-bar',
-  size: 13,
+  size: 12,
   style: ({ label }) => ({ color: styleFor(label).text, weight: 400 }),
 })
 
 type GroupedBarChartProps = {
   data: GroupedChartData
+  withTitle?: boolean // false when the page shows the title somewhere else (the report layout)
 }
 
 // Monthly revenue per region: one pair of bars per month.
-function GroupedBarChart({ data }: GroupedBarChartProps) {
+function GroupedBarChart({ data, withTitle = true }: GroupedBarChartProps) {
   const { title, note } = regionHeadline(data)
 
   // The biggest value fills the full width, so every bar is drawn to the same scale.
@@ -54,7 +55,7 @@ function GroupedBarChart({ data }: GroupedBarChartProps) {
       backgroundColor: (context) => horizontalGradient(context.chart, styleFor(series.name).stops),
       borderRadius: 6,
       borderSkipped: 'start',
-      // Together these give 12px bars: 60px row x 0.6 = two 18px slots, x 0.667 = 12px.
+      // Together these give 10px bars: 50px row x 0.6 = two 15px slots, x 0.667 = 10px.
       categoryPercentage: data.series.length > 1 ? 0.6 : 0.3,
       barPercentage: 0.667,
     })),
@@ -70,7 +71,7 @@ function GroupedBarChart({ data }: GroupedBarChartProps) {
       y: {
         grid: { display: false },
         border: { display: false },
-        ticks: { color: INK, font: { size: 14 }, padding: 12 },
+        ticks: { color: INK, font: { size: 13 }, padding: 12 },
       },
     },
     plugins: { tooltip: { enabled: false } },
@@ -85,10 +86,10 @@ function GroupedBarChart({ data }: GroupedBarChartProps) {
 
   return (
     <section>
-      <h2 className="section-title">{title}</h2>
-      {note && <p className="chart-note">{note}</p>}
+      {withTitle && <h2 className="section-title">{title}</h2>}
+      {withTitle && note && <p className="chart-note">{note}</p>}
 
-      <div className="legend" style={{ marginTop: 14 }}>
+      <div className="legend" style={{ marginTop: withTitle ? 14 : 0 }}>
         {data.series.map((series) => (
           <span key={series.name} className="legend-item">
             <span className={'legend-swatch ' + styleFor(series.name).swatch} />
