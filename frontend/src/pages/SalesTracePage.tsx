@@ -99,7 +99,10 @@ function SalesTracePage({ onSessionExpired, onBack }: SalesTracePageProps) {
         {error && <p className="error-text">{error}</p>}
         {!error && data === null && <p className="notice">Loading the sales…</p>}
 
-        {data !== null && (
+        {/* No sales for these filters: one clear sentence instead of an empty table. */}
+        {data !== null && data.total_rows === 0 && <p className="notice">No sales for these dates and region.</p>}
+
+        {data !== null && data.total_rows > 0 && (
           <>
             <p className="trace-total">
               These {data.total_rows.toLocaleString('en-US')} sales add up to {money(data.total_amount, 2)}.
