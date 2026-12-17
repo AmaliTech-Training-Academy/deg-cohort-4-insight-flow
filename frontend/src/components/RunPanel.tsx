@@ -46,10 +46,11 @@ function timesText(run: PipelineRun): string {
 
 type RunPanelProps = {
   onSessionExpired: () => void
+  onRunFinished: () => void
 }
 
 // Start a pipeline run and follow its status (US-07).
-function RunPanel({ onSessionExpired }: RunPanelProps) {
+function RunPanel({ onSessionExpired, onRunFinished }: RunPanelProps) {
   const [run, setRun] = useState<PipelineRun | null>(null)
   const [polls, setPolls] = useState(0)
   const [starting, setStarting] = useState(false)
@@ -98,6 +99,10 @@ function RunPanel({ onSessionExpired }: RunPanelProps) {
         .then((updated) => {
           setRun(updated)
           setPolls(polls + 1)
+          // The run just finished: tell the page, so the history reloads.
+          if (!ACTIVE_STATUSES.includes(updated.status)) {
+            onRunFinished()
+          }
         })
         .catch((err) => {
           if (err instanceof SessionExpiredError) {
@@ -110,7 +115,7 @@ function RunPanel({ onSessionExpired }: RunPanelProps) {
 
     // If the page closes before the 3 seconds are up, cancel the timer.
     return () => clearTimeout(timer)
-  }, [run, polls, onSessionExpired])
+  }, [run, polls, onSessionExpired, onRunFinished])
 
   async function handleStart() {
     setError('')
@@ -143,6 +148,7 @@ function RunPanel({ onSessionExpired }: RunPanelProps) {
     setClosing(true)
     try {
       setRun(await closeRun(run.run_id))
+      onRunFinished()
     } catch (err) {
       if (err instanceof SessionExpiredError) {
         onSessionExpired()

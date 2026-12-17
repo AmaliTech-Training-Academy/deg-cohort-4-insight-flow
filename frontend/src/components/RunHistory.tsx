@@ -26,16 +26,18 @@ function finishedText(run: PipelineRun): string {
 
 type RunHistoryProps = {
   onSessionExpired: () => void
+  // Goes up by 1 each time a run finishes, so the table loads again.
+  version: number
 }
 
 // Table of past pipeline runs, newest first (US-07).
-function RunHistory({ onSessionExpired }: RunHistoryProps) {
+function RunHistory({ onSessionExpired, version }: RunHistoryProps) {
   const [runs, setRuns] = useState<PipelineRun[]>([])
   const [loading, setLoading] = useState(true)
   const [notAvailable, setNotAvailable] = useState(false)
   const [error, setError] = useState('')
 
-  // Load the history when the page opens.
+  // Load the history when the page opens, and again each time `version` changes.
   useEffect(() => {
     listRuns()
       .then((list) => setRuns(list))
@@ -49,7 +51,7 @@ function RunHistory({ onSessionExpired }: RunHistoryProps) {
         }
       })
       .finally(() => setLoading(false))
-  }, [onSessionExpired])
+  }, [onSessionExpired, version])
 
   if (loading) {
     return <p className="notice">Loading run history…</p>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import UploadBox from '../components/UploadBox'
 import RunPanel from '../components/RunPanel'
 import RunHistory from '../components/RunHistory'
@@ -29,6 +29,15 @@ type DataImportsPageProps = {
 function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
   // Which sources the server has set up, e.g. { inventory_db: true }. Empty until it answers.
   const [configured, setConfigured] = useState<Record<string, boolean>>({})
+
+  // Goes up by 1 each time a run finishes; the history reloads when it changes.
+  const [historyVersion, setHistoryVersion] = useState(0)
+
+  // useCallback keeps the same function between renders,
+  // so the run box's polling timer isn't restarted for nothing.
+  const refreshHistory = useCallback(() => {
+    setHistoryVersion((current) => current + 1)
+  }, [])
 
   useEffect(() => {
     let ignore = false
@@ -110,12 +119,12 @@ function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
 
         <div className="imports-pair">
           <UploadBox onSessionExpired={onSessionExpired} />
-          <RunPanel onSessionExpired={onSessionExpired} />
+          <RunPanel onSessionExpired={onSessionExpired} onRunFinished={refreshHistory} />
         </div>
 
         <section className="imports-history">
           <h2 className="section-title table-title">Run history</h2>
-          <RunHistory onSessionExpired={onSessionExpired} />
+          <RunHistory onSessionExpired={onSessionExpired} version={historyVersion} />
         </section>
       </div>
     </div>
