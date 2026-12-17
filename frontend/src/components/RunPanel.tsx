@@ -15,6 +15,10 @@ const ACTIVE_STATUSES = ['running', 'ingested', 'validated', 'loaded']
 const POLL_EVERY_MS = 3000
 const MAX_POLLS = 40
 
+// A normal run ends in a few seconds. One still going after 10 checks (30 seconds)
+// looks stuck, so Close run comes back to free the pipeline for a new run.
+const STUCK_AFTER_POLLS = 10
+
 // After Run pipeline is clicked, the page shows the run at once but waits this long
 // before really starting it, so Close run has time to stop it (like "Undo send").
 const START_DELAY_MS = 4000
@@ -291,7 +295,8 @@ function RunPanel({ onSessionExpired, onRunFinished, onNotify }: RunPanelProps) 
               Close run
             </button>
           )}
-          {isActive && (
+          {/* No Close run during a normal run: it would come too late. Only for a stuck one. */}
+          {isActive && polls >= STUCK_AFTER_POLLS && (
             <button type="button" className="btn pill-secondary" onClick={handleClose} disabled={closing}>
               {closing ? 'Closing…' : 'Close run'}
             </button>
