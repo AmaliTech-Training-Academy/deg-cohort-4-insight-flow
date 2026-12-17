@@ -1,23 +1,64 @@
+import Logo from './Logo'
 import type { CurrentUser } from '../api'
+
+// The pages the top bar can open.
+export type Page = 'overview' | 'imports'
 
 type HeaderProps = {
   user: CurrentUser | null
+  currentPage: Page
+  isAdmin: boolean
+  onNavigate: (page: Page) => void
   onLogout: () => void
 }
 
-function Header({ user, onLogout }: HeaderProps) {
+// Top bar: logo and page links on the left, who is logged in on the right.
+function Header({ user, currentPage, isAdmin, onNavigate, onLogout }: HeaderProps) {
+  // aria-current tells screen readers (and our CSS) which page is open.
+  function current(page: Page) {
+    return currentPage === page ? 'page' : undefined
+  }
+
   return (
-    <header className="header">
-      <span className="logo">InsightFlow</span>
-      <div className="header-right">
-        {user && (
-          <span className="user-info">
-            {user.email} <span className="role-badge">{user.role}</span>
-          </span>
-        )}
-        <button className="logout-button" onClick={onLogout}>
-          Log out
-        </button>
+    <header className="topbar">
+      <div className="container topbar-inner">
+        <div className="topbar-left">
+          <Logo />
+          <nav className="main-nav" aria-label="Main">
+            {/* Admin pages are only shown to admins (US-13). */}
+            {isAdmin && (
+              <button
+                type="button"
+                className="nav-link"
+                aria-current={current('imports')}
+                onClick={() => onNavigate('imports')}
+              >
+                Data imports
+              </button>
+            )}
+
+            {/* Second in the bar, but still the page that opens after logging in (see App). */}
+            <button
+              type="button"
+              className="nav-link"
+              aria-current={current('overview')}
+              onClick={() => onNavigate('overview')}
+            >
+              Overview
+            </button>
+          </nav>
+        </div>
+
+        <div className="topbar-user">
+          {user && (
+            <span>
+              {user.email}, {user.role}
+            </span>
+          )}
+          <button type="button" className="btn btn-small pill-secondary" onClick={onLogout}>
+            Log out
+          </button>
+        </div>
       </div>
     </header>
   )

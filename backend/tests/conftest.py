@@ -9,6 +9,7 @@ os.environ["DATABASE_URL"] = "postgresql+psycopg://test:test@localhost:5432/test
 os.environ["JWT_SECRET"] = "test-secret-that-is-long-enough-for-hs256-signing"
 os.environ["ACCESS_TOKEN_MINUTES"] = "15"
 os.environ["CORS_ORIGINS"] = '["http://testserver"]'
+os.environ["ALLOWED_HOSTS"] = '["testserver"]'  # the Host header TestClient sends
 
 from collections.abc import Callable, Iterator  # noqa: E402
 
@@ -31,7 +32,11 @@ from app.services.auth import start_session  # noqa: E402
 def db() -> Iterator[Session]:
     """A fresh in-memory database per test (StaticPool keeps one shared connection)."""
     engine = create_engine(
-        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+        # SQLite has no schemas: put the "staging" tables in the default one.
+        execution_options={"schema_translate_map": {"staging": None}},
     )
     Base.metadata.create_all(engine)
     with sessionmaker(bind=engine)() as session:

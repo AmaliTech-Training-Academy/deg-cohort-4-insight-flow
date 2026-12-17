@@ -1,0 +1,4 @@
+sale_id,sale_date,product_code,region_code,customer_id,quantity,unit_price
+QA-S1,13/10/2026,P001,GH-ACC,9901,2,24.50
+QA-S2,2026-10-02, p003 ,RW-KGL,9902,1,49.90
+QA-S3,2026-10-02,P002,rw-huy,9903,3,35.00

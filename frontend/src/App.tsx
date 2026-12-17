@@ -1,12 +1,22 @@
 import { useEffect, useState } from 'react'
 import Header from './components/Header'
-import Sidebar from './components/Sidebar'
+import Aurora from './components/Aurora'
 import LoginPage from './components/LoginPage'
+import FailedRunBanner from './components/FailedRunBanner'
 import OverviewPage from './pages/OverviewPage'
-import DataSourcesPage from './pages/DataSourcesPage'
-import type { Page } from './components/Sidebar'
+import DataImportsPage from './pages/DataImportsPage'
+import type { Page } from './components/Header'
 import { getToken, logout, getCurrentUser, SessionExpiredError } from './api'
 import type { CurrentUser } from './api'
+
+// Reads the page from the end of the address: "#imports" means Data imports,
+// anything else means the Overview.
+function pageFromAddress(): Page {
+  if (window.location.hash === '#imports') {
+    return 'imports'
+  }
+  return 'overview'
+}
 
 function App() {
   // Logged in if a token is already saved (so a page refresh keeps you in).
@@ -31,40 +41,80 @@ function App() {
       })
   }, [loggedIn])
 
-  // Which page is open in the main area.
-  const [page, setPage] = useState<Page>('overview')
+  // Which page is open in the main area. It starts from the address bar,
+  // so a refresh on http://localhost:3000/#imports stays on Data imports.
+  const [page, setPage] = useState<Page>(pageFromAddress())
+
+  // The browser's Back and Forward buttons change the address: follow them.
+  useEffect(() => {
+    function handleAddressChange() {
+      setPage(pageFromAddress())
+    }
+    window.addEventListener('hashchange', handleAddressChange)
+    // When App goes away, stop listening.
+    return () => window.removeEventListener('hashchange', handleAddressChange)
+  }, [])
+
+  // Open a page and write it in the address bar (#overview or #imports).
+  function goToPage(next: Page) {
+    setPage(next)
+    window.location.hash = next
+  }
 
   const isAdmin = user !== null && user.role === 'admin'
 
   async function handleLogout() {
     await logout()
     setUser(null)
-    setPage('overview')
+    goToPage('overview')
     setLoggedIn(false)
   }
 
   // Called by pages when the backend says the token has expired.
   function handleSessionExpired() {
     setUser(null)
-    setPage('overview')
+    goToPage('overview')
     setLoggedIn(false)
+  }
+
+  // After logging in, always start on the Overview.
+  function handleLoginSuccess() {
+    goToPage('overview')
+    setLoggedIn(true)
   }
 
   // Not logged in: show only the login page.
   if (!loggedIn) {
-    return <LoginPage onLoginSuccess={() => setLoggedIn(true)} />
+    return <LoginPage onLoginSuccess={handleLoginSuccess} />
   }
 
+  // Admin pages only for admins; everyone else always sees the overview.
+  const showImports = page === 'imports' && isAdmin
+
   return (
-    <div className="layout">
-      <Header user={user} onLogout={handleLogout} />
-      <Sidebar currentPage={page} isAdmin={isAdmin} onNavigate={setPage} />
-      <main className="content">
-        {/* Admin pages only for admins; everyone else always sees the overview. */}
-        {page === 'sources' && isAdmin ? (
-          <DataSourcesPage onSessionExpired={handleSessionExpired} />
+    <div className={showImports ? 'app app-imports' : 'app app-overview'}>
+      {/* The colour cloud behind the top of the page: taller on the Overview.
+          The key gives each page its own cloud, so the new one fades in. */}
+      <Aurora key={showImports ? 'short' : 'tall'} variant={showImports ? 'short' : 'tall'} />
+      <Header
+        user={user}
+        currentPage={showImports ? 'imports' : 'overview'}
+        isAdmin={isAdmin}
+        onNavigate={goToPage}
+        onLogout={handleLogout}
+      />
+      {/* Admins only: a warning on every page when the newest pipeline run failed. */}
+      {isAdmin && (
+        <FailedRunBanner
+          onView={showImports ? undefined : () => goToPage('imports')}
+          onSessionExpired={handleSessionExpired}
+        />
+      )}
+      <main>
+        {showImports ? (
+          <DataImportsPage onSessionExpired={handleSessionExpired} />
         ) : (
-          <OverviewPage />
+          <OverviewPage onSessionExpired={handleSessionExpired} />
         )}
       </main>
     </div>

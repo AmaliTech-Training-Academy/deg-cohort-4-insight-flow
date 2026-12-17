@@ -1,4 +1,0 @@
-sale_id,date,product,region,quantity,unit_price,customer_id,total
-POS-9001,2026-10-01,Widget A,Rwanda-Kigali,2,40.00,1001,80.00
-POS-9002,2026-10-01,,Ghana-Accra,1,120.00,1002,120.00
-POS-9003,2026-10-02,Gadget Y,Ghana-Kumasi,3,85.00,1003,255.00

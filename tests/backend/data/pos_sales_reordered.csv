@@ -1,0 +1,3 @@
+unit_price,quantity,note,sale_id,customer_id,region_code,product_code,sale_date
+24.50,2,first,QA-S1,9901,GH-ACC,P001,2026-10-01
+49.90,1,second,QA-S2,9902,RW-KGL,P003,2026-10-02

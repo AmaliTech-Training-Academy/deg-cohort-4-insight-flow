@@ -1,22 +1,12 @@
-from collections.abc import Iterator
-
 import pytest
-from sqlalchemy import create_engine, select
-from sqlalchemy.orm import Session, sessionmaker
-from sqlalchemy.pool import StaticPool
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from app.core.security import hash_password, verify_password
-from app.db.base import Base
 from app.models import User, UserRole
 from scripts.seed_dev_users import DEV_PASSWORD, SeedRefusedError, seed_dev_users
 
-
-@pytest.fixture
-def db() -> Iterator[Session]:
-    engine = create_engine("sqlite://", poolclass=StaticPool)
-    Base.metadata.create_all(engine)
-    with sessionmaker(bind=engine)() as session:
-        yield session
+# Uses the shared `db` fixture from conftest.py.
 
 
 def users_by_email(db: Session) -> dict[str, User]:
