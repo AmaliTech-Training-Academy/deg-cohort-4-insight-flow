@@ -19,7 +19,10 @@ from pathlib import Path
 
 import pytest
 
-WAREHOUSE_DATABASE_URL = os.getenv("WAREHOUSE_DATABASE_URL")
+WAREHOUSE_DATABASE_URL = os.getenv("WAREHOUSE_DATABASE_URL") or os.getenv("WAREHOUSE_URL")  # CI uses WAREHOUSE_URL
+if WAREHOUSE_DATABASE_URL:
+    # David's etl package and Olivier's loader read WAREHOUSE_DATABASE_URL themselves.
+    os.environ["WAREHOUSE_DATABASE_URL"] = WAREHOUSE_DATABASE_URL
 MANIFEST = Path(__file__).parents[2] / "data-generator" / "expected" / "manifest.json"
 
 

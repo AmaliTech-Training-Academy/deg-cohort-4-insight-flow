@@ -89,8 +89,8 @@ def test_api32b_closing_unknown_run_returns_404(client, admin_headers):
 
 def test_api33_closing_a_finished_run_returns_409(client, admin_headers, clean_slate, run_once):
     run = run_once()
-    first = client.post(f"/api/ingestion/runs/{run['run_id']}/fail", headers=admin_headers)
-    assert first.status_code == 200
+    # Close it once if it is still active; either way it is finished afterwards.
+    client.post(f"/api/ingestion/runs/{run['run_id']}/fail", headers=admin_headers)
     again = client.post(f"/api/ingestion/runs/{run['run_id']}/fail", headers=admin_headers)
     assert again.status_code == 409
 

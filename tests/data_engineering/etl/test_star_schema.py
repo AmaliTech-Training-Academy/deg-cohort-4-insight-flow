@@ -200,13 +200,19 @@ def test_etl04d_feedback_rating_outside_1_to_5_is_refused(tx, keys, rating):
 # ---------- after the pipeline has run ----------
 
 def test_etl06_loaded_warehouse_matches_the_manifest(tx, manifest):
-    sales = tx.execute(text("SELECT COUNT(*) FROM fact_sales")).scalar()
+    """After a full load of Prince's sample data (see tests/e2e), the warehouse totals match
+    his manifest. Rows from QA tests (source_record_id 'QA-...') are left out."""
+    prince = "source_record_id NOT LIKE 'QA-%'"
+    sales = tx.execute(text(f"SELECT COUNT(*) FROM fact_sales WHERE {prince}")).scalar()
     if sales == 0:
-        pytest.skip("fact_sales is empty: the pipeline has not loaded data yet")
+        pytest.skip("No sample data in the warehouse yet: run the full load (tests/e2e) first")
     t = manifest["totals"]
-    revenue, units = tx.execute(text("SELECT SUM(total_amount), SUM(quantity) FROM fact_sales")).one()
+    revenue, units = tx.execute(text(
+        f"SELECT SUM(total_amount), SUM(quantity) FROM fact_sales WHERE {prince}")).one()
     assert sales == t["expected_loaded_sales"]
     assert float(revenue) == pytest.approx(t["expected_revenue"], abs=0.005)
     assert units == t["expected_units"]
-    assert tx.execute(text("SELECT COUNT(*) FROM fact_feedback")).scalar() == t["expected_loaded_feedback"]
-    assert tx.execute(text("SELECT COUNT(*) FROM fact_inventory")).scalar() == t["expected_loaded_inventory"]
+    assert tx.execute(text(f"SELECT COUNT(*) FROM fact_feedback WHERE {prince}")).scalar() \
+        == t["expected_loaded_feedback"]
+    assert tx.execute(text(f"SELECT COUNT(*) FROM fact_inventory WHERE {prince}")).scalar() \
+        == t["expected_loaded_inventory"]
