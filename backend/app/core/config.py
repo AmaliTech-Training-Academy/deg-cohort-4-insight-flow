@@ -36,6 +36,14 @@ class Settings(BaseSettings):
     # e.g. postgresql+psycopg://user:pass@data-postgres:5432/insightflow_data.
     # Empty = inventory is not ingested. A read-only database user is enough.
     inventory_database_url: SecretStr | None = None
+    # Addresses an admin may set in the dashboard instead (US-04). Only these hosts
+    # are accepted, so a secret is never sent to a server the operator did not
+    # approve. Empty = the dashboard cannot change that address.
+    orders_api_allowed_hosts: list[str] = []
+    inventory_allowed_hosts: list[str] = []
+    # Password for an inventory address set in the dashboard (host, port, database
+    # and user come from the dashboard; the password only ever lives here).
+    inventory_db_password: SecretStr | None = None
     # Redis, where finished ingestions are queued for the ETL worker (LPUSH of the
     # run id). Empty = runs are not queued: they stay "ingested" until queued by hand.
     redis_url: SecretStr | None = None

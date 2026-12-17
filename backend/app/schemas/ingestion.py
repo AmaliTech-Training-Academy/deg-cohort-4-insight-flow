@@ -77,6 +77,8 @@ class SourceResponse(BaseModel):
     configured: bool
     pending_uploads: int | None
     enabled: bool  # the admin's switch: runs skip a source that is off
+    address: str | None  # an address an admin set in the dashboard (never a secret)
+    address_editable: bool  # whether this server lets admins set that address
     updated_at: datetime | None  # when an admin last changed the switch
     updated_by: str | None  # that admin's email
 
@@ -87,3 +89,22 @@ class SourceUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     enabled: bool
+
+
+class OrdersAddress(BaseModel):
+    """A new orders API address: https, on a host the server allows."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    url: str = Field(max_length=2048)
+
+
+class InventoryAddress(BaseModel):
+    """A new inventory database address. The password stays in the server's .env."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    host: str = Field(max_length=255)
+    port: int = 5432
+    database: str = Field(max_length=63)
+    user: str = Field(max_length=63)
