@@ -15,6 +15,7 @@ from app.connectors.orders_json_connector import fetch_orders, read_orders
 from app.core.config import Settings, get_settings
 from app.db.session import SessionLocal
 from app.services.etl_queue import enqueue_run
+from app.services.validation import validate_run
 from app.models import (
     PipelineRun,
     RawFeedback,
@@ -185,47 +186,87 @@ def close_run(db: Session, run_id: uuid.UUID, admin: User) -> PipelineRun:
 
 
 def ingest_all(run_id: uuid.UUID, session_factory: Callable[[], Session] = SessionLocal) -> None:
-    """Store every source's rows raw under this run, all or nothing.
+    """Ingest every source, validate the rows, then hand the run to the ETL worker.
 
     Sources: every pending CSV upload, the online orders feed (from ORDERS_API_URL,
     or else ORDERS_JSON_PATH) when one is set, and the inventory table when
     INVENTORY_DATABASE_URL is set. Runs in the background after the trigger has
-    answered. On success the run is "ingested" and its id is queued for the ETL
-    worker; on any error nothing is stored and the run is "failed" with a
-    generic message (the details go to the server log only).
+    answered, in two steps with their own transaction:
+
+    1. ingestion: every row stored raw, all or nothing -> "ingested";
+    2. validation (validate_run): clean_* and rejected_records -> "validated".
+
+    Only then is the run id queued for the worker. On an error the step's writes
+    are undone and the run is "failed" with a generic message (the details go to
+    the server log only); raw rows saved by step 1 stay. A run an admin closed
+    meanwhile is left as the admin closed it.
     """
-    settings = get_settings()
-    inventory_url = settings.inventory_database_url
     with session_factory() as db:
-        try:
-            run = db.get(PipelineRun, run_id)
-            _ingest_pending_uploads(db, run)
-            _ingest_orders(db, run, settings)
-            if inventory_url is not None:
-                _ingest_inventory(db, run, inventory_url.get_secret_value())
-            # Last step before saving: every source is read, so the lock is held briefly.
-            if not _still_running(db, run_id):
-                db.rollback()  # closed by an admin meanwhile: keep nothing
-                logger.warning("Run %s was closed during ingestion; rows discarded", run_id)
-                return
-            run.status = "ingested"
-            db.commit()
-        except Exception:
-            db.rollback()
-            logger.exception("Ingestion failed for run %s", run_id)
-            run = db.get(PipelineRun, run_id)
-            if run.status != "running":
-                return  # closed by an admin meanwhile: keep the admin's message
-            run.status = "failed"
-            run.error_message = "Ingestion failed; the server log has the details"
-            run.finished_at = func.now()
-            db.commit()
+        if not _ingest_step(db, run_id):
             return
-    # Only now, with "ingested" saved: the worker must never see a run before its data.
+    with session_factory() as db:
+        if not _validate_step(db, run_id):
+            return
+    # Only now, with "validated" saved: the worker must never see a run before its data.
     enqueue_run(run_id)
 
 
-def _still_running(db: Session, run_id: uuid.UUID) -> bool:
+def _ingest_step(db: Session, run_id: uuid.UUID) -> bool:
+    """Store every source's rows raw under the run; True when it is "ingested"."""
+    settings = get_settings()
+    inventory_url = settings.inventory_database_url
+    try:
+        run = db.get(PipelineRun, run_id)
+        _ingest_pending_uploads(db, run)
+        _ingest_orders(db, run, settings)
+        if inventory_url is not None:
+            _ingest_inventory(db, run, inventory_url.get_secret_value())
+        # Last step before saving: every source is read, so the lock is held briefly.
+        if not _has_status(db, run_id, "running"):
+            db.rollback()  # closed by an admin meanwhile: keep nothing
+            logger.warning("Run %s was closed during ingestion; rows discarded", run_id)
+            return False
+        run.status = "ingested"
+        db.commit()
+        return True
+    except Exception:
+        db.rollback()
+        logger.exception("Ingestion failed for run %s", run_id)
+        _mark_failed(db, run_id, "running", "Ingestion failed; the server log has the details")
+        return False
+
+
+def _validate_step(db: Session, run_id: uuid.UUID) -> bool:
+    """Prince's validate_run on the ingested rows; True when the run is "validated"."""
+    try:
+        counts = validate_run(db, run_id)
+        if not _has_status(db, run_id, "ingested"):
+            db.rollback()  # closed by an admin meanwhile: keep its raw rows only
+            logger.warning("Run %s was closed during validation; results discarded", run_id)
+            return False
+        db.get(PipelineRun, run_id).status = "validated"
+        db.commit()
+    except Exception:
+        db.rollback()
+        logger.exception("Validation failed for run %s", run_id)
+        _mark_failed(db, run_id, "ingested", "Validation failed; the server log has the details")
+        return False
+    logger.info("Run %s validated: %s", run_id, counts)
+    return True
+
+
+def _mark_failed(db: Session, run_id: uuid.UUID, expected: str, message: str) -> None:
+    """End the run as "failed", unless it already left `expected` (e.g. closed by an admin)."""
+    run = db.get(PipelineRun, run_id)
+    if run is None or run.status != expected:
+        return
+    run.status = "failed"
+    run.error_message = message
+    run.finished_at = func.now()
+    db.commit()
+
+
+def _has_status(db: Session, run_id: uuid.UUID, expected: str) -> bool:
     """Read the run's current status, locking its row until the commit.
 
     The lock makes an admin's close wait until this transaction ends, so the
@@ -235,7 +276,7 @@ def _still_running(db: Session, run_id: uuid.UUID) -> bool:
     current = db.scalar(
         select(PipelineRun.status).where(PipelineRun.run_id == run_id).with_for_update()
     )
-    return current == "running"
+    return current == expected
 
 
 def _ingest_pending_uploads(db: Session, run: PipelineRun) -> None:
