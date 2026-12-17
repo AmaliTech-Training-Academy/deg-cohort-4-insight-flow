@@ -1,1 +1,1 @@
-sale_id,date,product,region,quantity,unit_price,customer_id,total
+sale_id,sale_date,product_code,region_code,customer_id,quantity,unit_price

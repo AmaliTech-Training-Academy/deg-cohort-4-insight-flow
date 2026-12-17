@@ -1,200 +1,190 @@
-"""Card #40 - Ingestion tests: POS CSV source.
+"""Card #40 - ingestion tests (US-01, US-02, US-03, US-07, US-13).
 
-Rules tested come from Aline's doc, section "CSV upload rules":
-- good rows go to staging, bad rows are rejected with a reason, the run still succeeds
-- missing required column -> whole file rejected with 422
-- not a valid CSV -> 422; file too large -> 413
-- duplicates follow Prince's rules (team decision): an exact duplicate is dropped,
-  and is counted neither as accepted nor as rejected
-  (rows_read = rows_accepted + rows_rejected + duplicates dropped)
+Source: Aline's code on develop (backend/app/api/routes/ingestion.py,
+connectors/csv_connector.py, services/ingestion.py) and her QA doc (16 Dec).
 
-CSV columns and the fix / reject / drop rules come from Prince's data generator
-(PR #50: data-generator/files/sample_sales.csv and expected/injected_issues.csv):
-    sale_id, date, product, region, quantity, unit_price, customer_id, total
+Two steps:
+    upload  POST /api/ingestion/uploads/{pos_sales|feedback}  file checks only -> 201 / 413 / 422
+    run     POST /api/ingestion/runs                         every row stored raw -> "ingested"
+Row problems (bad dates, missing values, duplicates) are NOT rejected here: every row is
+stored raw, and Prince's validation rejects them later (card #41, VAL-01 to VAL-07).
 """
 import json
 from pathlib import Path
+
 import pytest
 
-pytestmark = pytest.mark.ingestion
+from tests.backend.conftest import upload
+
+pytestmark = [pytest.mark.ingestion, pytest.mark.usefixtures("ingestion_api")]
 
 
-def assert_counts_add_up(run):
-    assert run["rows_read"] == run["rows_accepted"] + run["rows_rejected"], run
+# ---------- upload: file checks (US-01, US-03) ----------
+
+def test_ing01_valid_pos_csv_is_saved_with_its_row_count(client, admin_headers, data_file):
+    r = upload(client, admin_headers, "pos_sales", data_file("pos_sales_valid.csv"))
+    assert r.status_code == 201, r.text
+    body = r.json()
+    assert body["kind"] == "pos_sales" and body["row_count"] == 5
+    assert body["upload_id"] and body["original_filename"] == "pos_sales_valid.csv"
+    assert body["size_bytes"] == data_file("pos_sales_valid.csv").stat().st_size
 
 
-def assert_rejected_cleanly(response, run):
-    """The file must be refused: 422 at upload, or a failed run with a message."""
-    if run is None:
-        assert response.status_code == 422, response.text
-        assert response.json().get("detail"), "422 should explain why"
-    else:
-        assert run["status"] == "failed", run
-        assert run["error_message"], "a failed run must say why"
+def test_ing02_header_only_csv_is_rejected(client, admin_headers, data_file):
+    r = upload(client, admin_headers, "pos_sales", data_file("pos_sales_empty.csv"))
+    assert r.status_code == 422
+    assert r.json()["detail"], "the message must say why"
 
 
-# ---------- valid data ----------
-
-def test_ing01_valid_csv_is_fully_ingested(ingest_csv, data_file):
-    response, run = ingest_csv(data_file("pos_sales_valid.csv"))
-
-    assert response.status_code == 202
-    assert run["status"] == "success"
-    assert run["rows_read"] == 5
-    assert run["rows_accepted"] == 5
-    assert run["rows_rejected"] == 0
-    assert not run["error_message"]
+def test_ing03_completely_empty_file_is_rejected(client, admin_headers):
+    r = upload(client, admin_headers, "pos_sales", content=b"", filename="empty.csv")
+    assert r.status_code == 422
 
 
-# ---------- whole file refused ----------
-
-def test_ing02_header_only_csv_is_rejected(ingest_csv, data_file):
-    response, run = ingest_csv(data_file("pos_sales_empty.csv"))
-    assert_rejected_cleanly(response, run)
-
-
-def test_ing03_completely_empty_file_is_rejected(ingest_csv, tmp_path):
-    empty = tmp_path / "empty.csv"
-    empty.write_bytes(b"")
-    response, run = ingest_csv(empty)
-    assert_rejected_cleanly(response, run)
+def test_ing04_missing_required_column_is_rejected_and_named(client, admin_headers, data_file):
+    r = upload(client, admin_headers, "pos_sales", data_file("pos_sales_missing_column.csv"))
+    assert r.status_code == 422
+    assert "unit_price" in r.json()["detail"]
 
 
-def test_ing04_missing_required_column_rejects_whole_file(ingest_csv, data_file):
-    response, run = ingest_csv(data_file("pos_sales_missing_column.csv"))
-
-    assert response.status_code == 422, response.text
-    assert "total" in response.text.lower(), "the error should name the missing column"
+def test_ing05_non_csv_file_is_rejected(client, admin_headers, data_file):
+    r = upload(client, admin_headers, "pos_sales", data_file("not_a_csv.txt"))
+    assert r.status_code == 422
 
 
-def test_ing05_non_csv_file_returns_422(ingest_csv, data_file):
-    response, run = ingest_csv(data_file("not_a_csv.txt"))
-    assert response.status_code == 422, response.text
+@pytest.mark.parametrize("content,why", [
+    (b"sale_id,sale_date\x00,product_code\nS1,2026-10-01\x00,P001\n", "NUL bytes"),
+    (bytes(range(128, 256)) * 10, "not UTF-8 text"),
+])
+def test_ing06_binary_file_renamed_to_csv_is_rejected(client, admin_headers, content, why):
+    r = upload(client, admin_headers, "pos_sales", content=content, filename="photo.csv")
+    assert r.status_code == 422, f"{why}: got {r.status_code}"
 
 
-def test_ing06_binary_file_renamed_to_csv_returns_422(ingest_csv, tmp_path):
-    fake = tmp_path / "photo.csv"
-    fake.write_bytes(bytes(range(256)) * 20)
-    response, run = ingest_csv(fake)
-    assert response.status_code == 422, response.text
+def test_ing07_file_over_10_mb_is_rejected(client, admin_headers):
+    header = b"sale_id,sale_date,product_code,region_code,customer_id,quantity,unit_price\n"
+    row = b"QA-S0000001,2026-10-01,P001,GH-ACC,9901,2,24.50\n"
+    big = header + row * (10 * 1024 * 1024 // len(row) + 100)
+    r = upload(client, admin_headers, "pos_sales", content=big, filename="big.csv")
+    assert r.status_code == 413
 
 
-# PENDING (Aline): the 10 MB limit is proposed, not final.
-MAX_UPLOAD_MB = 10
+def test_ing12_path_like_filename_is_harmless(client, admin_headers, data_file):
+    r = upload(client, admin_headers, "pos_sales", data_file("pos_sales_valid.csv"),
+               filename="../../etc/passwd.csv")
+    assert r.status_code == 201, r.text
 
 
-def test_ing07_oversized_file_returns_413(ingest_csv, data_file, tmp_path):
-    header = data_file("pos_sales_valid.csv").read_text().splitlines()[0]
-    row = "POS-{:07d},2026-10-01,Widget A,Rwanda-Kigali,2,40.00,1001,80.00\n"
-    big = tmp_path / "big.csv"
-    with big.open("w") as f:
-        f.write(header + "\n")
-        i = 0
-        while f.tell() < (MAX_UPLOAD_MB + 1) * 1024 * 1024:
-            f.write(row.format(i))
-            i += 1
-    response, run = ingest_csv(big)
-    assert response.status_code == 413, response.text
+def test_ing21_columns_in_any_order_with_extra_columns_are_accepted(client, admin_headers, data_file):
+    # Columns are matched by name; extra columns are ignored (Aline's CSV rules)
+    r = upload(client, admin_headers, "pos_sales", data_file("pos_sales_reordered.csv"))
+    assert r.status_code == 201, r.text
+    assert r.json()["row_count"] == 2
 
 
-# ---------- bad rows rejected, run still succeeds ----------
-
-def test_ing08_row_with_missing_product_is_rejected_others_accepted(ingest_csv, data_file):
-    # Prince's rules: missing_product -> reject
-    response, run = ingest_csv(data_file("pos_sales_missing_value.csv"))
-
-    assert run["status"] == "success"
-    assert run["rows_read"] == 3
-    assert run["rows_accepted"] == 2
-    assert run["rows_rejected"] == 1
+def test_ing15_valid_feedback_csv_is_saved(client, admin_headers, data_file):
+    r = upload(client, admin_headers, "feedback", data_file("feedback_valid.csv"))
+    assert r.status_code == 201, r.text
+    assert r.json()["kind"] == "feedback" and r.json()["row_count"] == 3
 
 
-def test_ing09_rows_with_bad_types_are_rejected(ingest_csv, data_file):
-    # Prince's rules: non_numeric_quantity -> reject, unparseable_date -> reject
-    response, run = ingest_csv(data_file("pos_sales_bad_types.csv"))
-
-    assert run["status"] == "success"
-    assert run["rows_accepted"] == 1
-    assert run["rows_rejected"] == 2
+def test_ing15b_unknown_upload_kind_returns_404(client, admin_headers, data_file):
+    r = upload(client, admin_headers, "inventory", data_file("pos_sales_valid.csv"))
+    assert r.status_code == 404
 
 
-def test_ing10_exact_duplicate_row_is_dropped_not_rejected(ingest_csv, data_file):
-    # Prince's rules (team decision): exact_duplicate_row -> drop_duplicate,
-    # counted separately, not as rejected
-    response, run = ingest_csv(data_file("pos_sales_duplicates.csv"))
-    assert run["status"] == "success"
-    assert run["rows_read"] == 3
-    assert run["rows_accepted"] == 2, "the duplicate copy must not be accepted"
-    assert run["rows_rejected"] == 0, "a dropped duplicate is not a rejected row"
+def test_ing15c_pos_file_uploaded_as_feedback_is_rejected(client, admin_headers, data_file):
+    r = upload(client, admin_headers, "feedback", data_file("pos_sales_valid.csv"))
+    assert r.status_code == 422, "feedback columns are missing"
 
+
+def test_ing16_user_cannot_upload(client, user_headers, data_file):
+    r = upload(client, user_headers, "pos_sales", data_file("pos_sales_valid.csv"))
+    assert r.status_code == 403
+
+
+# ---------- run (US-07) ----------
+
+def test_ing17_run_stores_every_uploaded_row_raw(client, admin_headers, data_file, clean_slate, run_once):
+    upload(client, admin_headers, "pos_sales", data_file("pos_sales_valid.csv"))
+    upload(client, admin_headers, "feedback", data_file("feedback_valid.csv"))
+    run = run_once()
+    assert run["status"] == "ingested", run
+    assert (run["pos_sales_rows"], run["feedback_rows"]) == (5, 3)
+    assert run["error_message"] is None
+
+
+def test_ing17b_an_upload_is_used_by_one_run_only(client, admin_headers, data_file, clean_slate, run_once):
+    upload(client, admin_headers, "pos_sales", data_file("pos_sales_valid.csv"))
+    first = run_once()
+    client.post(f"/api/ingestion/runs/{first['run_id']}/fail", headers=admin_headers)
+    second = run_once()
+    assert first["pos_sales_rows"] == 5
+    assert second["pos_sales_rows"] == 0, "the same file must not be stored twice"
+
+
+def test_ing14_second_run_while_one_is_active_returns_409(client, admin_headers, clean_slate, run_once):
+    run_once()                                           # ends "ingested": still active
+    r = client.post("/api/ingestion/runs", headers=admin_headers)
+    assert r.status_code == 409
+
+
+def test_ing18_user_cannot_trigger_a_run(client, user_headers):
+    assert client.post("/api/ingestion/runs", headers=user_headers).status_code == 403
+
+
+def test_ing19_admin_can_close_an_active_run(client, admin_headers, clean_slate, run_once):
+    run = run_once()
+    r = client.post(f"/api/ingestion/runs/{run['run_id']}/fail", headers=admin_headers)
+    assert r.status_code == 200, r.text
+    assert r.json()["status"] == "failed" and r.json()["error_message"]
+    again = client.post("/api/ingestion/runs", headers=admin_headers)
+    assert again.status_code == 202, "a new run can start once the old one is closed"
+
+
+# ---------- bad rows are stored raw, not rejected ----------
 
 @pytest.mark.parametrize("filename", [
-    "pos_sales_valid.csv",
-    "pos_sales_missing_value.csv",
-    "pos_sales_bad_types.csv",
+    "pos_sales_missing_value.csv",   # ING-08: missing product
+    "pos_sales_bad_types.csv",       # ING-09: bad date, non-numeric quantity
+    "pos_sales_duplicates.csv",      # ING-10: exact duplicate row
+    "pos_sales_fixable.csv",         # non-ISO date, untidy codes
 ])
-def test_ing11_row_counts_add_up(ingest_csv, data_file, filename):
-    response, run = ingest_csv(data_file(filename))
-    assert run["status"] == "success"
-    assert_counts_add_up(run)
+def test_ing08_to_10_bad_rows_are_stored_raw(client, admin_headers, data_file, clean_slate,
+                                             run_once, filename):
+    r = upload(client, admin_headers, "pos_sales", data_file(filename))
+    assert r.status_code == 201, f"row problems must not block the upload: {r.text}"
+    assert r.json()["row_count"] == 3
+    run = run_once()
+    assert run["status"] == "ingested" and run["pos_sales_rows"] == 3
 
 
-# ---------- security ----------
+# ---------- other sources: online orders (US-02) and inventory ----------
+# Both are switched on in the SERVER's settings, not by the test (Aline, 17 Dec):
+#   ORDERS_JSON_PATH=/data/online_orders.json   (do not also set ORDERS_API_URL: the API wins)
+#   INVENTORY_DATABASE_URL=<the data-postgres database>
+# Expected row counts come from Prince's manifest (raw_rows): orders 192, inventory 211.
 
-def test_ing12_path_like_filename_is_harmless(ingest_csv, data_file):
-    response, run = ingest_csv(data_file("pos_sales_valid.csv"), filename="../../etc/passwd.csv")
-
-    assert response.status_code == 202
-    assert run["status"] == "success"
-
-
-# ---------- run behaviour ----------
-
-def test_ing14_second_run_while_first_is_running_returns_409(
-        client, admin_headers, csv_source, data_file, tmp_path):
-    from tests.backend.conftest import upload_csv
-
-    # a large-ish file so the first run is still pending/running
-    header = data_file("pos_sales_valid.csv").read_text().splitlines()[0]
-    f = tmp_path / "slow.csv"
-    f.write_text(header + "\n" + "".join(
-        f"POS-{i:07d},2026-10-01,Widget A,Rwanda-Kigali,2,40.00,1001,80.00\n" for i in range(50_000)))
-
-    first = upload_csv(client, admin_headers, csv_source, f)
-    assert first.status_code == 202, first.text
-    second = upload_csv(client, admin_headers, csv_source, data_file("pos_sales_valid.csv"))
-    assert second.status_code == 409, second.text
+MANIFEST = Path(__file__).parents[3] / "data-generator" / "expected" / "manifest.json"
 
 
-# ---------- fixable rows (from Prince's injected issues) ----------
-
-def test_ing21_fixable_rows_are_accepted_not_rejected(ingest_csv, data_file):
-    # non_iso_date_format -> fix, untidy_product_name -> fix, missing_total -> fix
-    response, run = ingest_csv(data_file("pos_sales_fixable.csv"))
-    assert run["status"] == "success"
-    assert run["rows_accepted"] == 3
-    assert run["rows_rejected"] == 0
+def raw_rows(source):
+    if not MANIFEST.exists():
+        pytest.skip("data-generator/expected/manifest.json not found")
+    return json.loads(MANIFEST.read_text())["sources"][source]["raw_rows"]
 
 
-# ---------- Prince's full sample file ----------
+def test_ing20_online_orders_are_ingested(client, admin_headers, clean_slate, run_once):
+    run = run_once()
+    if run["online_orders_rows"] is None:
+        pytest.skip("No orders source on this server (set ORDERS_JSON_PATH)")
+    assert run["status"] == "ingested", run
+    assert run["online_orders_rows"] == raw_rows("orders_api")
 
-DATA_GENERATOR = Path(__file__).parents[3] / "data-generator"
-PRINCE_SALES = DATA_GENERATOR / "files" / "sample_sales.csv"
-PRINCE_MANIFEST = DATA_GENERATOR / "expected" / "manifest.json"
 
-
-def test_ing22_full_sample_sales_file_matches_manifest(ingest_csv):
-    """Ingest Prince's full POS file; expected numbers are read from his manifest.json,
-    so this test follows automatically if he regenerates the data."""
-    if not (PRINCE_SALES.exists() and PRINCE_MANIFEST.exists()):
-        pytest.skip("Waiting for Prince's data generator (PR #50) to be merged")
-    expected = json.loads(PRINCE_MANIFEST.read_text())["sources"]["pos_csv"]
-
-    response, run = ingest_csv(PRINCE_SALES)
-
-    assert run["status"] == "success"
-    assert run["rows_read"] == expected["rows_in_source"]
-    assert run["rows_accepted"] == expected["expected_valid_rows"]
-    assert run["rows_rejected"] == expected["expected_rejected"]
-    dropped = run["rows_read"] - run["rows_accepted"] - run["rows_rejected"]
-    assert dropped == expected["expected_duplicates_dropped"]
+def test_ing22_inventory_is_ingested(client, admin_headers, clean_slate, run_once):
+    run = run_once()
+    if run["inventory_rows"] is None:
+        pytest.skip("No inventory source on this server (set INVENTORY_DATABASE_URL)")
+    assert run["status"] == "ingested", run
+    assert run["inventory_rows"] == raw_rows("inventory_db")

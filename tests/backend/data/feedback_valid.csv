@@ -1,0 +1,4 @@
+feedback_id,feedback_date,customer_id,product_code,rating,channel,comment
+QA-F1,2026-10-04,9905,P001,5,in_store,Great
+QA-F2,2026-10-05,9902,P003,2,online,
+QA-F3,2026-10-06,9903,P002,4,online,Good value
