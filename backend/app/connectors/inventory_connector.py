@@ -5,7 +5,7 @@ turned into text by Postgres itself (12.50 stays "12.50"), so the rows are store
 as the source holds them; cleaning and rejecting rows is Prince's validation step.
 """
 
-from sqlalchemy import create_engine, text
+from sqlalchemy import URL, create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.pool import NullPool
 
@@ -31,11 +31,12 @@ class InventorySourceError(Exception):
     """The inventory database cannot be read; the run that reads it fails."""
 
 
-def read_inventory(database_url: str, max_rows: int = MAX_ROWS) -> list[RawInventoryRow]:
+def read_inventory(database_url: str | URL, max_rows: int = MAX_ROWS) -> list[RawInventoryRow]:
     """Read every inventory row as raw text, keyed by the contract's columns.
 
-    `database_url` comes from server configuration, never from a request. Its
-    driver must be psycopg (postgresql+psycopg://...). The error messages never
+    `database_url` comes from server configuration, or from an address an admin set
+    on an allowed host (a URL object, so the password is never turned into text).
+    Its driver must be psycopg (postgresql+psycopg://...). The error messages never
     contain the URL.
     """
     engine = create_engine(

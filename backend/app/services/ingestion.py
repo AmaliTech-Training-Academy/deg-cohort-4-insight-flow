@@ -5,7 +5,7 @@ import uuid
 from collections.abc import Callable
 from typing import BinaryIO
 
-from sqlalchemy import func, insert, select, update
+from sqlalchemy import URL, func, insert, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, undefer
 
@@ -14,10 +14,12 @@ from app.connectors.inventory_connector import read_inventory
 from app.connectors.orders_json_connector import fetch_orders, read_orders
 from app.core.config import Settings, get_settings
 from app.db.session import SessionLocal
-from app.services.data_sources import disabled_sources, source_settings
+from app.services.data_sources import disabled_sources, source_rows, source_settings
 from app.services.etl_queue import enqueue_run
+from app.services.source_addresses import inventory_address, orders_address
 from app.services.validation import validate_run
 from app.models import (
+    DataSource,
     PipelineRun,
     RawFeedback,
     RawInventory,
@@ -62,11 +64,16 @@ def list_sources(db: Session) -> list[dict]:
 
     Names come from the raw tables (the source_name stored on every raw row).
     "configured" says whether the server has a setting for that source; the
-    addresses themselves are never shown. "enabled" is the admin's on/off switch
-    (US-04), with who changed it last and when.
+    .env addresses are never shown. "enabled" is the admin's on/off switch (US-04);
+    "address" is an address an admin set in the dashboard (no secrets in it), and
+    "address_editable" says whether this server allows that for the source.
     """
     settings = get_settings()
-    orders_from_api = settings.orders_api_url is not None
+    rows = source_rows(db)
+    orders_row, inventory_row = rows.get(RawOnlineOrder.SOURCE_NAME), rows.get(RawInventory.SOURCE_NAME)
+    orders_in_dashboard = orders_row is not None and orders_row.orders_api_url is not None
+    inventory_in_dashboard = inventory_row is not None and inventory_row.inventory_host is not None
+    orders_from_api = orders_in_dashboard or settings.orders_api_url is not None
     pending = dict(
         db.execute(
             select(UploadedFile.kind, func.count())
@@ -81,24 +88,33 @@ def list_sources(db: Session) -> list[dict]:
             "description": "POS sales, uploaded as a CSV file",
             "configured": True,
             "pending_uploads": pending.get("pos_sales", 0),
+            "address_editable": False,
         },
         {
             "name": RawOnlineOrder.SOURCE_NAME,
             "type": "api" if orders_from_api else "json_file",
             "description": (
-                "Online orders, fetched from the orders API (ORDERS_API_URL)"
+                "Online orders, fetched from the orders API (address set in the dashboard)"
+                if orders_in_dashboard
+                else "Online orders, fetched from the orders API (ORDERS_API_URL)"
                 if orders_from_api
                 else "Online orders, read from a JSON file (ORDERS_JSON_PATH)"
             ),
             "configured": orders_from_api or settings.orders_json_path is not None,
             "pending_uploads": None,
+            "address_editable": bool(settings.orders_api_allowed_hosts),
         },
         {
             "name": RawInventory.SOURCE_NAME,
             "type": "database",
-            "description": "Inventory snapshot, read from a database (INVENTORY_DATABASE_URL)",
-            "configured": settings.inventory_database_url is not None,
+            "description": (
+                "Inventory snapshot, read from a database (address set in the dashboard)"
+                if inventory_in_dashboard
+                else "Inventory snapshot, read from a database (INVENTORY_DATABASE_URL)"
+            ),
+            "configured": inventory_in_dashboard or settings.inventory_database_url is not None,
             "pending_uploads": None,
+            "address_editable": bool(settings.inventory_allowed_hosts),
         },
         {
             "name": RawFeedback.SOURCE_NAME,
@@ -106,10 +122,11 @@ def list_sources(db: Session) -> list[dict]:
             "description": "Customer feedback, uploaded as a CSV file",
             "configured": True,
             "pending_uploads": pending.get("feedback", 0),
+            "address_editable": False,
         },
     ]
     switches = source_settings(db)
-    off = {"enabled": True, "updated_at": None, "updated_by": None}  # no row yet: on
+    off = {"enabled": True, "address": None, "updated_at": None, "updated_by": None}  # no row yet
     return [source | switches.get(source["name"], off) for source in sources]
 
 
@@ -226,15 +243,16 @@ def _ingest_step(db: Session, run_id: uuid.UUID) -> bool:
     run, and their row counts stay empty.
     """
     settings = get_settings()
-    inventory_url = settings.inventory_database_url
     try:
         run = db.get(PipelineRun, run_id)
         off = disabled_sources(db)
+        rows = source_rows(db)
         _ingest_pending_uploads(db, run, off)
         if RawOnlineOrder.SOURCE_NAME not in off:
-            _ingest_orders(db, run, settings)
+            _ingest_orders(db, run, settings, rows.get(RawOnlineOrder.SOURCE_NAME))
+        inventory_url = inventory_address(rows.get(RawInventory.SOURCE_NAME), settings)
         if inventory_url is not None and RawInventory.SOURCE_NAME not in off:
-            _ingest_inventory(db, run, inventory_url.get_secret_value())
+            _ingest_inventory(db, run, inventory_url)
         # Last step before saving: every source is read, so the lock is held briefly.
         if not _has_status(db, run_id, "running"):
             db.rollback()  # closed by an admin meanwhile: keep nothing
@@ -314,14 +332,18 @@ def _ingest_pending_uploads(db: Session, run: PipelineRun, off: set[str]) -> Non
         setattr(run, RAW_TARGETS[kind][2], counts[kind])
 
 
-def _ingest_orders(db: Session, run: PipelineRun, settings: Settings) -> None:
-    """The online orders feed (US-02) into raw_online_orders: the API, else the file."""
-    if settings.orders_api_url is not None:
+def _ingest_orders(
+    db: Session, run: PipelineRun, settings: Settings, source: DataSource | None
+) -> None:
+    """The online orders feed (US-02) into raw_online_orders: the API, else the file.
+
+    The API address is the one set in the dashboard (checked again against the
+    allowed hosts), else ORDERS_API_URL. The token always comes from .env.
+    """
+    api_url = orders_address(source, settings)
+    if api_url is not None:
         token = settings.orders_api_token
-        rows = fetch_orders(
-            settings.orders_api_url.get_secret_value(),
-            token.get_secret_value() if token is not None else None,
-        )
+        rows = fetch_orders(api_url, token.get_secret_value() if token is not None else None)
     elif settings.orders_json_path is not None:
         rows = read_orders(settings.orders_json_path)
     else:
@@ -330,7 +352,7 @@ def _ingest_orders(db: Session, run: PipelineRun, settings: Settings) -> None:
     run.online_orders_rows = len(rows)
 
 
-def _ingest_inventory(db: Session, run: PipelineRun, database_url: str) -> None:
+def _ingest_inventory(db: Session, run: PipelineRun, database_url: str | URL) -> None:
     """The inventory table (inventory_db) into raw_inventory."""
     rows = read_inventory(database_url)
     _insert_raw(db, RawInventory, run, rows, "source_record_id")
