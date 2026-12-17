@@ -82,30 +82,52 @@ function revenueByCountry(regions: MetricResult): GroupedChartData {
   }
 }
 
-// Loads all the figures at once. Returns null when the warehouse has no sales yet.
-// Throws if the backend can't be reached or answers with an error.
-export async function loadOverviewData(): Promise<OverviewData | null> {
+// What the user picked in the filters. region is "All", "Ghana" or "Rwanda".
+export type OverviewFilters = {
+  startDate: string
+  endDate: string
+  region: string
+}
+
+// Loads all the figures at once, for the chosen filters. Returns null when the
+// warehouse has no sales yet. Throws if the backend can't be reached or answers with an error.
+export async function loadOverviewData(filters: OverviewFilters): Promise<OverviewData | null> {
+  // "All" means no country filter.
+  const country = filters.region === 'All' ? undefined : filters.region
+  const dates = { startDate: filters.startDate, endDate: filters.endDate }
+  const datesAndCountry = { startDate: filters.startDate, endDate: filters.endDate, country: country }
+
   // Ask for all five metrics at the same time instead of one after the other.
   const [daily, top, satisfaction, inventory, regions] = await Promise.all([
-    getMetric('daily-revenue'),
-    getMetric('top-products'),
-    getMetric('satisfaction'),
-    getMetric('inventory-turnover'),
-    getMetric('regional-comparison'),
+    // Every day (no dates): the chart's 7-day average needs the days before the range too.
+    getMetric('daily-revenue', { country: country }),
+    getMetric('top-products', datesAndCountry),
+    // Feedback has no region, so the rating can only follow the dates.
+    getMetric('satisfaction', dates),
+    getMetric('inventory-turnover', datesAndCountry),
+    // Both countries, so the Ghana vs Rwanda chart can compare them.
+    getMetric('regional-comparison', dates),
   ])
 
   if (daily.labels.length === 0) {
     return null
   }
 
-  // Sales and average order come from the regions table: one row per city.
+  // Revenue, sales and average order come from the regions table: one row per city,
+  // already limited to the chosen dates. Keep only the chosen country's cities.
+  let totalRevenue = 0
   let orders = 0
   for (const row of regions.rows) {
+    if (country !== undefined && row.country !== country) {
+      continue
+    }
+    if (typeof row.revenue === 'number') {
+      totalRevenue += row.revenue
+    }
     if (typeof row.orders === 'number') {
       orders += row.orders
     }
   }
-  const totalRevenue = numberOrNull(daily.summary, 'total_revenue') || 0
 
   const summary: Summary = {
     total_revenue: totalRevenue,

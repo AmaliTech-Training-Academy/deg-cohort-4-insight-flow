@@ -62,10 +62,17 @@ function OverviewPage({ onSessionExpired }: OverviewPageProps) {
     remember('overview_region', value)
   }
 
-  // Load the real figures once, when the page opens.
+  // Load the real figures when the page opens, and again whenever a filter changes.
   useEffect(() => {
-    loadOverviewData()
+    // If the filters change again before this answer arrives, this answer is out of date:
+    // the cleanup below sets ignore, so an older answer never replaces a newer one.
+    let ignore = false
+
+    loadOverviewData({ startDate: startDate, endDate: endDate, region: region })
       .then((real) => {
+        if (ignore) {
+          return
+        }
         if (real === null) {
           // The warehouse has no sales yet: show the sample instead of an empty page.
           setData(SAMPLE_DATA)
@@ -79,14 +86,22 @@ function OverviewPage({ onSessionExpired }: OverviewPageProps) {
         setEndDate((current) => (current === LAST_DAY || current < first || current > last ? last : current))
       })
       .catch((err) => {
+        if (ignore) {
+          return
+        }
         if (err instanceof SessionExpiredError) {
           onSessionExpired()
           return
         }
-        // Backend down or metrics not ready: show the sample so the page still works.
-        setData(SAMPLE_DATA)
+        // Backend down or metrics not ready: show the sample so the page still works,
+        // unless real figures are already on screen (then keep showing those).
+        setData((current) => (current === null ? SAMPLE_DATA : current))
       })
-  }, [onSessionExpired])
+
+    return () => {
+      ignore = true
+    }
+  }, [startDate, endDate, region, onSessionExpired])
 
   if (data === null) {
     return (
