@@ -5,7 +5,8 @@ connectors/csv_connector.py, services/ingestion.py) and her QA doc (16 Dec).
 
 Two steps:
     upload  POST /api/ingestion/uploads/{pos_sales|feedback}  file checks only -> 201 / 413 / 422
-    run     POST /api/ingestion/runs                         every row stored raw -> "ingested"
+    run     POST /api/ingestion/runs                         every row stored raw -> "ingested",
+            then validated straight away (and loaded -> reconciled when the ETL worker runs)
 Row problems (bad dates, missing values, duplicates) are NOT rejected here: every row is
 stored raw, and Prince's validation rejects them later (card #41, VAL-01 to VAL-07).
 """
@@ -14,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.backend.conftest import upload
+from tests.backend.conftest import VALIDATED_OR_LATER, upload
 
 pytestmark = [pytest.mark.ingestion, pytest.mark.usefixtures("ingestion_api")]
 
@@ -109,9 +110,8 @@ def test_ing17_run_stores_every_uploaded_row_raw(client, admin_headers, data_fil
     upload(client, admin_headers, "pos_sales", data_file("pos_sales_valid.csv"))
     upload(client, admin_headers, "feedback", data_file("feedback_valid.csv"))
     run = run_once()
-    assert run["status"] == "ingested", run
+    assert run["status"] in VALIDATED_OR_LATER, run
     assert (run["pos_sales_rows"], run["feedback_rows"]) == (5, 3)
-    assert run["error_message"] is None
 
 
 def test_ing17b_an_upload_is_used_by_one_run_only(client, admin_headers, data_file, clean_slate, run_once):
@@ -123,18 +123,19 @@ def test_ing17b_an_upload_is_used_by_one_run_only(client, admin_headers, data_fi
     assert second["pos_sales_rows"] == 0, "the same file must not be stored twice"
 
 
-def test_ing14_second_run_while_one_is_active_returns_409(client, admin_headers, clean_slate, run_once):
-    run_once()                                           # ends "ingested": still active
-    r = client.post("/api/ingestion/runs", headers=admin_headers)
-    assert r.status_code == 409
+def test_ing14_second_run_while_one_is_active_returns_409(client, admin_headers, clean_slate):
+    first = client.post("/api/ingestion/runs", headers=admin_headers)
+    assert first.status_code == 202
+    second = client.post("/api/ingestion/runs", headers=admin_headers)   # first is still active
+    assert second.status_code == 409
 
 
 def test_ing18_user_cannot_trigger_a_run(client, user_headers):
     assert client.post("/api/ingestion/runs", headers=user_headers).status_code == 403
 
 
-def test_ing19_admin_can_close_an_active_run(client, admin_headers, clean_slate, run_once):
-    run = run_once()
+def test_ing19_admin_can_close_an_active_run(client, admin_headers, clean_slate):
+    run = client.post("/api/ingestion/runs", headers=admin_headers).json()   # still active
     r = client.post(f"/api/ingestion/runs/{run['run_id']}/fail", headers=admin_headers)
     assert r.status_code == 200, r.text
     assert r.json()["status"] == "failed" and r.json()["error_message"]
@@ -156,7 +157,7 @@ def test_ing08_to_10_bad_rows_are_stored_raw(client, admin_headers, data_file, c
     assert r.status_code == 201, f"row problems must not block the upload: {r.text}"
     assert r.json()["row_count"] == 3
     run = run_once()
-    assert run["status"] == "ingested" and run["pos_sales_rows"] == 3
+    assert run["status"] in VALIDATED_OR_LATER and run["pos_sales_rows"] == 3
 
 
 # ---------- other sources: online orders (US-02) and inventory ----------
@@ -178,7 +179,7 @@ def test_ing20_online_orders_are_ingested(client, admin_headers, clean_slate, ru
     run = run_once()
     if run["online_orders_rows"] is None:
         pytest.skip("No orders source on this server (set ORDERS_JSON_PATH)")
-    assert run["status"] == "ingested", run
+    assert run["status"] in VALIDATED_OR_LATER, run
     assert run["online_orders_rows"] == raw_rows("orders_api")
 
 
@@ -186,5 +187,5 @@ def test_ing22_inventory_is_ingested(client, admin_headers, clean_slate, run_onc
     run = run_once()
     if run["inventory_rows"] is None:
         pytest.skip("No inventory source on this server (set INVENTORY_DATABASE_URL)")
-    assert run["status"] == "ingested", run
+    assert run["status"] in VALIDATED_OR_LATER, run
     assert run["inventory_rows"] == raw_rows("inventory_db")

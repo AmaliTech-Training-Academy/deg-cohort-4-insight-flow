@@ -1,8 +1,8 @@
 """Card #41 - ETL tests: one pipeline run, from clean staging rows to the warehouse (US-06, US-07).
 
 Runs David's run_pipeline(run_id) (data-engineering/etl) on QA's OWN test rows, with
-expected values worked out by hand below. Nothing else is deleted: the tests remove
-only their own runs and their own customers (ids 9901-9905).
+expected values worked out by hand below. Only QA data is deleted: the QA runs, every
+fact row whose source_record_id starts with "QA-", and the QA customers (ids 9901-9907).
 
 Needs two LOCAL databases:
     WAREHOUSE_DATABASE_URL  the warehouse (David's migrations applied)
@@ -18,6 +18,7 @@ QA test data (run A):
               -> 5 rows, 9 units, revenue 413.90
     feedback  QA-F1 rating 5 "Great", QA-F2 rating 2 with NO comment  -> 2 rows
     inventory P001 GH-ACC 10 x 12.00 = 120.00, P002 RW-HUY 4 x 18.00 = 72.00 -> 192.00
+              (snapshot date 2027-06-01: outside Prince's window, so it never touches his rows)
     customers 9901, 9902, 9903, 9904, 9905 -> 5 distinct
 """
 import importlib
@@ -83,8 +84,8 @@ INSERT INTO staging.clean_feedback (run_id, source_record_id, feedback_id, feedb
  ('{RUN_A}', 'QA-F2', 'QA-F2', '2026-10-05', 9902, 'P003', 2, 'online', NULL);
 INSERT INTO staging.clean_inventory (run_id, source_record_id, snapshot_date, product_code,
                                      region_code, stock_on_hand, unit_cost) VALUES
- ('{RUN_A}', '2026-10-01|P001|GH-ACC', '2026-10-01', 'P001', 'GH-ACC', 10, 12.00),
- ('{RUN_A}', '2026-10-01|P002|RW-HUY', '2026-10-01', 'P002', 'RW-HUY', 4, 18.00),
+ ('{RUN_A}', '2027-06-01|P001|GH-ACC', '2027-06-01', 'P001', 'GH-ACC', 10, 12.00),
+ ('{RUN_A}', '2027-06-01|P002|RW-HUY', '2027-06-01', 'P002', 'RW-HUY', 4, 18.00),
  ('{RUN_BAD}', '2026-10-07|P005|GH-ACC', '2026-10-07', 'P005', 'GH-ACC', 10, 60.00);
 """
 
@@ -94,7 +95,8 @@ INSERT INTO staging.clean_inventory (run_id, source_record_id, snapshot_date, pr
 @pytest.fixture(scope="module")
 def engines():
     """Both local databases, or skip. Refuses anything that is not a local test database."""
-    wh_url, st_url = os.getenv("WAREHOUSE_DATABASE_URL"), os.getenv("STAGING_DATABASE_URL")
+    wh_url = os.getenv("WAREHOUSE_URL") or os.getenv("WAREHOUSE_DATABASE_URL")  # WAREHOUSE_URL first: in CI, .env also sets WAREHOUSE_DATABASE_URL (the Docker-internal address)
+    st_url = os.getenv("STAGING_DATABASE_URL")
     if not (wh_url and st_url):
         pytest.skip("WAREHOUSE_DATABASE_URL and STAGING_DATABASE_URL must both be set")
     wh, st = create_engine(wh_url), create_engine(st_url)
@@ -122,7 +124,9 @@ def remove_qa_data(wh, st):
             conn.execute(text(f"DELETE FROM staging.{table} WHERE run_id IN ({runs})"))
     with wh.begin() as conn:
         for table in FACTS:
-            conn.execute(text(f"DELETE FROM {table} WHERE run_id IN ({runs})"))
+            # QA-... rows can also come from the ingestion tests' runs (same ids, real pipeline)
+            conn.execute(text(f"DELETE FROM {table} WHERE run_id IN ({runs}) "
+                              f"OR source_record_id LIKE 'QA-%' OR source_record_id LIKE '2027-06-01|%'"))
         conn.execute(text(f"DELETE FROM etl_run_log WHERE run_id IN ({runs})"))
         conn.execute(text(f"DELETE FROM dim_customer WHERE customer_id IN ({customers})"))
 

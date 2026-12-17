@@ -94,10 +94,15 @@ def data_file():
 # POST /api/ingestion/runs                          -> 202, run "running" -> "ingested" (or "failed")
 # GET  /api/ingestion/runs/{run_id}                 -> status and raw row counts per source
 # POST /api/ingestion/runs/{run_id}/fail            -> admin closes an active run
-# A run stays ACTIVE until it is closed or finished, and only one run can be active,
-# so the tests close every run they start.
+# Full chain on develop (17 Dec): running -> ingested -> validated -> loaded -> reconciled.
+# A run stays ACTIVE until it is reconciled, failed or closed, and only one run can be
+# active, so the tests close every run they start.
 
 ACTIVE = {"running", "ingested", "validated", "loaded"}
+# The backend validates straight after ingesting (Aline, 17 Dec), so a finished run is at
+# least "validated". With the ETL worker running it carries on to "loaded" and "reconciled";
+# without it (e.g. the CI backend job) it stays "validated".
+VALIDATED_OR_LATER = {"validated", "loaded", "reconciled"}
 
 
 @pytest.fixture(scope="session")
@@ -121,16 +126,16 @@ def trigger_run(client, headers):
 
 
 def wait_for_run(client, headers, run_id, timeout=60):
-    """Poll a run until it leaves "running". Returns the run JSON."""
+    """Poll a run until it is past ingestion (neither "running" nor "ingested"). Returns the run JSON."""
     deadline = time.time() + timeout
     while time.time() < deadline:
         r = client.get(f"/api/ingestion/runs/{run_id}", headers=headers)
         assert r.status_code == 200, f"Run status failed: {r.status_code} {r.text}"
         run = r.json()
-        if run["status"] != "running":
+        if run["status"] not in ("running", "ingested"):
             return run
         time.sleep(0.5)
-    pytest.fail(f"Run {run_id} was still running after {timeout}s")
+    pytest.fail(f"Run {run_id} was still {run['status']} after {timeout}s")
 
 
 def close_active_runs(client, headers):
@@ -160,7 +165,7 @@ def clean_slate(client, admin_headers, ingestion_api):
 
 @pytest.fixture
 def run_once(client, admin_headers):
-    """Trigger one run, wait until it leaves "running", return it."""
+    """Trigger one run, wait until it is past ingestion, return it."""
     def _run():
         r = trigger_run(client, admin_headers)
         assert r.status_code == 202, r.text
