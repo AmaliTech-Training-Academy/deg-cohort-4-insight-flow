@@ -7,6 +7,11 @@ Hand-off (option B, validation in the backend):
 The worker writes only status, error_message and finished_at of staging.pipeline_runs, and
 each update only applies while the run still has the status the worker expects: a run an
 admin closes meanwhile keeps the admin's status and message.
+
+Recovery: at start-up and every SWEEP_SECONDS the worker also processes runs still
+'validated' in staging.pipeline_runs, so a run whose id was lost (e.g. the worker crashed
+after BRPOP) does not stay active and block new runs.
+
 Run it: python -m etl.worker   (stop with Ctrl+C; in Docker, `docker stop` lets the
 current run finish first).
 """
@@ -28,6 +33,7 @@ FINAL_STATUSES = ("reconciled", "failed")  # finished_at is set when a run reach
 _FINAL_SQL = ", ".join(f"'{status}'" for status in FINAL_STATUSES)  # 'reconciled', 'failed'
 MAX_ERROR_LENGTH = 1000
 QUEUE_WAIT_SECONDS = 5  # BRPOP timeout, so a stop request is noticed within 5 s
+SWEEP_SECONDS = 300  # how often to look for 'validated' runs that never reached the queue
 
 # error_message is shown to admins (GET /api/ingestion/runs). Only these errors carry our
 # own, safe messages (unknown codes, reconciliation mismatches, a missing step); any other
@@ -151,6 +157,37 @@ def process_run(run_id: str, steps=STEPS) -> bool:
     return True
 
 
+def find_stuck_runs() -> list[str]:
+    """Run ids still READY_STATUS in staging.pipeline_runs, oldest first."""
+    with staging_engine().connect() as conn:
+        rows = conn.execute(
+            text(f"SELECT run_id FROM {config.STAGING_SCHEMA}.pipeline_runs "
+                 "WHERE status = :ready ORDER BY started_at"),
+            {"ready": READY_STATUS},
+        ).scalars()
+        return [str(run_id) for run_id in rows]
+
+
+def sweep_stuck_runs(steps=STEPS) -> int:
+    """Process every run still waiting in READY_STATUS. Returns how many it found.
+
+    Never raises: if staging is not reachable, it logs and tries again at the next sweep.
+    A run that is also still in the queue is harmless: when its id comes out of the queue
+    it is no longer 'validated', so process_run skips it.
+    """
+    try:
+        run_ids = find_stuck_runs()
+    except Exception:  # noqa: BLE001 - e.g. staging down: keep the worker alive
+        logger.exception("sweep: could not read %s.pipeline_runs", config.STAGING_SCHEMA)
+        return 0
+    for run_id in run_ids:
+        if _stop_requested:
+            break
+        logger.warning("sweep: run %s is still %r, processing it", run_id, READY_STATUS)
+        process_run(run_id, steps)
+    return len(run_ids)
+
+
 _stop_requested = False
 
 
@@ -169,7 +206,11 @@ def main() -> None:
     client.ping()  # fail fast at start if Redis is not reachable
     logger.info("worker started: waiting on %s", config.ETL_QUEUE)
 
+    next_sweep = 0.0  # 0 = sweep straight away, at start-up
     while not _stop_requested:
+        if time.monotonic() >= next_sweep:
+            sweep_stuck_runs()
+            next_sweep = time.monotonic() + SWEEP_SECONDS
         try:
             message = client.brpop([config.ETL_QUEUE], timeout=QUEUE_WAIT_SECONDS)
         except (redis.exceptions.ConnectionError, redis.exceptions.TimeoutError):
