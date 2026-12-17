@@ -15,8 +15,11 @@ if config.config_file_name is not None:
 
 target_metadata = Base.metadata
 
-# The URL comes from settings (env vars / .env), never from alembic.ini.
-DATABASE_URL = get_settings().database_url.get_secret_value()
+# The URL comes from settings (env vars / .env), never from alembic.ini. Migrations
+# change tables, so they use the owner (MIGRATION_DATABASE_URL) when it is set; the
+# app itself connects with DATABASE_URL, which may be a limited user.
+_settings = get_settings()
+DATABASE_URL = (_settings.migration_database_url or _settings.database_url).get_secret_value()
 
 # Our tables live in the default schema and in "staging"; ignore any other schema.
 OUR_SCHEMAS = {None, "staging"}
