@@ -243,6 +243,15 @@ export async function getRun(runId: string): Promise<PipelineRun> {
   return await response.json()
 }
 
+// Stops a stuck run: the backend marks it "failed" so a new run can start.
+export async function closeRun(runId: string): Promise<PipelineRun> {
+  const response = await authorizedFetch('/api/ingestion/runs/' + runId + '/fail', 'POST')
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response, 'Could not close the run.'))
+  }
+  return await response.json()
+}
+
 // Past runs, newest first.
 export async function listRuns(): Promise<PipelineRun[]> {
   const response = await authorizedFetch('/api/ingestion/runs', 'GET')
