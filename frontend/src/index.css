@@ -732,6 +732,20 @@ a {
   font-weight: 600;
 }
 
+/* Newer / Page 2 / Older, under the run history. */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.pager-text {
+  font-size: 14px;
+  color: var(--muted);
+}
+
 /* Source status: a dot plus a word, so colour is never the only signal. */
 .status {
   display: inline-flex;

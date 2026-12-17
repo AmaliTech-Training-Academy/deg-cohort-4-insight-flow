@@ -252,9 +252,10 @@ export async function closeRun(runId: string): Promise<PipelineRun> {
   return await response.json()
 }
 
-// Past runs, newest first.
-export async function listRuns(): Promise<PipelineRun[]> {
-  const response = await authorizedFetch('/api/ingestion/runs', 'GET')
+// Past runs, newest first. `limit` = how many, `offset` = how many to skip.
+export async function listRuns(limit = 50, offset = 0): Promise<PipelineRun[]> {
+  const path = '/api/ingestion/runs?limit=' + limit + '&offset=' + offset
+  const response = await authorizedFetch(path, 'GET')
   if (!response.ok) {
     throw new Error('Could not load the run history.')
   }
