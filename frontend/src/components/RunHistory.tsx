@@ -93,12 +93,13 @@ function RunHistory({ onSessionExpired, version }: RunHistoryProps) {
         <table className="data-table run-history">
           <thead>
             <tr>
-              <th scope="col" style={{ width: '16%' }}>Started</th>
-              <th scope="col" style={{ width: '24%' }}>Result</th>
-              <th scope="col" className="number" style={{ width: '14%' }}>POS sales rows</th>
-              <th scope="col" className="number" style={{ width: '16%' }}>Online orders rows</th>
-              <th scope="col" className="number" style={{ width: '14%' }}>Feedback rows</th>
-              <th scope="col" className="number" style={{ width: '16%' }}>Finished</th>
+              <th scope="col" style={{ width: '14%' }}>Started</th>
+              <th scope="col" style={{ width: '22%' }}>Result</th>
+              <th scope="col" className="number" style={{ width: '13%' }}>POS sales rows</th>
+              <th scope="col" className="number" style={{ width: '15%' }}>Online orders rows</th>
+              <th scope="col" className="number" style={{ width: '12%' }}>Feedback rows</th>
+              <th scope="col" className="number" style={{ width: '12%' }}>Inventory rows</th>
+              <th scope="col" className="number" style={{ width: '12%' }}>Finished</th>
             </tr>
           </thead>
           <tbody>
@@ -115,6 +116,7 @@ function RunHistory({ onSessionExpired, version }: RunHistoryProps) {
                 <td className="number">{run.pos_sales_rows || 0}</td>
                 <td className="number">{run.online_orders_rows || 0}</td>
                 <td className="number">{run.feedback_rows || 0}</td>
+                <td className="number">{run.inventory_rows || 0}</td>
                 <td className="number">{finishedText(run)}</td>
               </tr>
             ))}
