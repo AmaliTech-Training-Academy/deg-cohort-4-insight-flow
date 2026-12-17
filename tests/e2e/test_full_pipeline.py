@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 from sqlalchemy import text
 
-from tests.backend.conftest import close_active_runs
+from tests.backend.conftest import close_active_runs, upload
 
 pytestmark = [pytest.mark.e2e, pytest.mark.usefixtures("ingestion_api")]
 
@@ -30,8 +30,7 @@ def full_run(client, admin_headers):
     close_active_runs(client, admin_headers)
     for kind in ("pos_sales", "feedback"):
         path = GENERATOR / "files" / f"{kind}.csv"
-        r = client.post(f"/api/ingestion/uploads/{kind}", headers=admin_headers,
-                        files={"file": (path.name, path.read_bytes(), "text/csv")})
+        r = upload(client, admin_headers, kind, path)   # made unique: the same files are loaded on every run
         assert r.status_code == 201, r.text
     r = client.post("/api/ingestion/runs", headers=admin_headers)
     assert r.status_code == 202, r.text

@@ -17,6 +17,7 @@ Endpoints and status codes follow Aline's doc
 """
 import os
 import time
+import uuid
 from pathlib import Path
 
 import httpx
@@ -113,10 +114,38 @@ def ingestion_api(client, admin_headers):
         pytest.skip("Ingestion API not built yet (GET /api/ingestion/runs returns 404)")
 
 
-def upload(client, headers, kind, path=None, content=None, filename=None):
-    """Upload a CSV file (from tests/data or raw bytes). Returns the raw response."""
+def make_unique(content: bytes) -> bytes:
+    """Same CSV data, but bytes no earlier upload had.
+
+    The backend refuses a file whose exact bytes were already uploaded (409), so a test
+    that reuses a data file adds an extra column, qa_upload, with a new value. Extra
+    columns are ignored (ING-21), so rows, row counts and errors stay the same. Empty
+    and non-text files are returned unchanged.
+    """
+    try:
+        text = content.decode("utf-8")
+    except UnicodeDecodeError:
+        return content
+    if not text.strip():
+        return content
+    tag = uuid.uuid4().hex[:12]
+    nl = "\r\n" if "\r\n" in text else "\n"
+    lines = text.split(nl)
+    lines = [line if not line else line + (",qa_upload" if i == 0 else f",{tag}")
+             for i, line in enumerate(lines)]
+    return nl.join(lines).encode("utf-8")
+
+
+def upload(client, headers, kind, path=None, content=None, filename=None, unique=True):
+    """Upload a CSV file (from tests/backend/data or raw bytes). Returns the raw response.
+
+    A .csv file read from `path` is made unique first (see make_unique), so tests do not
+    trip the duplicate-file rule. Pass unique=False, or raw `content`, to send exact bytes.
+    """
     if path is not None:
         content, filename = Path(path).read_bytes(), filename or Path(path).name
+        if unique and Path(path).suffix == ".csv":
+            content = make_unique(content)
     return client.post(f"/api/ingestion/uploads/{kind}", headers=headers,
                        files={"file": (filename, content, "text/csv")})
 
