@@ -8,9 +8,20 @@ type UploadBoxProps = {
   onSessionExpired: () => void
 }
 
+// Where the File type choice is kept, so it survives a page refresh.
+const KIND_KEY = 'upload_kind'
+
+// The File type chosen last time in this tab, or POS sales if there is none.
+function savedKind(): UploadKind {
+  if (sessionStorage.getItem(KIND_KEY) === 'feedback') {
+    return 'feedback'
+  }
+  return 'pos_sales'
+}
+
 // One upload form: pick the kind of file, choose the CSV, upload (US-01 / US-03).
 function UploadBox({ onSessionExpired }: UploadBoxProps) {
-  const [kind, setKind] = useState<UploadKind>('pos_sales')
+  const [kind, setKind] = useState<UploadKind>(savedKind())
   const [file, setFile] = useState<File | null>(null)
   const [uploading, setUploading] = useState(false)
   const [result, setResult] = useState<UploadResult | null>(null)
@@ -69,6 +80,8 @@ function UploadBox({ onSessionExpired }: UploadBoxProps) {
             value={kind}
             onChange={(event) => {
               setKind(event.target.value as UploadKind)
+              // Remember the choice so a page refresh keeps it.
+              sessionStorage.setItem(KIND_KEY, event.target.value)
               // A new choice starts fresh: hide the old message.
               setResult(null)
               setError('')
