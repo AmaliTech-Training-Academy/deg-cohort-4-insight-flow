@@ -7,13 +7,16 @@ not reachable answers 503. Empty data is a normal 200 with empty lists.
 
 from collections.abc import Callable
 from datetime import date
+from functools import partial
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
-from app.schemas.metrics import MetricResponse
-from app.services import metrics
+from app.db.session import get_db
+from app.schemas.metrics import MetricResponse, SalesTracePage
+from app.services import metrics, trace
 from app.services.metrics import MetricsUnavailableError
 
 router = APIRouter(
@@ -27,6 +30,7 @@ StartDate = Annotated[date | None, Query(description="First day, YYYY-MM-DD (inc
 EndDate = Annotated[date | None, Query(description="Last day, YYYY-MM-DD (inclusive)")]
 RegionFilter = Annotated[Region | None, Query()]
 CountryFilter = Annotated[Country | None, Query()]
+DbSession = Annotated[Session, Depends(get_db)]
 
 
 def _answer(compute: Callable[..., dict], start_date: date | None, end_date: date | None,
@@ -103,3 +107,24 @@ def regional_comparison(
 ) -> dict:
     """Regions or countries side by side, with a monthly breakdown (US-11)."""
     return _answer(metrics.regional_comparison, start_date, end_date, level=level)
+
+
+@router.get("/trace/sales", response_model=SalesTracePage)
+def trace_sales(
+    db: DbSession,
+    start_date: StartDate = None,
+    end_date: EndDate = None,
+    region: RegionFilter = None,
+    country: CountryFilter = None,
+    product: Annotated[str | None, Query(max_length=100)] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> dict:
+    """The sales behind the revenue and sales figures, with their source, run and file (US-14).
+
+    Same filters as the metrics, so total_rows and total_amount match the dashboard.
+    """
+    return _answer(
+        partial(trace.trace_sales, db), start_date, end_date,
+        region=region, country=country, product=product, limit=limit, offset=offset,
+    )
