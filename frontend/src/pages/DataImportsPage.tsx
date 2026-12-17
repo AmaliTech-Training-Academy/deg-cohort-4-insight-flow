@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import UploadBox from '../components/UploadBox'
 import RunPanel from '../components/RunPanel'
 import RunHistory from '../components/RunHistory'
+import Toast from '../components/Toast'
+import type { ToastKind } from '../components/Toast'
 import { listSources, SessionExpiredError } from '../api'
 
 // US-04: the sources are fixed by the backend, so this list is read-only.
@@ -37,6 +39,18 @@ function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
   // so the run box's polling timer isn't restarted for nothing.
   const refreshHistory = useCallback(() => {
     setHistoryVersion((current) => current + 1)
+  }, [])
+
+  // The pop-up message on screen, or null. `id` is new for every message,
+  // so the same text twice in a row still restarts the timer.
+  const [toast, setToast] = useState<{ id: number; text: string; kind: ToastKind } | null>(null)
+
+  const notify = useCallback((text: string, kind: ToastKind) => {
+    setToast({ id: Date.now(), text: text, kind: kind })
+  }, [])
+
+  const closeToast = useCallback(() => {
+    setToast(null)
   }, [])
 
   useEffect(() => {
@@ -118,7 +132,7 @@ function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
         </section>
 
         <div className="imports-pair">
-          <UploadBox onSessionExpired={onSessionExpired} />
+          <UploadBox onSessionExpired={onSessionExpired} onNotify={notify} />
           <RunPanel onSessionExpired={onSessionExpired} onRunFinished={refreshHistory} />
         </div>
 
@@ -126,6 +140,11 @@ function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
           <h2 className="section-title table-title">Run history</h2>
           <RunHistory onSessionExpired={onSessionExpired} version={historyVersion} />
         </section>
+      </div>
+
+      {/* Bottom-right corner. The key makes each new message a fresh toast with its own timer. */}
+      <div className="toast-area">
+        {toast && <Toast key={toast.id} text={toast.text} kind={toast.kind} onClose={closeToast} />}
       </div>
     </div>
   )
