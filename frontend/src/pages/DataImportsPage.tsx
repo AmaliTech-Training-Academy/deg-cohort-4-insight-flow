@@ -26,6 +26,7 @@ const STATUS_TEXT: Record<string, string> = {
   setup: 'Needs server setup',
   off: 'Not connected yet',
   disabled: 'Off: runs skip it',
+  checking: 'Checking…',
 }
 
 type DataImportsPageProps = {
@@ -37,6 +38,8 @@ function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
   // What the server says about each source, filed by name, e.g. fromServer['inventory_db'].
   // Empty until it answers.
   const [fromServer, setFromServer] = useState<Record<string, Source>>({})
+  // False until the server has answered (or failed), so no old status flashes first.
+  const [checked, setChecked] = useState(false)
 
   // The source whose switch is being saved right now, so its switch waits. '' = none.
   const [switching, setSwitching] = useState('')
@@ -77,12 +80,17 @@ function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
           answer[source.name] = source
         }
         setFromServer(answer)
+        setChecked(true)
       })
       .catch((err) => {
-        if (!ignore && err instanceof SessionExpiredError) {
+        if (ignore) {
+          return
+        }
+        if (err instanceof SessionExpiredError) {
           onSessionExpired()
         }
-        // Any other error: keep the typed-in statuses.
+        // Any other error: show the typed-in statuses.
+        setChecked(true)
       })
     return () => {
       ignore = true
@@ -92,6 +100,9 @@ function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
   // The backend's answer wins; otherwise the typed-in status.
   // A source that is switched off says so, even if it is set up.
   function statusOf(source: { key: string; status: string }): string {
+    if (!checked) {
+      return 'checking'
+    }
     const server = fromServer[source.key]
     if (server === undefined) {
       return source.status
