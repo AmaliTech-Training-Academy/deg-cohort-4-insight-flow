@@ -19,9 +19,9 @@ const MAX_POLLS = 40
 // looks stuck, so Close run comes back to free the pipeline for a new run.
 const STUCK_AFTER_POLLS = 10
 
-// After Run pipeline is clicked, the page shows the run at once but waits this long
+// After Run pipeline is clicked, the page waits this long (empty bar, Close run shown)
 // before really starting it, so Close run has time to stop it (like "Undo send").
-const START_DELAY_MS = 4000
+const START_DELAY_MS = 3000
 
 // The five steps of a run, in order, with the status the backend reports for each.
 const STEPS = [
@@ -74,7 +74,7 @@ function RunProgress({ reached }: { reached: number }) {
         aria-valuemin={0}
         aria-valuemax={STEPS.length}
         aria-valuenow={reached}
-        aria-valuetext={'Step ' + reached + ' of ' + STEPS.length + ': ' + STEPS[reached - 1].label}
+        aria-valuetext={reached === 0 ? 'Not started yet' : 'Step ' + reached + ' of ' + STEPS.length + ': ' + STEPS[reached - 1].label}
       >
         <div className="progress-fill" style={{ width: (reached / STEPS.length) * 100 + '%' }} />
       </div>
@@ -102,7 +102,7 @@ function RunPanel({ onSessionExpired, onRunFinished, onNotify }: RunPanelProps) 
   const [polls, setPolls] = useState(0)
   const [starting, setStarting] = useState(false)
   const [closing, setClosing] = useState(false)
-  // True from the click until the run has really started (the hidden 4-second wait).
+  // True from the click until the run has really started (the 3-second wait).
   const [waiting, setWaiting] = useState(false)
   // The timer that will really start the run, kept so Close run can cancel it.
   const startTimer = useRef<number | null>(null)
@@ -182,7 +182,7 @@ function RunPanel({ onSessionExpired, onRunFinished, onNotify }: RunPanelProps) 
     return () => clearTimeout(timer)
   }, [run, polls, onSessionExpired, onRunFinished, onNotify])
 
-  // Run pipeline clicked: show the run as started, but really start it 4 seconds later.
+  // Run pipeline clicked: show an empty bar with Close run, and really start it 3 seconds later.
   function beginRun() {
     setWaiting(true)
     startTimer.current = window.setTimeout(() => {
@@ -318,9 +318,10 @@ function RunPanel({ onSessionExpired, onRunFinished, onNotify }: RunPanelProps) 
       {waiting && (
         <div className="run-status">
           <p className="run-sentence" role="status">
-            {STATUS_TEXT.running}
+            Starting the run…
           </p>
-          <RunProgress reached={1} />
+          {/* Empty bar: it only starts filling once the run has really started. */}
+          <RunProgress reached={0} />
         </div>
       )}
 
