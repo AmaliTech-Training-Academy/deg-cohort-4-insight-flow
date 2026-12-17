@@ -31,7 +31,7 @@ type RunHistoryProps = {
 }
 
 // How many runs to show on one page of the table.
-const PAGE_SIZE = 10
+const PAGE_SIZE = 5
 
 // Table of past pipeline runs, newest first (US-07).
 function RunHistory({ onSessionExpired, version }: RunHistoryProps) {
