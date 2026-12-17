@@ -898,6 +898,24 @@ a {
   border: 1.5px solid #9aa4b2;
 }
 
+/* A source an admin switched off: grey, with a filled grey dot. */
+.status-disabled {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.status-disabled .status-dot {
+  background: #9aa4b2;
+}
+
+/* "Changed by … on …", small and grey under a source's status. */
+.source-changed {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
 .status-off {
   color: var(--muted);
 }

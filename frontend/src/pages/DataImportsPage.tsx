@@ -5,11 +5,14 @@ import RunHistory from '../components/RunHistory'
 import Toast from '../components/Toast'
 import type { ToastKind } from '../components/Toast'
 import { listSources, SessionExpiredError } from '../api'
+import type { Source } from '../api'
+import { formatDayTime } from '../format'
 
 // US-04: the sources are fixed by the backend, so this list is read-only.
 // "key" is the backend's name for the source.
 // "status" is only used until the backend answers (or if it can't).
-// "ready" = working, "setup" = needs work on the server, "off" = not connected.
+// "ready" = working, "setup" = needs work on the server, "off" = not connected,
+// "disabled" = an admin switched it off, so runs skip it.
 const SOURCES = [
   { key: 'pos_csv', name: 'POS sales', how: 'CSV upload, below', status: 'ready' },
   { key: 'feedback_csv', name: 'Customer feedback', how: 'CSV upload, below', status: 'ready' },
@@ -21,6 +24,7 @@ const STATUS_TEXT: Record<string, string> = {
   ready: 'Ready',
   setup: 'Needs server setup',
   off: 'Not connected yet',
+  disabled: 'Off: runs skip it',
 }
 
 type DataImportsPageProps = {
@@ -29,8 +33,9 @@ type DataImportsPageProps = {
 
 // Admin page: where data comes from, upload CSV files, run the pipeline.
 function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
-  // Which sources the server has set up, e.g. { inventory_db: true }. Empty until it answers.
-  const [configured, setConfigured] = useState<Record<string, boolean>>({})
+  // What the server says about each source, filed by name, e.g. fromServer['inventory_db'].
+  // Empty until it answers.
+  const [fromServer, setFromServer] = useState<Record<string, Source>>({})
 
   // Goes up by 1 each time a run finishes; the history reloads when it changes.
   const [historyVersion, setHistoryVersion] = useState(0)
@@ -60,11 +65,11 @@ function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
         if (ignore) {
           return
         }
-        const answer: Record<string, boolean> = {}
+        const answer: Record<string, Source> = {}
         for (const source of sources) {
-          answer[source.name] = source.configured
+          answer[source.name] = source
         }
-        setConfigured(answer)
+        setFromServer(answer)
       })
       .catch((err) => {
         if (!ignore && err instanceof SessionExpiredError) {
@@ -78,14 +83,25 @@ function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
   }, [onSessionExpired])
 
   // The backend's answer wins; otherwise the typed-in status.
+  // A source that is switched off says so, even if it is set up.
   function statusOf(source: { key: string; status: string }): string {
-    if (configured[source.key] === true) {
-      return 'ready'
+    const server = fromServer[source.key]
+    if (server === undefined) {
+      return source.status
     }
-    if (configured[source.key] === false) {
-      return 'setup'
+    if (!server.enabled) {
+      return 'disabled'
     }
-    return source.status
+    return server.configured ? 'ready' : 'setup'
+  }
+
+  // "Changed by admin@amalitech.com on 17 Dec at 16:49", or '' if nobody changed it here.
+  function changedText(key: string): string {
+    const server = fromServer[key]
+    if (server === undefined || server.updated_by === null || server.updated_at === null) {
+      return ''
+    }
+    return 'Changed by ' + server.updated_by + ' on ' + formatDayTime(server.updated_at, ' at ')
   }
 
   return (
@@ -110,18 +126,22 @@ function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
               <tbody>
                 {SOURCES.map((source) => {
                   const status = statusOf(source)
+                  const changed = changedText(source.key)
+                  // Grey out sources that are not connected or switched off.
+                  const muted = status === 'off' || status === 'disabled' ? 'muted' : undefined
                   return (
                     <tr key={source.key}>
-                      <th scope="row" className={status === 'off' ? 'muted' : undefined}>
+                      <th scope="row" className={muted}>
                         {source.name}
                       </th>
-                      <td className={status === 'off' ? 'muted' : undefined}>{source.how}</td>
+                      <td className={muted}>{source.how}</td>
                       <td>
                         {/* A dot plus words, so the status never depends on colour alone. */}
                         <span className={'status status-' + status}>
                           <span className="status-dot" aria-hidden="true" />
                           {STATUS_TEXT[status]}
                         </span>
+                        {changed !== '' && <span className="source-changed">{changed}</span>}
                       </td>
                     </tr>
                   )
