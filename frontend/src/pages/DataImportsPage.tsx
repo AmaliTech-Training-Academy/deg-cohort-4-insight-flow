@@ -4,11 +4,11 @@ import RunPanel from '../components/RunPanel'
 import RunHistory from '../components/RunHistory'
 import Toast from '../components/Toast'
 import type { ToastKind } from '../components/Toast'
-import { listSources, SessionExpiredError } from '../api'
+import { listSources, setSourceEnabled, SessionExpiredError } from '../api'
 import type { Source } from '../api'
 import { formatDayTime } from '../format'
 
-// US-04: the sources are fixed by the backend, so this list is read-only.
+// US-04: the four sources are fixed by the backend; admins can switch each one on or off.
 // "key" is the backend's name for the source.
 // "status" is only used until the backend answers (or if it can't).
 // "ready" = working, "setup" = needs work on the server, "off" = not connected,
@@ -36,6 +36,9 @@ function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
   // What the server says about each source, filed by name, e.g. fromServer['inventory_db'].
   // Empty until it answers.
   const [fromServer, setFromServer] = useState<Record<string, Source>>({})
+
+  // The source whose switch is being saved right now, so its switch waits. '' = none.
+  const [switching, setSwitching] = useState('')
 
   // Goes up by 1 each time a run finishes; the history reloads when it changes.
   const [historyVersion, setHistoryVersion] = useState(0)
@@ -95,6 +98,40 @@ function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
     return server.configured ? 'ready' : 'setup'
   }
 
+  // Flip a source on or off. The backend answers with the updated source,
+  // so only that row changes.
+  async function toggleSource(key: string, name: string) {
+    const server = fromServer[key]
+    if (server === undefined) {
+      return
+    }
+    const turnOn = !server.enabled
+    setSwitching(key)
+    try {
+      const updated = await setSourceEnabled(key, turnOn)
+      // A copy of the old list (Object.assign copies it into a new {}),
+      // with this one source replaced. React needs a new object to see the change.
+      setFromServer((current) => {
+        const next: Record<string, Source> = Object.assign({}, current)
+        next[key] = updated
+        return next
+      })
+      if (turnOn) {
+        notify(name + ' is on. The next run will read it.', 'success')
+      } else {
+        notify(name + ' is off. Runs will skip it until you turn it back on.', 'success')
+      }
+    } catch (err) {
+      if (err instanceof SessionExpiredError) {
+        onSessionExpired()
+      } else {
+        notify(err instanceof Error ? err.message : 'Could not change the source.', 'error')
+      }
+    } finally {
+      setSwitching('')
+    }
+  }
+
   // "Changed by admin@amalitech.com on 17 Dec at 16:49", or '' if nobody changed it here.
   function changedText(key: string): string {
     const server = fromServer[key]
@@ -118,9 +155,10 @@ function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
             <table className="data-table">
               <thead>
                 <tr>
-                  <th scope="col" style={{ width: '26%' }}>Source</th>
-                  <th scope="col" style={{ width: '46%' }}>How it gets in</th>
-                  <th scope="col" style={{ width: '28%' }}>Status</th>
+                  <th scope="col" style={{ width: '22%' }}>Source</th>
+                  <th scope="col" style={{ width: '38%' }}>How it gets in</th>
+                  <th scope="col" style={{ width: '26%' }}>Status</th>
+                  <th scope="col" style={{ width: '14%' }}>On / Off</th>
                 </tr>
               </thead>
               <tbody>
@@ -142,6 +180,25 @@ function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
                           {STATUS_TEXT[status]}
                         </span>
                         {changed !== '' && <span className="source-changed">{changed}</span>}
+                      </td>
+                      <td>
+                        {/* Only once the backend has answered: we need its on/off value. */}
+                        {fromServer[source.key] !== undefined && (
+                          <button
+                            type="button"
+                            role="switch"
+                            className="switch"
+                            aria-checked={fromServer[source.key].enabled}
+                            aria-label={source.name}
+                            onClick={() => toggleSource(source.key, source.name)}
+                            disabled={switching === source.key}
+                          >
+                            <span className="switch-track" aria-hidden="true">
+                              <span className="switch-knob" />
+                            </span>
+                            {fromServer[source.key].enabled ? 'On' : 'Off'}
+                          </button>
+                        )}
                       </td>
                     </tr>
                   )

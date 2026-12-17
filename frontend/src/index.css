@@ -908,6 +908,56 @@ a {
   background: #9aa4b2;
 }
 
+/* On/Off switch for a source: a small pill with a knob, plus the word On or Off. */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.switch:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.switch-track {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  flex-shrink: 0;
+  background: #c9d0d9;
+  border-radius: 999px;
+  transition: background 0.2s ease;
+}
+
+.switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  background: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 1px 2px rgba(27, 34, 48, 0.3);
+  transition: transform 0.2s ease;
+}
+
+/* On: green track, knob slides to the right. */
+.switch[aria-checked='true'] .switch-track {
+  background: var(--success-bright);
+}
+
+.switch[aria-checked='true'] .switch-knob {
+  transform: translateX(16px);
+}
+
 /* "Changed by … on …", small and grey under a source's status. */
 .source-changed {
   display: block;
@@ -1508,6 +1558,11 @@ a {
   .page,
   .aurora {
     animation: none;
+  }
+
+  .switch-track,
+  .switch-knob {
+    transition: none;
   }
 }
 
