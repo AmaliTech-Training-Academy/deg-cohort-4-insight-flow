@@ -23,7 +23,8 @@
 
   /* Feedback */
   --error: #b42318;
-  --success: #067647; /* things that worked: uploads, finished runs, ready sources */
+  --success: #16a34a; /* text for things that worked: uploads, finished runs, ready sources */
+  --success-bright: #22c55e; /* dots and ticks: brighter, since they don't need to be read */
   --warning-text: #a9472a;
 
   /* Lines and surfaces */
@@ -751,7 +752,7 @@ a {
 }
 
 .status-ready .status-dot {
-  background: var(--success);
+  background: var(--success-bright);
 }
 
 .status-setup {
@@ -847,6 +848,7 @@ a {
 
 .success-text .icon {
   margin-top: 3px;
+  color: var(--success-bright);
 }
 
 /* Run panel */
