@@ -952,10 +952,6 @@ a {
   color: var(--error);
 }
 
-.run-sentence.done {
-  color: var(--success);
-}
-
 .run-meta {
   margin-top: 4px;
   font-size: 14px;
