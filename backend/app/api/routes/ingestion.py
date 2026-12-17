@@ -32,6 +32,7 @@ from app.schemas.ingestion import (
     UploadResponse,
 )
 from app.services.ingestion import (
+    DuplicateUploadError,
     RunActiveError,
     RunNotActiveError,
     RunNotFoundError,
@@ -71,7 +72,11 @@ UploadKind = Annotated[
     "/uploads/{kind}", response_model=UploadResponse, status_code=status.HTTP_201_CREATED
 )
 def upload_csv(kind: UploadKind, file: UploadFile, db: DbSession, admin: AdminUser) -> UploadedFile:
-    """Check a POS sales or feedback CSV file and save it for the next pipeline run."""
+    """Check a POS sales or feedback CSV file and save it for the next pipeline run.
+
+    409 if the same file (same content, whatever its name) is already waiting or was
+    imported by a run that did not fail.
+    """
     if kind not in UPLOAD_KINDS:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Unknown upload kind")
     try:
@@ -85,6 +90,9 @@ def upload_csv(kind: UploadKind, file: UploadFile, db: DbSession, admin: AdminUs
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
         ) from None
+    except DuplicateUploadError as exc:
+        # Same kind and same bytes as a file already waiting or imported: nothing saved.
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from None
 
 
 @router.post("/runs", response_model=RunStarted, status_code=status.HTTP_202_ACCEPTED)
