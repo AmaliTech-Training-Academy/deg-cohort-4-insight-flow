@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { startRun, getRun, listRuns, closeRun, SessionExpiredError } from '../api'
+import { useEffect, useRef, useState } from 'react'
+import { startRun, getRun, listRuns, closeRun, RunAlreadyFinishedError, SessionExpiredError } from '../api'
 import type { PipelineRun } from '../api'
 import { formatDayTime, formatTime, isSameDay } from '../format'
 import { recall, remember } from '../remember'
@@ -14,6 +14,14 @@ const ACTIVE_STATUSES = ['running', 'ingested', 'validated', 'loaded']
 // Check the status every 3 seconds, at most 40 times (2 minutes).
 const POLL_EVERY_MS = 3000
 const MAX_POLLS = 40
+
+// A normal run ends in a few seconds. One still going after 10 checks (30 seconds)
+// looks stuck, so Close run comes back to free the pipeline for a new run.
+const STUCK_AFTER_POLLS = 10
+
+// After Run pipeline is clicked, the page waits this long (empty bar, Close run shown)
+// before really starting it, so Close run has time to stop it (like "Undo send").
+const START_DELAY_MS = 3000
 
 // The five steps of a run, in order, with the status the backend reports for each.
 const STEPS = [
@@ -55,6 +63,32 @@ function endMessage(run: PipelineRun): { text: string; kind: ToastKind } {
   return { text: 'The run failed.', kind: 'error' }
 }
 
+// The progress bar and the five step names under it.
+function RunProgress({ reached }: { reached: number }) {
+  return (
+    <>
+      <div
+        className="progress"
+        role="progressbar"
+        aria-label="Pipeline progress"
+        aria-valuemin={0}
+        aria-valuemax={STEPS.length}
+        aria-valuenow={reached}
+        aria-valuetext={reached === 0 ? 'Not started yet' : 'Step ' + reached + ' of ' + STEPS.length + ': ' + STEPS[reached - 1].label}
+      >
+        <div className="progress-fill" style={{ width: (reached / STEPS.length) * 100 + '%' }} />
+      </div>
+      <ol className="progress-steps">
+        {STEPS.map((step, i) => (
+          <li key={step.status} className={i < reached ? 'reached' : undefined}>
+            {step.label}
+          </li>
+        ))}
+      </ol>
+    </>
+  )
+}
+
 type RunPanelProps = {
   onSessionExpired: () => void
   onRunFinished: () => void
@@ -68,6 +102,16 @@ function RunPanel({ onSessionExpired, onRunFinished, onNotify }: RunPanelProps) 
   const [polls, setPolls] = useState(0)
   const [starting, setStarting] = useState(false)
   const [closing, setClosing] = useState(false)
+  // True from the click until the run has really started (the 3-second wait).
+  const [waiting, setWaiting] = useState(false)
+  // The timer that will really start the run, kept so Close run can cancel it.
+  const startTimer = useRef<number | null>(null)
+  // The id of the run whose end was already shown (finished or closed), so each run
+  // gets one end message, even when a status check and Close run cross each other.
+  const endedRunId = useRef('')
+  // True from the Close run click until the close is answered. Status checks stay quiet
+  // meanwhile, so the close itself says how the run ended.
+  const closingNow = useRef(false)
 
   const isActive = run !== null && ACTIVE_STATUSES.includes(run.status)
 
@@ -109,10 +153,17 @@ function RunPanel({ onSessionExpired, onRunFinished, onNotify }: RunPanelProps) 
     const timer = setTimeout(() => {
       getRun(run.run_id)
         .then((updated) => {
+          // Its end was already shown, or a close is under way: ignore this answer,
+          // but keep checking (in case the close is cancelled).
+          if (endedRunId.current === updated.run_id || closingNow.current) {
+            setPolls(polls + 1)
+            return
+          }
           setRun(updated)
           setPolls(polls + 1)
           // The run just finished: tell the page (so the history reloads) and pop up a message.
           if (!ACTIVE_STATUSES.includes(updated.status)) {
+            endedRunId.current = updated.run_id
             onRunFinished()
             const message = endMessage(updated)
             onNotify(message.text, message.kind)
@@ -131,6 +182,34 @@ function RunPanel({ onSessionExpired, onRunFinished, onNotify }: RunPanelProps) 
     return () => clearTimeout(timer)
   }, [run, polls, onSessionExpired, onRunFinished, onNotify])
 
+  // Run pipeline clicked: show an empty bar with Close run, and really start it 3 seconds later.
+  function beginRun() {
+    setWaiting(true)
+    startTimer.current = window.setTimeout(() => {
+      startTimer.current = null
+      handleStart()
+    }, START_DELAY_MS)
+  }
+
+  // Close during the wait: the server was never asked, so just cancel the timer.
+  function cancelWaiting() {
+    if (startTimer.current !== null) {
+      clearTimeout(startTimer.current)
+      startTimer.current = null
+    }
+    setWaiting(false)
+    onNotify('Run closed. Nothing was imported.', 'error')
+  }
+
+  // Leaving the page during the wait cancels the start: nothing runs by surprise.
+  useEffect(() => {
+    return () => {
+      if (startTimer.current !== null) {
+        clearTimeout(startTimer.current)
+      }
+    }
+  }, [])
+
   async function handleStart() {
     setStarting(true)
     try {
@@ -140,6 +219,7 @@ function RunPanel({ onSessionExpired, onRunFinished, onNotify }: RunPanelProps) 
       showRun(fresh)
       // A very quick run can be over before the first status check.
       if (!ACTIVE_STATUSES.includes(fresh.status)) {
+        endedRunId.current = fresh.run_id
         onRunFinished()
         const message = endMessage(fresh)
         onNotify(message.text, message.kind)
@@ -152,6 +232,7 @@ function RunPanel({ onSessionExpired, onRunFinished, onNotify }: RunPanelProps) 
       }
     } finally {
       setStarting(false)
+      setWaiting(false)
     }
   }
 
@@ -160,22 +241,37 @@ function RunPanel({ onSessionExpired, onRunFinished, onNotify }: RunPanelProps) 
     if (run === null) {
       return
     }
+    closingNow.current = true
     const sure = window.confirm('Close this run? It will be marked as failed so you can start a new one.')
     if (!sure) {
+      closingNow.current = false
       return
     }
     setClosing(true)
     try {
       setRun(await closeRun(run.run_id))
+      endedRunId.current = run.run_id
       onRunFinished()
-      onNotify('Run closed. You can start a new one.', 'success')
+      onNotify('Run closed. You can start a new one.', 'error')
     } catch (err) {
       if (err instanceof SessionExpiredError) {
         onSessionExpired()
+      } else if (err instanceof RunAlreadyFinishedError) {
+        // It finished while the "Close this run?" box was open. Close was clicked, so the
+        // message is red, but it says what really happened. Then show the finished run.
+        endedRunId.current = run.run_id
+        onRunFinished()
+        onNotify('Too late to close: the run had already finished, so its data was imported.', 'error')
+        getRun(run.run_id)
+          .then(setRun)
+          .catch(() => {
+            // Not shown: the next page visit loads the run again.
+          })
       } else {
         onNotify(err instanceof Error ? err.message : 'Could not close the run.', 'error')
       }
     } finally {
+      closingNow.current = false
       setClosing(false)
     }
   }
@@ -186,12 +282,21 @@ function RunPanel({ onSessionExpired, onRunFinished, onNotify }: RunPanelProps) 
   // How many of the five steps the run has reached (0 when failed or unknown).
   const reached = run ? STEPS.findIndex((step) => step.status === run.status) + 1 : 0
 
+
   return (
     <section>
       <div className="run-header">
         <h2 className="section-title">Run the pipeline</h2>
         <div className="run-actions">
-          {isActive && (
+          {/* During the wait: the server has not been asked yet, so closing just cancels.
+              Greyed for the moment the run is being created, then the normal Close run takes over. */}
+          {waiting && !isActive && (
+            <button type="button" className="btn pill-secondary" onClick={cancelWaiting} disabled={starting}>
+              Close run
+            </button>
+          )}
+          {/* No Close run during a normal run: it would come too late. Only for a stuck one. */}
+          {isActive && polls >= STUCK_AFTER_POLLS && (
             <button type="button" className="btn pill-secondary" onClick={handleClose} disabled={closing}>
               {closing ? 'Closing…' : 'Close run'}
             </button>
@@ -199,10 +304,10 @@ function RunPanel({ onSessionExpired, onRunFinished, onNotify }: RunPanelProps) 
           <button
             type="button"
             className="btn pill-primary"
-            onClick={handleStart}
-            disabled={starting || isActive}
+            onClick={beginRun}
+            disabled={waiting || isActive}
           >
-            {starting ? 'Starting…' : 'Run pipeline'}
+            Run pipeline
           </button>
         </div>
       </div>
@@ -210,7 +315,17 @@ function RunPanel({ onSessionExpired, onRunFinished, onNotify }: RunPanelProps) 
         A run imports every file uploaded since the last run, plus the online orders feed.
       </p>
 
-      {run && (
+      {waiting && (
+        <div className="run-status">
+          <p className="run-sentence" role="status">
+            Starting the run…
+          </p>
+          {/* Empty bar: it only starts filling once the run has really started. */}
+          <RunProgress reached={0} />
+        </div>
+      )}
+
+      {run && !waiting && (
         <div className="run-status">
           {/* role="status" makes screen readers announce each new step.
               No sentence once the run is done: the pop-up already said so. */}
@@ -221,28 +336,7 @@ function RunPanel({ onSessionExpired, onRunFinished, onNotify }: RunPanelProps) 
           )}
           <p className="run-meta">{timesText(run)}</p>
 
-          {reached > 0 && (
-            <>
-              <div
-                className="progress"
-                role="progressbar"
-                aria-label="Pipeline progress"
-                aria-valuemin={0}
-                aria-valuemax={STEPS.length}
-                aria-valuenow={reached}
-                aria-valuetext={'Step ' + reached + ' of ' + STEPS.length + ': ' + STEPS[reached - 1].label}
-              >
-                <div className="progress-fill" style={{ width: (reached / STEPS.length) * 100 + '%' }} />
-              </div>
-              <ol className="progress-steps">
-                {STEPS.map((step, i) => (
-                  <li key={step.status} className={i < reached ? 'reached' : undefined}>
-                    {step.label}
-                  </li>
-                ))}
-              </ol>
-            </>
-          )}
+          {reached > 0 && <RunProgress reached={reached} />}
 
           <p className="run-meta" style={{ marginTop: 20 }}>
             Rows stored: {run.pos_sales_rows || 0} POS sales, {run.online_orders_rows || 0} online
