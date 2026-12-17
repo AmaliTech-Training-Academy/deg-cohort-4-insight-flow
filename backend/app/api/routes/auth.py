@@ -7,7 +7,11 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentSession, CurrentUser, get_current_user
-from app.core.rate_limit import limit_login_attempts
+from app.core.rate_limit import (
+    check_account_not_locked,
+    limit_login_attempts,
+    record_failed_login,
+)
 from app.db.session import get_db
 from app.models import User
 from app.schemas.auth import RefreshRequest, TokenResponse, UserResponse
@@ -33,9 +37,15 @@ def login(
     form: Annotated[OAuth2PasswordRequestForm, Depends()],
     db: Annotated[Session, Depends(get_db)],
 ) -> TokenResponse:
-    """Exchange email (form field `username`) and password for an access token."""
+    """Exchange email (form field `username`) and password for an access token.
+
+    429 after 5 attempts a minute from one IP, or 10 failed logins in 15 minutes
+    for one email (see app.core.rate_limit).
+    """
+    check_account_not_locked(form.username)
     user = authenticate_user(db, form.username, form.password)
     if user is None:
+        record_failed_login(form.username)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect email or password",
