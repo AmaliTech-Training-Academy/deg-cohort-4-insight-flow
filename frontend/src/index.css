@@ -1,359 +1,1080 @@
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
-  color: #1f2937;
-  background-color: #f9fafb;
+/* ==========================================================================
+   InsightFlow styles
+   One file, in this order: colours and fonts, base elements, buttons,
+   layout (top bar, colour cloud), Overview, Data imports, Log in.
+   ========================================================================== */
+
+/* --- Colours and fonts -------------------------------------------------- */
+
+:root {
+  /* Text */
+  --ink: #1b2230; /* main text */
+  --ink-soft: #3a4557; /* secondary text */
+  --muted: #586272; /* labels, captions, axis text */
+
+  /* Brand */
+  --blue: #1f4fa8; /* buttons, selected tabs, links */
+  --blue-bright: #2f6bff;
+  --sky: #8ec5ff; /* focus ring */
+  --peach: #ffc8a8;
+  --orange: #ff8a5b;
+  --orange-deep: #e8703f;
+  --clay: #d97757;
+
+  /* Feedback */
+  --error: #b42318;
+  --warning-text: #a9472a;
+
+  /* Lines and surfaces */
+  --line: #e2e6ec; /* table rows, section dividers */
+  --line-soft: rgba(27, 34, 48, 0.12); /* borders on the colour cloud */
+  --input-border: #c9d0d9;
+  --track: #eef1f6; /* empty part of progress bars */
+
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'IBM Plex Serif', Georgia, 'Times New Roman', serif;
+
+  --page-width: 1000px;
 }
 
-/* Page grid: header across the top, sidebar on the left, content on the right */
-.layout {
-  display: grid;
-  grid-template-columns: 200px 1fr;
-  grid-template-rows: 56px 1fr;
+/* --- Base elements ------------------------------------------------------ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: #ffffff;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--blue);
+}
+
+/* One focus ring for everything you can reach with the keyboard. */
+:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+}
+
+/* Hidden on screen but still read by screen readers. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Centres the page content and keeps the same side padding everywhere. */
+.container {
+  position: relative;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.section-title {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.section-intro {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.error-text {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--error);
+}
+
+.notice {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* --- Buttons ------------------------------------------------------------ */
+
+/* Shared size for normal buttons. Small buttons (Log out) override the height. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 18px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-small {
+  height: 32px;
+  padding: 0 14px;
+}
+
+/* Main action: blue pill with a warm orange glow in the bottom-right corner. */
+.pill-primary {
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  background:
+    radial-gradient(70% 150% at 88% 125%, rgba(232, 112, 63, 0.95), rgba(232, 112, 63, 0) 62%),
+    radial-gradient(65% 120% at 20% -25%, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 62%),
+    var(--blue);
+  box-shadow:
+    0 8px 18px -6px rgba(47, 107, 255, 0.55),
+    0 6px 12px -8px rgba(232, 112, 63, 0.7);
+}
+
+.pill-primary:hover:not(:disabled) {
+  background:
+    radial-gradient(70% 150% at 88% 125%, rgba(232, 112, 63, 0.95), rgba(232, 112, 63, 0) 62%),
+    radial-gradient(65% 120% at 20% -25%, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 62%),
+    var(--blue-bright);
+  box-shadow:
+    0 12px 24px -6px rgba(47, 107, 255, 0.6),
+    0 8px 16px -8px rgba(232, 112, 63, 0.8);
+}
+
+/* Other actions: plain white pill. */
+.pill-secondary {
+  color: var(--ink);
+  border: 1px solid rgba(27, 34, 48, 0.14);
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(27, 34, 48, 0.08);
+}
+
+.pill-secondary:hover:not(:disabled) {
+  background: #f4f6fa;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  box-shadow: none;
+}
+
+/* --- Form fields -------------------------------------------------------- */
+
+.field-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.input {
+  display: block;
+  width: 100%;
+  height: 40px;
+  margin-top: 6px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: #ffffff;
+  border: 1px solid var(--input-border);
+  border-radius: 6px;
+}
+
+.input:focus-visible {
+  border-color: var(--blue);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+/* --- Colour cloud -------------------------------------------------------
+   Blurred circles of blue, sky, white, peach and orange behind the top of
+   each page. The circles are placed by Aurora.tsx; this part sets the area
+   they live in and fades its bottom edge into the white page. */
+
+.aurora {
+  position: absolute;
+  inset: 0 0 auto 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.aurora::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 80px;
+  background: linear-gradient(rgba(255, 255, 255, 0), #ffffff);
+}
+
+.aurora-blob {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.app {
+  position: relative;
   min-height: 100vh;
 }
 
-.header {
-  grid-column: 1 / 3;
+/* How far down the page the cloud reaches. */
+.app-overview .aurora {
+  height: 380px;
+}
+
+.app-imports .aurora {
+  height: 240px;
+}
+
+/* Everything except the cloud sits on top of it. */
+.topbar,
+.page {
+  position: relative;
+  z-index: 1;
+}
+
+/* --- Top bar ------------------------------------------------------------ */
+
+.topbar {
+  border-bottom: 1px solid rgba(27, 34, 48, 0.08);
+}
+
+.topbar-inner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  padding: 0 24px;
-  background-color: #1e3a8a;
-  color: white;
+  justify-content: space-between;
+  gap: 8px 32px;
+  min-height: 56px;
 }
 
-.logo {
-  font-size: 20px;
-  font-weight: bold;
-}
-
-/* Right side of the header: user info and Log out, pushed to the right end */
-.header-right {
+.topbar-left {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  margin-left: auto;
+  align-self: stretch;
+  gap: 0 36px;
 }
 
-.user-info {
-  font-size: 14px;
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
 }
 
-.role-badge {
-  margin-left: 4px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background-color: #dbeafe;
-  color: #1e3a8a;
-  font-size: 12px;
-  font-weight: bold;
-  text-transform: uppercase;
+.brand-mark {
+  flex-shrink: 0;
 }
 
-.logout-button {
-  padding: 6px 12px;
-  border: 1px solid white;
-  border-radius: 6px;
-  background-color: transparent;
-  color: white;
-  cursor: pointer;
+.main-nav {
+  display: flex;
+  align-self: stretch;
+  gap: 28px;
 }
 
-.sidebar {
-  padding: 16px;
-  background-color: white;
-  border-right: 1px solid #e5e7eb;
-}
-
-/* Sidebar links are buttons, styled to look like plain links */
+/* Nav items are buttons (the app has no URLs yet), styled as underlined tabs. */
 .nav-link {
-  display: block;
-  width: 100%;
-  padding: 8px 12px;
-  border: none;
-  border-radius: 6px;
-  background: none;
-  color: #1f2937;
+  display: flex;
+  align-items: center;
+  padding: 3px 0 0;
   font: inherit;
-  text-align: left;
+  font-size: 14px;
+  color: var(--ink-soft);
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
   cursor: pointer;
 }
 
 .nav-link:hover {
-  background-color: #f3f4f6;
+  color: var(--ink);
 }
 
-.nav-link.active {
-  background-color: #dbeafe;
-  font-weight: bold;
+.nav-link[aria-current='page'] {
+  font-weight: 600;
+  color: var(--ink);
+  border-bottom-color: var(--ink);
 }
 
-.nav-section {
-  margin: 16px 12px 4px;
-  font-size: 12px;
-  font-weight: bold;
-  color: #6b7280;
-  text-transform: uppercase;
-}
-
-/* Admin pages */
-.page-intro {
-  margin-top: 0;
-  color: #6b7280;
-}
-
-.notice {
-  padding: 12px 16px;
-  border: 1px solid #fcd34d;
-  border-radius: 6px;
-  background-color: #fffbeb;
-  color: #92400e;
-}
-
-.error-text {
-  color: #b91c1c;
-}
-
-.success-text {
-  color: #047857;
-}
-
-/* Data imports: upload boxes side by side */
-.upload-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px;
-}
-
-.upload-box {
+.topbar-user {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 16px;
-  background-color: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-}
-
-.upload-box h3 {
-  margin: 0;
-}
-
-.upload-description {
-  margin: 0;
+  align-items: center;
+  gap: 16px;
   font-size: 14px;
-  color: #6b7280;
+  color: var(--ink-soft);
 }
 
-.upload-box button,
-.run-button {
-  padding: 8px 14px;
+/* --- Overview: filters -------------------------------------------------- */
+
+.page-overview {
+  padding: 28px 0 64px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.region-tabs {
+  display: flex;
+  gap: 28px;
+}
+
+.region-tab {
+  margin-bottom: -1px; /* sit the underline on the row's bottom border */
+  padding: 10px 0 9px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink-soft);
+  background: none;
   border: none;
-  border-radius: 6px;
-  background-color: #1e3a8a;
-  color: white;
+  border-bottom: 3px solid transparent;
   cursor: pointer;
 }
 
-.upload-box button:disabled,
-.run-button:disabled {
-  opacity: 0.6;
-  cursor: default;
+.region-tab:hover {
+  color: var(--ink);
 }
 
-.run-panel {
-  padding: 16px;
-  background-color: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
+.region-tab[aria-pressed='true'] {
+  font-weight: 600;
+  color: var(--ink);
+  border-bottom-color: var(--blue);
 }
 
-.run-status p {
-  margin: 8px 0 0;
+.date-controls {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
 }
 
-/* Coloured pill showing a run's status */
-.status-badge {
-  padding: 2px 8px;
+/* Frosted white pill that sits on the colour cloud. */
+.date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.8);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--line-soft);
   border-radius: 999px;
-  background-color: #dbeafe;
-  color: #1e3a8a;
-  font-size: 12px;
-  font-weight: bold;
-  text-transform: uppercase;
+  box-shadow: 0 1px 2px rgba(27, 34, 48, 0.06);
+  cursor: pointer;
 }
 
-.status-badge.status-reconciled {
-  background-color: #d1fae5;
-  color: #047857;
+.date-pill:hover {
+  background: #ffffff;
 }
 
-.status-badge.status-failed {
-  background-color: #fee2e2;
-  color: #b91c1c;
+.icon {
+  flex-shrink: 0;
+}
+
+.date-pill .icon {
+  color: var(--muted);
+}
+
+.quick-ranges {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+}
+
+.quick-range {
+  height: 30px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.quick-range:hover {
+  background: #f4f6fa;
+}
+
+.quick-range[aria-pressed='true'] {
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--blue);
+}
+
+/* The From / To box that opens under the date pill. */
+.date-popover {
+  position: absolute;
+  top: calc(100% - 2px);
+  left: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100vw - 64px);
+  padding: 16px;
+  background: #ffffff;
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  box-shadow: 0 16px 40px -12px rgba(27, 34, 48, 0.25);
+}
+
+.date-popover .input {
+  width: 170px;
+  height: 36px;
+}
+
+/* --- Overview: summary and figures -------------------------------------- */
+
+.summary {
+  max-width: 840px;
+  margin-top: 20px;
+  font-family: var(--font-serif);
+  font-size: 23px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 0;
+  margin: 28px 0 0 -28px; /* the first figure lines up with the text above */
+}
+
+.figure {
+  padding: 0 28px;
+  border-left: 1px solid rgba(27, 34, 48, 0.14);
+}
+
+.figure:first-child {
+  border-left: none;
+}
+
+.figure-label {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.figure-value {
+  margin-top: 6px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.figure-unit {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.figure-note {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.figure-note.up {
+  color: var(--blue);
+}
+
+.figure-note.down {
+  color: var(--warning-text);
+}
+
+/* --- Overview: charts --------------------------------------------------- */
+
+.chart-section {
+  margin-top: 56px;
+}
+
+.chart-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+
+.chart-note {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Small colour keys next to chart titles. */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.swatch-average {
+  width: 18px;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #2f6bff, #7fa8ff 45%, #ffae88 62%, #ff7a45);
+}
+
+.swatch-daily {
+  width: 18px;
+  height: 2px;
+  background: #b8c1cc;
+}
+
+.swatch-ghana,
+.swatch-rwanda {
+  width: 12px;
+  height: 12px;
+  border-radius: 0 6px 6px 0;
+}
+
+.swatch-ghana {
+  background: linear-gradient(90deg, #2f6bff, #4a7fff 60%, #8ec5ff);
+}
+
+.swatch-rwanda {
+  background: linear-gradient(90deg, #ff8a5b, #f08360 60%, #d97757);
+}
+
+/* Chart.js needs a box with a set height when maintainAspectRatio is off. */
+.chart-canvas {
+  position: relative;
+  width: 100%;
+  margin-top: 20px;
+}
+
+.chart-canvas.line {
+  height: 200px;
+}
+
+.chart-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  gap: 40px 48px;
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+
+.footnote {
+  margin-top: 40px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* --- Data imports ------------------------------------------------------- */
+
+.page-hero {
+  padding-top: 44px;
+  padding-bottom: 60px;
+}
+
+.page-title {
+  font-family: var(--font-serif);
+  font-size: 27px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.page-intro {
+  margin-top: 10px;
+  font-size: 16px;
+  color: var(--ink-soft);
+}
+
+.page-imports {
+  padding-bottom: 64px;
+}
+
+.imports-section {
+  margin-top: 32px;
+}
+
+.table-title {
+  margin-bottom: 12px;
+}
+
+.imports-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  gap: 40px 48px;
+  margin-top: 36px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+
+.imports-history {
+  margin-top: 36px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+
+/* Tables: rows separated by thin lines, no boxes. */
+.table-scroll {
+  overflow-x: auto;
 }
 
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  background-color: white;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
 
 .data-table th,
 .data-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid #e5e7eb;
+  padding: 12px 12px 12px 0;
   text-align: left;
-  font-size: 14px;
+  font-weight: 400;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--line);
 }
 
-.data-table th {
-  color: #6b7280;
+.data-table thead th {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
 }
 
-.content {
-  padding: 24px;
+.data-table tbody th {
+  font-weight: 500;
 }
 
-/* Filter bar above the cards */
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 24px;
+.data-table tbody tr:last-child th,
+.data-table tbody tr:last-child td {
+  border-bottom: none;
 }
 
-.filters label {
+.data-table .number {
+  text-align: right;
+}
+
+.data-table .muted {
+  color: var(--muted);
+}
+
+.run-history {
+  min-width: 760px;
+}
+
+.row-failed th,
+.row-failed td {
+  color: var(--error);
+}
+
+.row-failed .result {
+  font-weight: 600;
+}
+
+/* Source status: a dot plus a word, so colour is never the only signal. */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.status-ready .status-dot {
+  background: var(--blue);
+}
+
+.status-setup {
+  font-weight: 500;
+  color: var(--warning-text);
+}
+
+.status-setup .status-dot {
+  background: var(--clay);
+}
+
+.status-off {
+  color: var(--muted);
+}
+
+.status-off .status-dot {
+  border: 1.5px solid #9aa4b2;
+}
+
+/* Upload form */
+.upload-form {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: 14px;
-  color: #6b7280;
+  gap: 16px;
+  margin-top: 20px;
 }
 
-.filters input,
-.filters select {
-  padding: 6px 8px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  font-size: 14px;
+.input-select {
+  height: 38px;
+  padding: 0 10px;
 }
 
-/* Metric cards sit side by side and wrap on small screens */
-.card-row {
+.dropzone {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
-}
-
-.metric-card {
-  flex: 1;
-  min-width: 180px;
-  padding: 16px;
-  background-color: white;
-  border: 1px solid #e5e7eb;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 22px;
+  background:
+    radial-gradient(55% 170% at 0% 0%, #e1ebff, rgba(225, 235, 255, 0) 100%),
+    radial-gradient(55% 170% at 100% 100%, #ffe4d6, rgba(255, 228, 214, 0) 100%),
+    #ffffff;
+  border: 1.5px dashed #b9c9ee;
   border-radius: 8px;
 }
 
-.metric-title {
-  margin: 0;
+.dropzone.dragging {
+  border-color: var(--blue);
+  background: #eef3ff;
+}
+
+/* The file input is hidden; its label is the visible button. */
+.file-button:focus-within {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+}
+
+.dropzone-text {
   font-size: 14px;
-  color: #6b7280;
+  color: var(--muted);
 }
 
-.metric-value {
-  margin: 8px 0 0;
-  font-size: 28px;
-  font-weight: bold;
+.dropzone-file {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  overflow-wrap: anywhere;
 }
 
-.metric-note {
-  margin: 4px 0 0;
+/* Small text button next to the chosen file name. */
+.remove-file {
+  padding: 0;
+  font: inherit;
   font-size: 13px;
-  color: #6b7280;
+  color: var(--muted);
+  text-decoration: underline;
+  background: none;
+  border: none;
+  cursor: pointer;
 }
 
-/* Charts: two per row on wide screens, one per row on small screens */
-.chart-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-  gap: 16px;
-  margin-top: 24px;
+.remove-file:hover:not(:disabled) {
+  color: var(--error);
 }
 
-.chart-card {
-  padding: 16px;
-  background-color: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
+.success-text {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 14px;
 }
 
-.chart-title {
-  margin: 0 0 12px;
+.success-text .icon {
+  margin-top: 3px;
+  color: var(--blue);
+}
+
+/* Run panel */
+.run-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Close run and Run pipeline, side by side. */
+.run-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.run-status {
+  margin-top: 20px;
+}
+
+.run-sentence {
   font-size: 16px;
+  font-weight: 500;
 }
 
-/* Login page: a box in the middle of the screen */
+.run-sentence.failed {
+  color: var(--error);
+}
+
+.run-meta {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.progress {
+  height: 8px;
+  margin-top: 20px;
+  overflow: hidden;
+  background: var(--track);
+  border-radius: 4px;
+}
+
+/* Same blue-to-orange fill as the top bar in the product chart. */
+.progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  background:
+    radial-gradient(40% 260% at 25% 0%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(45% 260% at 72% 100%, #ff8a5b, rgba(255, 138, 91, 0) 75%),
+    radial-gradient(30% 240% at 100% 0%, #ffc8a8, rgba(255, 200, 168, 0) 75%),
+    #2f6bff;
+  transition: width 0.4s ease;
+}
+
+.progress-steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.progress-steps li:last-child {
+  text-align: right;
+}
+
+.progress-steps .reached {
+  color: var(--ink);
+}
+
+/* --- Log in ------------------------------------------------------------- */
+
+/* The page only centres the card on a soft grey background. */
 .login-page {
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 100vh;
+  padding: 32px;
+  background-color: var(--track);
+}
+
+/* The card: both halves side by side, rounded corners and a soft shadow. */
+.login-card {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: 840px;
+  border-radius: 20px;
+  background-color: #ffffff;
+  box-shadow: 0 24px 60px -20px rgba(27, 34, 48, 0.3);
+  overflow: hidden;
+}
+
+.login-panel {
+  position: relative;
+  display: flex;
+  flex: 1 1 380px;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  min-height: 460px;
+  padding: 32px;
+  overflow: hidden;
+}
+
+.login-panel .aurora {
+  inset: 0;
+}
+
+.login-panel .aurora::after {
+  display: none;
+}
+
+.login-panel > :not(.aurora) {
+  position: relative;
+}
+
+.login-tagline {
+  max-width: 480px;
+  font-family: var(--font-serif);
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+.login-pitch {
+  max-width: 440px;
+  margin-top: 20px;
+  font-size: 17px;
+  color: #2e3848;
+}
+
+.login-help {
+  font-size: 13px;
+  color: #2e3848;
+}
+
+.login-main {
+  display: flex;
+  flex: 1 1 340px;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 32px;
 }
 
 .login-box {
+  width: 100%;
+  max-width: 400px;
+}
+
+.login-intro {
+  margin-top: 10px;
+  font-size: 16px;
+  color: var(--muted);
+}
+
+.login-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  width: 320px;
-  padding: 32px;
-  background-color: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  gap: 18px;
+  margin-top: 32px;
 }
 
-.login-box h1 {
-  margin: 0;
-  color: #1e3a8a;
+.login-form .input {
+  height: 46px;
 }
 
-.login-subtitle {
-  margin: 0;
-  color: #6b7280;
+.login-form .error-text {
+  margin-top: -6px;
 }
 
-.login-box label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 14px;
+.login-submit {
+  height: 48px;
+  font-size: 15px;
 }
 
-.login-box input {
-  padding: 8px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  font-size: 14px;
+/* --- Small screens ------------------------------------------------------ */
+
+@media (max-width: 640px) {
+  .container {
+    padding: 0 20px;
+  }
+
+  .summary {
+    font-size: 22px;
+  }
+
+  /* Two figures per row, without the dividers. */
+  .figures {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 16px;
+    margin-left: 0;
+  }
+
+  .figure {
+    padding: 0;
+    border-left: none;
+  }
+
+  .chart-section {
+    margin-top: 44px;
+  }
+
+  .figure-value {
+    font-size: 18px;
+  }
+
+  .login-page {
+    padding: 16px;
+  }
+
+  .login-panel {
+    flex-basis: 100%;
+    min-height: 0;
+    padding: 32px 20px;
+  }
+
+  .login-tagline {
+    font-size: 26px;
+  }
+
+  .page-title {
+    font-size: 26px;
+  }
 }
 
-.login-error {
-  margin: 0;
-  color: #b91c1c;
-  font-size: 14px;
-}
-
-.login-box button {
-  padding: 10px;
-  border: none;
-  border-radius: 6px;
-  background-color: #1e3a8a;
-  color: white;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.login-box button:disabled {
-  opacity: 0.6;
-  cursor: default;
+@media (prefers-reduced-motion: reduce) {
+  .progress-fill {
+    transition: none;
+  }
 }

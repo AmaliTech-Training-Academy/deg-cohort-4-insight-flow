@@ -3,7 +3,16 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Path, UploadFile, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Path,
+    Query,
+    UploadFile,
+    status,
+)
 from sqlalchemy.orm import Session
 
 from app.api.deps import AdminUser, require_admin
@@ -11,8 +20,18 @@ from app.connectors.csv_connector import FileTooLargeError, InvalidCsvError
 from app.db.session import get_db
 from app.models import PipelineRun, UploadedFile
 from app.models.uploaded_file import UPLOAD_KINDS
-from app.schemas.ingestion import RunResponse, RunStarted, UploadResponse
-from app.services.ingestion import RunActiveError, ingest_all, save_upload, start_run
+from app.schemas.ingestion import RunResponse, RunStarted, SourceResponse, UploadResponse
+from app.services.ingestion import (
+    RunActiveError,
+    RunNotActiveError,
+    RunNotFoundError,
+    close_run,
+    ingest_all,
+    list_runs,
+    list_sources,
+    save_upload,
+    start_run,
+)
 
 # Every route here requires a logged-in ADMIN (401 without a token, 403 for a USER).
 router = APIRouter(
@@ -61,6 +80,16 @@ def trigger_run(db: DbSession, admin: AdminUser, background: BackgroundTasks) ->
     return run
 
 
+@router.get("/runs", response_model=list[RunResponse])
+def run_history(
+    db: DbSession,
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> list[PipelineRun]:
+    """Run history, newest first, paginated with limit and offset."""
+    return list_runs(db, limit, offset)
+
+
 @router.get("/runs/{run_id}", response_model=RunResponse)
 def get_run(run_id: uuid.UUID, db: DbSession) -> PipelineRun:
     """One run's status and the raw rows it stored per source."""
@@ -68,3 +97,26 @@ def get_run(run_id: uuid.UUID, db: DbSession) -> PipelineRun:
     if run is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Run not found")
     return run
+
+
+@router.post("/runs/{run_id}/fail", response_model=RunResponse)
+def fail_run(run_id: uuid.UUID, db: DbSession, admin: AdminUser) -> PipelineRun:
+    """Close a stuck run: mark it "failed" so a new run can be triggered.
+
+    For a run left active by a crash. 404 for an unknown run, 409 if it has
+    already finished.
+    """
+    try:
+        return close_run(db, run_id, admin)
+    except RunNotFoundError:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Run not found") from None
+    except RunNotActiveError:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail="The run has already finished"
+        ) from None
+
+
+@router.get("/sources", response_model=list[SourceResponse])
+def sources(db: DbSession) -> list[dict]:
+    """The four data sources from the staging contract (US-04), with what the next run reads."""
+    return list_sources(db)

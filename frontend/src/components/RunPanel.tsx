@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react'
-import { startRun, getRun, SessionExpiredError } from '../api'
+import { startRun, getRun, listRuns, closeRun, SessionExpiredError } from '../api'
 import type { PipelineRun } from '../api'
+import { formatDayTime, formatTime, isSameDay } from '../format'
+import { recall, remember } from '../remember'
+
+// Where the id of the run on screen is kept, so it survives a page refresh.
+const RUN_KEY = 'run_id'
 
 // Statuses that mean "still in progress".
 const ACTIVE_STATUSES = ['running', 'ingested', 'validated', 'loaded']
@@ -9,14 +14,34 @@ const ACTIVE_STATUSES = ['running', 'ingested', 'validated', 'loaded']
 const POLL_EVERY_MS = 3000
 const MAX_POLLS = 40
 
-// Plain-English text for each status.
+// The five steps of a run, in order, with the status the backend reports for each.
+const STEPS = [
+  { status: 'running', label: 'Read files' },
+  { status: 'ingested', label: 'Store raw data' },
+  { status: 'validated', label: 'Clean' },
+  { status: 'loaded', label: 'Load' },
+  { status: 'reconciled', label: 'Check totals' },
+]
+
+// Plain-English sentence for each status.
 const STATUS_TEXT: Record<string, string> = {
-  running: 'Running: reading the uploaded files…',
-  ingested: 'Ingested: raw data stored, waiting for validation',
-  validated: 'Validated: data cleaned, waiting to load',
-  loaded: 'Loaded into the warehouse, checking totals',
-  reconciled: 'Done: data is in the warehouse and totals match',
-  failed: 'Failed',
+  running: 'Reading the uploaded files…',
+  ingested: 'Raw data stored. Waiting for the cleaning step…',
+  validated: 'Data checked and cleaned. Loading it now…',
+  loaded: 'Loaded into the warehouse. Checking totals…',
+  reconciled: 'Done: the data is in the warehouse and totals match.',
+  failed: 'The run failed.',
+}
+
+// "Started 16 Dec at 10:45, finished at 10:47."
+function timesText(run: PipelineRun): string {
+  let text = 'Started ' + formatDayTime(run.started_at, ' at ')
+  if (run.finished_at) {
+    text += isSameDay(run.started_at, run.finished_at)
+      ? ', finished at ' + formatTime(run.finished_at)
+      : ', finished ' + formatDayTime(run.finished_at, ' at ')
+  }
+  return text + '.'
 }
 
 type RunPanelProps = {
@@ -28,9 +53,39 @@ function RunPanel({ onSessionExpired }: RunPanelProps) {
   const [run, setRun] = useState<PipelineRun | null>(null)
   const [polls, setPolls] = useState(0)
   const [starting, setStarting] = useState(false)
+  const [closing, setClosing] = useState(false)
   const [error, setError] = useState('')
 
   const isActive = run !== null && ACTIVE_STATUSES.includes(run.status)
+
+  // Shows a run and saves its id, so a refresh brings the same run back.
+  function showRun(next: PipelineRun) {
+    setRun(next)
+    remember(RUN_KEY, next.run_id)
+  }
+
+  // When the page opens, show the run that was on screen before the refresh.
+  // If there is none, show the latest run if it is still active,
+  // so a run left running from before can be followed or closed.
+  useEffect(() => {
+    const savedId = recall(RUN_KEY, '')
+    listRuns()
+      .then((runs) => {
+        const saved = runs.find((r) => r.run_id === savedId)
+        if (saved) {
+          setRun(saved)
+        } else if (runs.length > 0 && ACTIVE_STATUSES.includes(runs[0].status)) {
+          setRun(runs[0])
+          remember(RUN_KEY, runs[0].run_id)
+        }
+      })
+      .catch((err) => {
+        if (err instanceof SessionExpiredError) {
+          onSessionExpired()
+        }
+        // Other errors: just show nothing; the Run pipeline button still works.
+      })
+  }, [onSessionExpired])
 
   // While the run is active, ask for its status again after 3 seconds.
   // Each answer updates `run`, which runs this effect again: a simple polling loop.
@@ -63,7 +118,7 @@ function RunPanel({ onSessionExpired }: RunPanelProps) {
     try {
       const started = await startRun()
       setPolls(0)
-      setRun(await getRun(started.run_id))
+      showRun(await getRun(started.run_id))
     } catch (err) {
       if (err instanceof SessionExpiredError) {
         onSessionExpired()
@@ -75,39 +130,105 @@ function RunPanel({ onSessionExpired }: RunPanelProps) {
     }
   }
 
-  return (
-    <div className="run-panel">
-      <p className="upload-description">
-        A run imports every file uploaded since the last run.
-      </p>
-      <button className="run-button" onClick={handleStart} disabled={starting || isActive}>
-        {starting ? 'Starting…' : 'Run pipeline'}
-      </button>
+  // Stop a stuck run so a new one can start. Asks first, because it can't be undone.
+  async function handleClose() {
+    if (run === null) {
+      return
+    }
+    const sure = window.confirm('Close this run? It will be marked as failed so you can start a new one.')
+    if (!sure) {
+      return
+    }
+    setError('')
+    setClosing(true)
+    try {
+      setRun(await closeRun(run.run_id))
+    } catch (err) {
+      if (err instanceof SessionExpiredError) {
+        onSessionExpired()
+      } else {
+        setError(err instanceof Error ? err.message : 'Could not close the run.')
+      }
+    } finally {
+      setClosing(false)
+    }
+  }
 
-      {error && <p className="error-text">{error}</p>}
+  // How many of the five steps the run has reached (0 when failed or unknown).
+  const reached = run ? STEPS.findIndex((step) => step.status === run.status) + 1 : 0
+
+  return (
+    <section>
+      <div className="run-header">
+        <h2 className="section-title">Run the pipeline</h2>
+        <div className="run-actions">
+          {isActive && (
+            <button type="button" className="btn pill-secondary" onClick={handleClose} disabled={closing}>
+              {closing ? 'Closing…' : 'Close run'}
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn pill-primary"
+            onClick={handleStart}
+            disabled={starting || isActive}
+          >
+            {starting ? 'Starting…' : 'Run pipeline'}
+          </button>
+        </div>
+      </div>
+      <p className="section-intro">
+        A run imports every file uploaded since the last run, plus the online orders feed.
+      </p>
+
+      {error && (
+        <p className="error-text" role="alert">
+          {error}
+        </p>
+      )}
 
       {run && (
         <div className="run-status">
-          <p>
-            <span className={'status-badge status-' + run.status}>{run.status}</span>{' '}
+          {/* role="status" makes screen readers announce each new step. */}
+          <p className={run.status === 'failed' ? 'run-sentence failed' : 'run-sentence'} role="status">
             {STATUS_TEXT[run.status] || run.status}
           </p>
-          <p className="upload-description">
-            Started {new Date(run.started_at).toLocaleString()}
-            {run.finished_at && ' · finished ' + new Date(run.finished_at).toLocaleString()}
-          </p>
-          <p className="upload-description">
-            Rows stored: POS sales {run.pos_sales_rows || 0} · feedback {run.feedback_rows || 0}
+          <p className="run-meta">{timesText(run)}</p>
+
+          {reached > 0 && (
+            <>
+              <div
+                className="progress"
+                role="progressbar"
+                aria-label="Pipeline progress"
+                aria-valuemin={0}
+                aria-valuemax={STEPS.length}
+                aria-valuenow={reached}
+                aria-valuetext={'Step ' + reached + ' of ' + STEPS.length + ': ' + STEPS[reached - 1].label}
+              >
+                <div className="progress-fill" style={{ width: (reached / STEPS.length) * 100 + '%' }} />
+              </div>
+              <ol className="progress-steps">
+                {STEPS.map((step, i) => (
+                  <li key={step.status} className={i < reached ? 'reached' : undefined}>
+                    {step.label}
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+
+          <p className="run-meta" style={{ marginTop: 20 }}>
+            Rows stored: {run.pos_sales_rows || 0} POS sales, {run.online_orders_rows || 0} online
+            orders, {run.feedback_rows || 0} feedback answers.
           </p>
           {run.error_message && <p className="error-text">{run.error_message}</p>}
           {isActive && polls >= MAX_POLLS && (
-            <p className="upload-description">
-              Still in progress. Open this page again later to check.
-            </p>
+            <p className="run-meta">Still in progress. Open this page again later to check.</p>
           )}
         </div>
       )}
-    </div>
+    </section>
   )
 }
 

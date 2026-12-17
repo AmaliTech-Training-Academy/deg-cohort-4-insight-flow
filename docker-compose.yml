@@ -12,7 +12,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -31,7 +31,7 @@ services:
       - data_postgres_data:/var/lib/postgresql/data
       - ./data-generator/source_db:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -40,13 +40,13 @@ services:
     image: redis:7-alpine
     container_name: insightflow-redis
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD}"]
+    command: [ "redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD}" ]
     ports:
       - "${REDIS_HOST_PORT:-6379}:6379"
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD}\" ping | grep PONG"]
+      test: [ "CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD}\" ping | grep PONG" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -58,18 +58,75 @@ services:
       context: ./backend
     container_name: insightflow-backend
     restart: unless-stopped
-    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    command: [ "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload" ]
     env_file:
       - .env
     ports:
       - "${BACKEND_PORT:-8000}:8000"
     volumes:
       - ./backend:/app
+      - ./data-generator/files:/data:ro
+      - ./data-engineering:/data-engineering:ro
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
+      # The warehouse schema must exist before the backend starts.
+      warehouse-migrate:
+        condition: service_completed_successfully
+
+  # --- Data warehouse (star schema; migrations in data-engineering/warehouse) ---
+  postgres-warehouse:
+    image: postgres:16-alpine
+    container_name: insightflow-warehouse
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${WAREHOUSE_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${WAREHOUSE_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${WAREHOUSE_POSTGRES_DB}
+    ports:
+      - "${WAREHOUSE_HOST_PORT:-5435}:5432"
+    volumes:
+      - warehouse_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # One-off job: brings the warehouse schema up to date, then exits.
+  warehouse-migrate:
+    build:
+      context: ./data-engineering
+    container_name: insightflow-warehouse-migrate
+    working_dir: /app/warehouse
+    command: [ "alembic", "upgrade", "head" ]
+    environment:
+      WAREHOUSE_DATABASE_URL: postgresql+psycopg2://${WAREHOUSE_POSTGRES_USER}:${WAREHOUSE_POSTGRES_PASSWORD}@postgres-warehouse:5432/${WAREHOUSE_POSTGRES_DB}
+    depends_on:
+      postgres-warehouse:
+        condition: service_healthy
+    restart: "no"
+
+  # ETL worker: waits for run ids on Redis (insightflow:etl:runs) and runs
+  # validate_run -> run_pipeline -> reconcile_run, setting staging.pipeline_runs.status.
+  etl-worker:
+    build:
+      context: ./data-engineering
+    container_name: insightflow-etl-worker
+    restart: unless-stopped
+    environment:
+      STAGING_DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      WAREHOUSE_DATABASE_URL: postgresql+psycopg2://${WAREHOUSE_POSTGRES_USER}:${WAREHOUSE_POSTGRES_PASSWORD}@postgres-warehouse:5432/${WAREHOUSE_POSTGRES_DB}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      warehouse-migrate:
+        condition: service_completed_successfully
 
   frontend:
     build:
@@ -85,6 +142,7 @@ services:
 
 volumes:
   postgres_data:
+  warehouse_data:
   data_postgres_data:
   redis_data:
   source_data:

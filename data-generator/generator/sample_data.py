@@ -282,7 +282,8 @@ def build_feedback(rng, loaded_sales, issues):
         issues.add(src, out[i]["feedback_id"], "invalid_date", "reject", "not-a-date")
         rejected.add(i)
     for i in take(rng, pool, 2):
-        out[i]["channel"] = out[i]["channel"].replace("_", "-")
+        channel = out[i]["channel"]                           # in_store -> in-store, online -> Online
+        out[i]["channel"] = channel.replace("_", "-") if "_" in channel else channel.capitalize()
         issues.add(src, out[i]["feedback_id"], "code_format", "fix", out[i]["channel"])
     dup_rows = []
     for i in take(rng, pool, 3):
