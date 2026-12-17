@@ -105,6 +105,9 @@ function RunPanel({ onSessionExpired, onRunFinished, onNotify }: RunPanelProps) 
   // The id of the run whose end was already shown (finished or closed), so each run
   // gets one end message, even when a status check and Close run cross each other.
   const endedRunId = useRef('')
+  // True from the Close run click until the close is answered. Status checks stay quiet
+  // meanwhile, so the close itself says how the run ended.
+  const closingNow = useRef(false)
 
   const isActive = run !== null && ACTIVE_STATUSES.includes(run.status)
 
@@ -146,8 +149,10 @@ function RunPanel({ onSessionExpired, onRunFinished, onNotify }: RunPanelProps) 
     const timer = setTimeout(() => {
       getRun(run.run_id)
         .then((updated) => {
-          // Its end was already shown (for example it was just closed): ignore this late answer.
-          if (endedRunId.current === updated.run_id) {
+          // Its end was already shown, or a close is under way: ignore this answer,
+          // but keep checking (in case the close is cancelled).
+          if (endedRunId.current === updated.run_id || closingNow.current) {
+            setPolls(polls + 1)
             return
           }
           setRun(updated)
@@ -232,8 +237,10 @@ function RunPanel({ onSessionExpired, onRunFinished, onNotify }: RunPanelProps) 
     if (run === null) {
       return
     }
+    closingNow.current = true
     const sure = window.confirm('Close this run? It will be marked as failed so you can start a new one.')
     if (!sure) {
+      closingNow.current = false
       return
     }
     setClosing(true)
@@ -246,12 +253,21 @@ function RunPanel({ onSessionExpired, onRunFinished, onNotify }: RunPanelProps) 
       if (err instanceof SessionExpiredError) {
         onSessionExpired()
       } else if (err instanceof RunAlreadyFinishedError) {
-        // It finished while the "Close this run?" box was open. Say nothing here:
-        // the status check shows how it really ended (one message, not two).
+        // It finished while the "Close this run?" box was open. Close was clicked, so the
+        // message is red, but it says what really happened. Then show the finished run.
+        endedRunId.current = run.run_id
+        onRunFinished()
+        onNotify('Too late to close: the run had already finished, so its data was imported.', 'error')
+        getRun(run.run_id)
+          .then(setRun)
+          .catch(() => {
+            // Not shown: the next page visit loads the run again.
+          })
       } else {
         onNotify(err instanceof Error ? err.message : 'Could not close the run.', 'error')
       }
     } finally {
+      closingNow.current = false
       setClosing(false)
     }
   }
