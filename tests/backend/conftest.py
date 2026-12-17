@@ -89,63 +89,81 @@ def data_file():
     return _get
 
 
-# ---------- ingestion helpers ----------
+# ---------- ingestion helpers (Aline's flow: upload -> run -> status) ----------
+# POST /api/ingestion/uploads/{pos_sales|feedback}  -> 201, file saved as pending
+# POST /api/ingestion/runs                          -> 202, run "running" -> "ingested" (or "failed")
+# GET  /api/ingestion/runs/{run_id}                 -> status and raw row counts per source
+# POST /api/ingestion/runs/{run_id}/fail            -> admin closes an active run
+# A run stays ACTIVE until it is closed or finished, and only one run can be active,
+# so the tests close every run they start.
+
+ACTIVE = {"running", "ingested", "validated", "loaded"}
+
 
 @pytest.fixture(scope="session")
 def ingestion_api(client, admin_headers):
     """Skip ingestion tests until Aline's ingestion endpoints exist."""
-    r = client.get("/api/ingestion/sources", headers=admin_headers)
+    r = client.get("/api/ingestion/runs", headers=admin_headers)
     if r.status_code in (404, 405):
-        pytest.skip("Ingestion API not built yet (GET /api/ingestion/sources returns 404)")
+        pytest.skip("Ingestion API not built yet (GET /api/ingestion/runs returns 404)")
 
 
-@pytest.fixture
-def csv_source(client, admin_headers, ingestion_api):
-    """Register a fresh CSV source for one test and return its id.
-
-    A fresh source per test avoids 409 (a run already pending for this source).
-    """
-    name = f"qa-csv-{time.time_ns()}"
-    # TODO(pending Aline): exact config fields for a csv source
-    r = client.post("/api/ingestion/sources", headers=admin_headers,
-                    json={"name": name, "type": "csv", "config": {}})
-    assert r.status_code == 201, f"Could not register CSV source: {r.status_code} {r.text}"
-    return r.json()["id"]
+def upload(client, headers, kind, path=None, content=None, filename=None):
+    """Upload a CSV file (from tests/data or raw bytes). Returns the raw response."""
+    if path is not None:
+        content, filename = Path(path).read_bytes(), filename or Path(path).name
+    return client.post(f"/api/ingestion/uploads/{kind}", headers=headers,
+                       files={"file": (filename, content, "text/csv")})
 
 
-def upload_csv(client, headers, source_id, path, filename=None):
-    """Trigger a CSV run by uploading a file. Returns the raw response."""
-    with open(path, "rb") as f:
-        return client.post(f"/api/ingestion/sources/{source_id}/runs", headers=headers,
-                           files={"file": (filename or Path(path).name, f, "text/csv")})
+def trigger_run(client, headers):
+    return client.post("/api/ingestion/runs", headers=headers)
 
 
 def wait_for_run(client, headers, run_id, timeout=60):
-    """Poll a run until it is success or failed. Returns the final run JSON."""
+    """Poll a run until it leaves "running". Returns the run JSON."""
     deadline = time.time() + timeout
     while time.time() < deadline:
         r = client.get(f"/api/ingestion/runs/{run_id}", headers=headers)
         assert r.status_code == 200, f"Run status failed: {r.status_code} {r.text}"
         run = r.json()
-        assert run["status"] in {"pending", "running", "success", "failed"}, run
-        if run["status"] in FINISHED:
+        if run["status"] != "running":
             return run
         time.sleep(0.5)
-    pytest.fail(f"Run {run_id} did not finish within {timeout}s")
+    pytest.fail(f"Run {run_id} was still running after {timeout}s")
+
+
+def close_active_runs(client, headers):
+    """Close every active run, so a new one can start."""
+    for run in client.get("/api/ingestion/runs?limit=100", headers=headers).json():
+        if run["status"] in ACTIVE:
+            if run["status"] == "running":
+                wait_for_run(client, headers, run["run_id"])
+            client.post(f"/api/ingestion/runs/{run['run_id']}/fail", headers=headers)
 
 
 @pytest.fixture
-def ingest_csv(client, admin_headers, csv_source):
-    """Upload a CSV to a fresh source and wait for the run to finish.
+def clean_slate(client, admin_headers, ingestion_api):
+    """No active run and no pending uploads before the test; no active run after it.
 
-    Returns (trigger_response, final_run_or_None).
+    Pending uploads from earlier tests are used up by one throwaway run, so a test's
+    run counts only its own files.
     """
-    def _ingest(path, filename=None):
-        r = upload_csv(client, admin_headers, csv_source, path, filename)
-        if r.status_code != 202:
-            return r, None
-        body = r.json()
-        assert body["status"] == "pending" and "run_id" in body, body
-        return r, wait_for_run(client, admin_headers, body["run_id"])
-    return _ingest
+    close_active_runs(client, admin_headers)
+    r = trigger_run(client, admin_headers)
+    assert r.status_code == 202, r.text
+    wait_for_run(client, admin_headers, r.json()["run_id"])
+    close_active_runs(client, admin_headers)
+    yield
+    close_active_runs(client, admin_headers)
 
+
+@pytest.fixture
+def run_once(client, admin_headers):
+    """Trigger one run, wait until it leaves "running", return it."""
+    def _run():
+        r = trigger_run(client, admin_headers)
+        assert r.status_code == 202, r.text
+        assert r.json()["status"] == "running", r.json()
+        return wait_for_run(client, admin_headers, r.json()["run_id"])
+    return _run
