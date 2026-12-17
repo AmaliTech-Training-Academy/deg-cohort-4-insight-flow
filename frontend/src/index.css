@@ -958,6 +958,49 @@ a {
   transform: translateX(16px);
 }
 
+/* "Change address" under a source's "How it gets in". */
+.source-address-link {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+/* The address form under the Sources table. */
+.address-form {
+  max-width: 640px;
+  margin-top: 24px;
+  padding: 20px;
+  background: #f7f9fc;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.address-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.address-field {
+  margin-top: 16px;
+}
+
+/* Host and Database wide, Port and User narrow, two per line. */
+.address-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px 16px;
+  margin-top: 16px;
+}
+
+.address-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
 /* "Changed by … on …", small and grey under a source's status. */
 .source-changed {
   display: block;
