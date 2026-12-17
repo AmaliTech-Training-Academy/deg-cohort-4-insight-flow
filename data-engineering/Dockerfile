@@ -16,6 +16,7 @@ RUN pip install -r requirements.txt
 
 # The code: the ETL package, and the warehouse migrations (alembic upgrade head runs from here).
 COPY etl ./etl
+COPY quality ./quality
 COPY warehouse ./warehouse
 
 # Run as a normal user, not root.
