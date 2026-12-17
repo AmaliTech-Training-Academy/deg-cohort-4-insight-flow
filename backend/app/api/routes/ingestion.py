@@ -1,7 +1,7 @@
 """Admin-only ingestion: upload CSV files, trigger a pipeline run, follow its status."""
 
 import uuid
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import (
     APIRouter,
@@ -20,7 +20,13 @@ from app.connectors.csv_connector import FileTooLargeError, InvalidCsvError
 from app.db.session import get_db
 from app.models import PipelineRun, UploadedFile
 from app.models.uploaded_file import UPLOAD_KINDS
-from app.schemas.ingestion import RunResponse, RunStarted, SourceResponse, UploadResponse
+from app.schemas.ingestion import (
+    RejectedPage,
+    RunResponse,
+    RunStarted,
+    SourceResponse,
+    UploadResponse,
+)
 from app.services.ingestion import (
     RunActiveError,
     RunNotActiveError,
@@ -32,6 +38,7 @@ from app.services.ingestion import (
     save_upload,
     start_run,
 )
+from app.services.rejected_rows import list_rejected
 
 # Every route here requires a logged-in ADMIN (401 without a token, 403 for a USER).
 router = APIRouter(
@@ -97,6 +104,24 @@ def get_run(run_id: uuid.UUID, db: DbSession) -> PipelineRun:
     if run is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Run not found")
     return run
+
+
+@router.get("/runs/{run_id}/rejected", response_model=RejectedPage)
+def rejected_rows(
+    run_id: uuid.UUID,
+    db: DbSession,
+    source: Literal["pos_csv", "orders_api", "inventory_db", "feedback_csv"] | None = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> dict:
+    """The rows validation rejected in a run: which rule, why, and the row as received.
+
+    Optionally for one source. counts gives the run's rejected rows per source.
+    """
+    try:
+        return list_rejected(db, run_id, source, limit, offset)
+    except RunNotFoundError:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Run not found") from None
 
 
 @router.post("/runs/{run_id}/fail", response_model=RunResponse)
