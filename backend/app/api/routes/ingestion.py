@@ -19,12 +19,14 @@ from app.api.deps import AdminUser, require_admin
 from app.connectors.csv_connector import FileTooLargeError, InvalidCsvError
 from app.db.session import get_db
 from app.models import PipelineRun, UploadedFile
+from app.models.data_source import SOURCE_NAMES
 from app.models.uploaded_file import UPLOAD_KINDS
 from app.schemas.ingestion import (
     RejectedPage,
     RunResponse,
     RunStarted,
     SourceResponse,
+    SourceUpdate,
     UploadResponse,
 )
 from app.services.ingestion import (
@@ -38,6 +40,7 @@ from app.services.ingestion import (
     save_upload,
     start_run,
 )
+from app.services.data_sources import set_enabled
 from app.services.rejected_rows import list_rejected
 
 # Every route here requires a logged-in ADMIN (401 without a token, 403 for a USER).
@@ -145,3 +148,15 @@ def fail_run(run_id: uuid.UUID, db: DbSession, admin: AdminUser) -> PipelineRun:
 def sources(db: DbSession) -> list[dict]:
     """The four data sources from the staging contract (US-04), with what the next run reads."""
     return list_sources(db)
+
+
+@router.patch("/sources/{name}", response_model=SourceResponse)
+def update_source(name: str, change: SourceUpdate, db: DbSession, admin: AdminUser) -> dict:
+    """Turn a source on or off (US-04). The next run skips a source that is off.
+
+    404 for an unknown source name. The change is saved with the admin and the time.
+    """
+    if name not in SOURCE_NAMES:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Source not found")
+    set_enabled(db, name, change.enabled, admin)
+    return next(source for source in list_sources(db) if source["name"] == name)

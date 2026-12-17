@@ -8,6 +8,7 @@ from app.models.clean_staging import (
     CleanPosSale,
     RejectedRecord,
 )
+from app.models.data_source import DataSource
 from app.models.pipeline_run import PipelineRun
 from app.models.raw_staging import RawFeedback, RawInventory, RawOnlineOrder, RawPosSale
 from app.models.refresh_token import RefreshToken
@@ -20,6 +21,7 @@ __all__ = [
     "CleanInventory",
     "CleanOnlineOrder",
     "CleanPosSale",
+    "DataSource",
     "PipelineRun",
     "RawFeedback",
     "RawInventory",
