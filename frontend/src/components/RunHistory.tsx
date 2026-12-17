@@ -14,6 +14,17 @@ function resultText(run: PipelineRun): string {
   return 'In progress'
 }
 
+// Which colour the Result gets: green when done, red when failed, grey while running.
+function resultClass(run: PipelineRun): string {
+  if (run.status === 'reconciled') {
+    return 'status status-done'
+  }
+  if (run.status === 'failed') {
+    return 'status status-failed'
+  }
+  return 'status status-running'
+}
+
 // Only the time when the run finished on the day it started, e.g. "10:47".
 function finishedText(run: PipelineRun): string {
   if (!run.finished_at) {
@@ -94,7 +105,13 @@ function RunHistory({ onSessionExpired, version }: RunHistoryProps) {
             {runs.map((run) => (
               <tr key={run.run_id} className={run.status === 'failed' ? 'row-failed' : undefined}>
                 <th scope="row">{formatDayTime(run.started_at)}</th>
-                <td className="result">{resultText(run)}</td>
+                <td className="result">
+                  {/* A dot plus words, so the result never depends on colour alone. */}
+                  <span className={resultClass(run)}>
+                    <span className="status-dot" aria-hidden="true" />
+                    {resultText(run)}
+                  </span>
+                </td>
                 <td className="number">{run.pos_sales_rows || 0}</td>
                 <td className="number">{run.online_orders_rows || 0}</td>
                 <td className="number">{run.feedback_rows || 0}</td>

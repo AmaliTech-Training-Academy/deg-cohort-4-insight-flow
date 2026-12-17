@@ -778,6 +778,42 @@ a {
   background: var(--error);
 }
 
+/* Run history results: same dots as the sources. */
+/* A long failure message wraps: keep the dot next to its first line. */
+.result .status {
+  align-items: flex-start;
+}
+
+.result .status-dot {
+  margin-top: 7px;
+}
+
+.status-done {
+  font-weight: 500;
+  color: var(--success);
+}
+
+.status-done .status-dot {
+  background: var(--success-bright);
+}
+
+.status-failed {
+  font-weight: 500;
+  color: var(--error);
+}
+
+.status-failed .status-dot {
+  background: var(--error);
+}
+
+.status-running {
+  color: var(--muted);
+}
+
+.status-running .status-dot {
+  border: 1.5px solid #9aa4b2;
+}
+
 .status-off {
   color: var(--muted);
 }
