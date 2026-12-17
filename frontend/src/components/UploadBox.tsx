@@ -10,6 +10,9 @@ type UploadBoxProps = {
   onSessionExpired: () => void
   // Shows a pop-up message (green for success, red for a problem).
   onNotify: (text: string, kind: ToastKind) => void
+  // Whether each upload source is switched on in the Sources table (US-04).
+  posOn: boolean
+  feedbackOn: boolean
 }
 
 // Where the File type choice is kept, so it survives a page refresh.
@@ -24,7 +27,7 @@ function savedKind(): UploadKind {
 }
 
 // One upload form: pick the kind of file, choose the CSV, upload (US-01 / US-03).
-function UploadBox({ onSessionExpired, onNotify }: UploadBoxProps) {
+function UploadBox({ onSessionExpired, onNotify, posOn, feedbackOn }: UploadBoxProps) {
   const [kind, setKind] = useState<UploadKind>(savedKind())
   const [file, setFile] = useState<File | null>(null)
   const [uploading, setUploading] = useState(false)
@@ -33,6 +36,17 @@ function UploadBox({ onSessionExpired, onNotify }: UploadBoxProps) {
   // Changing this number gives the file input a new key, so React replaces it with an
   // empty one. Without it, choosing the same file again after Remove would do nothing.
   const [inputKey, setInputKey] = useState(0)
+
+  // The type really used: if the chosen one is switched off, use the other one (if that is on).
+  let shownKind: UploadKind = kind
+  if (kind === 'pos_sales' && !posOn && feedbackOn) {
+    shownKind = 'feedback'
+  }
+  if (kind === 'feedback' && !feedbackOn && posOn) {
+    shownKind = 'pos_sales'
+  }
+  // Both switched off: nothing can be uploaded.
+  const allOff = !posOn && !feedbackOn
 
   // Used by both the "Choose CSV file" button and drag and drop.
   function chooseFile(files: FileList | null) {
@@ -59,7 +73,7 @@ function UploadBox({ onSessionExpired, onNotify }: UploadBoxProps) {
     }
     setUploading(true)
     try {
-      const result = await uploadCsv(kind, file)
+      const result = await uploadCsv(shownKind, file)
       onNotify(
         result.original_filename + ': ' + result.row_count + ' rows accepted. They will be imported in the next run.',
         'success',
@@ -94,16 +108,25 @@ function UploadBox({ onSessionExpired, onNotify }: UploadBoxProps) {
           <select
             id="upload-kind"
             className="input input-select"
-            value={kind}
+            value={shownKind}
+            disabled={allOff}
             onChange={(event) => {
               setKind(event.target.value as UploadKind)
               // Remember the choice so a page refresh keeps it.
               remember(KIND_KEY, event.target.value)
             }}
           >
-            <option value="pos_sales">POS sales (store transactions)</option>
-            <option value="feedback">Customer feedback (survey answers)</option>
+            {/* A switched-off source is greyed out and can't be picked. */}
+            <option value="pos_sales" disabled={!posOn}>
+              POS sales (store transactions){posOn ? '' : ' — switched off'}
+            </option>
+            <option value="feedback" disabled={!feedbackOn}>
+              Customer feedback (survey answers){feedbackOn ? '' : ' — switched off'}
+            </option>
           </select>
+          {allOff && (
+            <p className="notice upload-off">Both upload sources are switched off. Turn one on in Sources above.</p>
+          )}
         </div>
 
         <div
@@ -117,11 +140,13 @@ function UploadBox({ onSessionExpired, onNotify }: UploadBoxProps) {
           onDrop={(event) => {
             event.preventDefault()
             setDragging(false)
-            chooseFile(event.dataTransfer.files)
+            if (!allOff) {
+              chooseFile(event.dataTransfer.files)
+            }
           }}
         >
           {/* The real file input is hidden; the label around it is the button people see. */}
-          <label className="btn pill-secondary file-button">
+          <label className={allOff ? 'btn pill-secondary file-button is-disabled' : 'btn pill-secondary file-button'}>
             <UploadIcon />
             Choose CSV file
             <input
@@ -129,6 +154,7 @@ function UploadBox({ onSessionExpired, onNotify }: UploadBoxProps) {
               type="file"
               accept=".csv"
               className="visually-hidden"
+              disabled={allOff}
               onChange={(event) => chooseFile(event.target.files)}
             />
           </label>
@@ -151,7 +177,7 @@ function UploadBox({ onSessionExpired, onNotify }: UploadBoxProps) {
         </div>
 
         <div>
-          <button type="submit" className="btn pill-primary" disabled={file === null || uploading}>
+          <button type="submit" className="btn pill-primary" disabled={file === null || uploading || allOff}>
             {uploading ? 'Uploading…' : 'Upload'}
           </button>
         </div>

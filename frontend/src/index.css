@@ -1024,6 +1024,16 @@ a {
   overflow-wrap: anywhere;
 }
 
+/* "Choose CSV file" when both upload sources are switched off. */
+.file-button.is-disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.upload-off {
+  margin-top: 8px;
+}
+
 /* Small text button next to the chosen file name. */
 .remove-file {
   padding: 0;

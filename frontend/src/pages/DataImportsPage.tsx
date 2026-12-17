@@ -209,7 +209,13 @@ function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
         </section>
 
         <div className="imports-pair">
-          <UploadBox onSessionExpired={onSessionExpired} onNotify={notify} />
+          <UploadBox
+            onSessionExpired={onSessionExpired}
+            onNotify={notify}
+            // Until the backend answers, treat both as on.
+            posOn={fromServer['pos_csv'] === undefined || fromServer['pos_csv'].enabled}
+            feedbackOn={fromServer['feedback_csv'] === undefined || fromServer['feedback_csv'].enabled}
+          />
           <RunPanel onSessionExpired={onSessionExpired} onRunFinished={refreshHistory} onNotify={notify} />
         </div>
 
