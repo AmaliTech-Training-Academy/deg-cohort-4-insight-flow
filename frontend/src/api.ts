@@ -261,6 +261,24 @@ export async function listRuns(): Promise<PipelineRun[]> {
   return await response.json()
 }
 
+// One data source, and whether the server has a setting for it.
+export type Source = {
+  name: string
+  type: string
+  description: string
+  configured: boolean
+  pending_uploads: number | null
+}
+
+// The four data sources the next run reads.
+export async function listSources(): Promise<Source[]> {
+  const response = await authorizedFetch('/api/ingestion/sources', 'GET')
+  if (!response.ok) {
+    throw new Error('Could not load the sources.')
+  }
+  return await response.json()
+}
+
 // --- Metrics (for the Overview) ---
 
 // The five metrics the backend can calculate.

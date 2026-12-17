@@ -1,14 +1,18 @@
+import { useEffect, useState } from 'react'
 import UploadBox from '../components/UploadBox'
 import RunPanel from '../components/RunPanel'
 import RunHistory from '../components/RunHistory'
+import { listSources, SessionExpiredError } from '../api'
 
 // US-04: the sources are fixed by the backend, so this list is read-only.
+// "key" is the backend's name for the source.
+// "status" is only used until the backend answers (or if it can't).
 // "ready" = working, "setup" = needs work on the server, "off" = not connected.
 const SOURCES = [
-  { name: 'POS sales', how: 'CSV upload, below', status: 'ready' },
-  { name: 'Customer feedback', how: 'CSV upload, below', status: 'ready' },
-  { name: 'Online orders', how: 'Orders feed, read automatically during each run', status: 'setup' },
-  { name: 'Inventory', how: '—', status: 'off' },
+  { key: 'pos_csv', name: 'POS sales', how: 'CSV upload, below', status: 'ready' },
+  { key: 'feedback_csv', name: 'Customer feedback', how: 'CSV upload, below', status: 'ready' },
+  { key: 'orders_api', name: 'Online orders', how: 'Orders feed, read automatically during each run', status: 'setup' },
+  { key: 'inventory_db', name: 'Inventory', how: 'Stock database, read automatically during each run', status: 'off' },
 ]
 
 const STATUS_TEXT: Record<string, string> = {
@@ -23,6 +27,44 @@ type DataImportsPageProps = {
 
 // Admin page: where data comes from, upload CSV files, run the pipeline.
 function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
+  // Which sources the server has set up, e.g. { inventory_db: true }. Empty until it answers.
+  const [configured, setConfigured] = useState<Record<string, boolean>>({})
+
+  useEffect(() => {
+    let ignore = false
+    listSources()
+      .then((sources) => {
+        if (ignore) {
+          return
+        }
+        const answer: Record<string, boolean> = {}
+        for (const source of sources) {
+          answer[source.name] = source.configured
+        }
+        setConfigured(answer)
+      })
+      .catch((err) => {
+        if (!ignore && err instanceof SessionExpiredError) {
+          onSessionExpired()
+        }
+        // Any other error: keep the typed-in statuses.
+      })
+    return () => {
+      ignore = true
+    }
+  }, [onSessionExpired])
+
+  // The backend's answer wins; otherwise the typed-in status.
+  function statusOf(source: { key: string; status: string }): string {
+    if (configured[source.key] === true) {
+      return 'ready'
+    }
+    if (configured[source.key] === false) {
+      return 'setup'
+    }
+    return source.status
+  }
+
   return (
     <div className="page">
       <div className="container page-hero">
@@ -43,21 +85,24 @@ function DataImportsPage({ onSessionExpired }: DataImportsPageProps) {
                 </tr>
               </thead>
               <tbody>
-                {SOURCES.map((source) => (
-                  <tr key={source.name}>
-                    <th scope="row" className={source.status === 'off' ? 'muted' : undefined}>
-                      {source.name}
-                    </th>
-                    <td className={source.status === 'off' ? 'muted' : undefined}>{source.how}</td>
-                    <td>
-                      {/* A dot plus words, so the status never depends on colour alone. */}
-                      <span className={'status status-' + source.status}>
-                        <span className="status-dot" aria-hidden="true" />
-                        {STATUS_TEXT[source.status]}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
+                {SOURCES.map((source) => {
+                  const status = statusOf(source)
+                  return (
+                    <tr key={source.key}>
+                      <th scope="row" className={status === 'off' ? 'muted' : undefined}>
+                        {source.name}
+                      </th>
+                      <td className={status === 'off' ? 'muted' : undefined}>{source.how}</td>
+                      <td>
+                        {/* A dot plus words, so the status never depends on colour alone. */}
+                        <span className={'status status-' + status}>
+                          <span className="status-dot" aria-hidden="true" />
+                          {STATUS_TEXT[status]}
+                        </span>
+                      </td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>
