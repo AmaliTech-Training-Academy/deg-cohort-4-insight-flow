@@ -8,6 +8,15 @@ import type { Page } from './components/Header'
 import { getToken, logout, getCurrentUser, SessionExpiredError } from './api'
 import type { CurrentUser } from './api'
 
+// Reads the page from the end of the address: "#imports" means Data imports,
+// anything else means the Overview.
+function pageFromAddress(): Page {
+  if (window.location.hash === '#imports') {
+    return 'imports'
+  }
+  return 'overview'
+}
+
 function App() {
   // Logged in if a token is already saved (so a page refresh keeps you in).
   const [loggedIn, setLoggedIn] = useState(getToken() !== null)
@@ -31,22 +40,39 @@ function App() {
       })
   }, [loggedIn])
 
-  // Which page is open in the main area.
-  const [page, setPage] = useState<Page>('overview')
+  // Which page is open in the main area. It starts from the address bar,
+  // so a refresh on http://localhost:3000/#imports stays on Data imports.
+  const [page, setPage] = useState<Page>(pageFromAddress())
+
+  // The browser's Back and Forward buttons change the address: follow them.
+  useEffect(() => {
+    function handleAddressChange() {
+      setPage(pageFromAddress())
+    }
+    window.addEventListener('hashchange', handleAddressChange)
+    // When App goes away, stop listening.
+    return () => window.removeEventListener('hashchange', handleAddressChange)
+  }, [])
+
+  // Open a page and write it in the address bar (#overview or #imports).
+  function goToPage(next: Page) {
+    setPage(next)
+    window.location.hash = next
+  }
 
   const isAdmin = user !== null && user.role === 'admin'
 
   async function handleLogout() {
     await logout()
     setUser(null)
-    setPage('overview')
+    goToPage('overview')
     setLoggedIn(false)
   }
 
   // Called by pages when the backend says the token has expired.
   function handleSessionExpired() {
     setUser(null)
-    setPage('overview')
+    goToPage('overview')
     setLoggedIn(false)
   }
 
@@ -66,7 +92,7 @@ function App() {
         user={user}
         currentPage={showImports ? 'imports' : 'overview'}
         isAdmin={isAdmin}
-        onNavigate={setPage}
+        onNavigate={goToPage}
         onLogout={handleLogout}
       />
       <main>
