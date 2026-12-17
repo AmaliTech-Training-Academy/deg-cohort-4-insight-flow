@@ -181,7 +181,7 @@ function RunPanel({ onSessionExpired, onRunFinished, onNotify }: RunPanelProps) 
       startTimer.current = null
     }
     setWaiting(false)
-    onNotify('Run closed. Nothing was imported.', 'success')
+    onNotify('Run closed. Nothing was imported.', 'error')
   }
 
   // Leaving the page during the wait cancels the start: nothing runs by surprise.
@@ -231,7 +231,7 @@ function RunPanel({ onSessionExpired, onRunFinished, onNotify }: RunPanelProps) 
     try {
       setRun(await closeRun(run.run_id))
       onRunFinished()
-      onNotify('Run closed. You can start a new one.', 'success')
+      onNotify('Run closed. You can start a new one.', 'error')
     } catch (err) {
       if (err instanceof SessionExpiredError) {
         onSessionExpired()
