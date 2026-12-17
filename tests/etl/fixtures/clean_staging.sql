@@ -6,6 +6,8 @@
 -- (S000099 had product_code ' p003 ', fixed to 'P003').
 --   run 1111...: 4 POS sales, 3 online orders, 3 inventory snapshots, 3 feedback
 --   run 2222...: 1 POS sale (proves the ETL reads one run only)
+-- staging.pipeline_runs mirrors Aline's table (backend migration), so the ETL worker can
+-- set run statuses: run 1111 is 'ingested' (waiting for the worker), run 2222 is finished.
 --
 -- Run (PowerShell, repo root):
 --   Get-Content tests\etl\fixtures\clean_staging.sql | docker exec -i insightflow-wh-local psql -U insightflow_wh -d insightflow_staging
@@ -13,6 +15,26 @@
 
 DROP SCHEMA IF EXISTS staging CASCADE;
 CREATE SCHEMA staging;
+
+-- ---------- run status (owned by the backend; the worker updates it from 'validated') ----------
+-- Same columns as Aline's PipelineRun model. Not copied: the foreign key to users and the
+-- foreign keys from the clean tables (the tests insert extra runs without a users table).
+CREATE TABLE staging.pipeline_runs (
+    run_id             UUID        PRIMARY KEY,
+    status             VARCHAR(20) NOT NULL DEFAULT 'running'
+        CHECK (status IN ('running', 'ingested', 'validated', 'loaded', 'reconciled', 'failed')),
+    triggered_by       INTEGER,
+    started_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+    finished_at        TIMESTAMPTZ,
+    pos_sales_rows     INTEGER,
+    online_orders_rows INTEGER,
+    feedback_rows      INTEGER,
+    inventory_rows     INTEGER,
+    error_message      TEXT
+);
+-- At most one active run at a time (same rule as the backend).
+CREATE UNIQUE INDEX uq_pipeline_runs_one_active ON staging.pipeline_runs ((1))
+    WHERE status IN ('running', 'ingested', 'validated', 'loaded');
 
 -- ---------- clean tables: 4 metadata columns + typed business columns ----------
 CREATE TABLE staging.clean_pos_sales (
@@ -75,6 +97,10 @@ CREATE TABLE staging.clean_feedback (
 );
 
 -- ---------- test rows ----------
+INSERT INTO staging.pipeline_runs (run_id, status, finished_at) VALUES
+    ('11111111-1111-1111-1111-111111111111', 'ingested', NULL),
+    ('22222222-2222-2222-2222-222222222222', 'reconciled', now());
+
 INSERT INTO staging.clean_pos_sales
     (run_id, source_record_id, sale_id, sale_date, product_code, region_code, customer_id, quantity, unit_price)
 VALUES
