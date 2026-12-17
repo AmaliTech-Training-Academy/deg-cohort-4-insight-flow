@@ -1,8 +1,8 @@
 import Logo from './Logo'
 import type { CurrentUser } from '../api'
 
-// The pages the top bar can open.
-export type Page = 'overview' | 'imports'
+// The pages of the app. 'sales' (the sales behind the figures) opens from the Overview.
+export type Page = 'overview' | 'imports' | 'sales'
 
 type HeaderProps = {
   user: CurrentUser | null

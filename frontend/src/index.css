@@ -702,6 +702,36 @@ a {
   border-top: 1px solid var(--line);
 }
 
+/* Sales behind the figures (US-14) */
+.page-sales {
+  padding-bottom: 64px;
+}
+
+/* "These 87 sales add up to $10,447.60." Same serif as the Overview summary. */
+.trace-total {
+  margin-bottom: 20px;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.trace-table {
+  min-width: 860px;
+}
+
+/* A gap between the Amount numbers and the Came from text. */
+.trace-table th:last-child,
+.trace-table td:last-child {
+  padding-left: 24px;
+}
+
+/* The run that loaded a sale, small and grey under its source. */
+.trace-run {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
 /* Tables: rows separated by thin lines, no boxes. */
 .table-scroll {
   overflow-x: auto;
