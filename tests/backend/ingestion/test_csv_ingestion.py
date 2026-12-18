@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.backend.conftest import VALIDATED_OR_LATER, upload
+from tests.backend.conftest import VALIDATED_OR_LATER, make_unique, upload
 
 pytestmark = [pytest.mark.ingestion, pytest.mark.usefixtures("ingestion_api")]
 
@@ -23,12 +23,13 @@ pytestmark = [pytest.mark.ingestion, pytest.mark.usefixtures("ingestion_api")]
 # ---------- upload: file checks (US-01, US-03) ----------
 
 def test_ing01_valid_pos_csv_is_saved_with_its_row_count(client, admin_headers, data_file):
-    r = upload(client, admin_headers, "pos_sales", data_file("pos_sales_valid.csv"))
+    content = make_unique(data_file("pos_sales_valid.csv").read_bytes())
+    r = upload(client, admin_headers, "pos_sales", content=content, filename="pos_sales_valid.csv")
     assert r.status_code == 201, r.text
     body = r.json()
     assert body["kind"] == "pos_sales" and body["row_count"] == 5
     assert body["upload_id"] and body["original_filename"] == "pos_sales_valid.csv"
-    assert body["size_bytes"] == data_file("pos_sales_valid.csv").stat().st_size
+    assert body["size_bytes"] == len(content)   # the size of the bytes actually sent
 
 
 def test_ing02_header_only_csv_is_rejected(client, admin_headers, data_file):
@@ -73,6 +74,36 @@ def test_ing07_file_over_10_mb_is_rejected(client, admin_headers):
 def test_ing12_path_like_filename_is_harmless(client, admin_headers, data_file):
     r = upload(client, admin_headers, "pos_sales", data_file("pos_sales_valid.csv"),
                filename="../../etc/passwd.csv")
+    assert r.status_code == 201, r.text
+
+
+# ---------- the same file uploaded twice (Aline, 17 Dec: 409, nothing saved) ----------
+
+def test_ing23_same_file_twice_is_refused(client, admin_headers, data_file, clean_slate):
+    content = make_unique(data_file("pos_sales_valid.csv").read_bytes())
+    first = upload(client, admin_headers, "pos_sales", content=content, filename="day1.csv")
+    assert first.status_code == 201, first.text
+    again = upload(client, admin_headers, "pos_sales", content=content, filename="day1.csv")
+    assert again.status_code == 409, again.text
+    assert "already uploaded" in again.json()["detail"]
+
+
+def test_ing23b_same_content_under_another_name_is_refused(client, admin_headers, data_file, clean_slate):
+    content = make_unique(data_file("pos_sales_valid.csv").read_bytes())
+    assert upload(client, admin_headers, "pos_sales", content=content, filename="a.csv").status_code == 201
+    r = upload(client, admin_headers, "pos_sales", content=content, filename="renamed.csv")
+    assert r.status_code == 409, r.text
+
+
+def test_ing23c_file_from_a_failed_run_can_be_uploaded_again(client, admin_headers, data_file,
+                                                             clean_slate, run_once):
+    content = make_unique(data_file("pos_sales_valid.csv").read_bytes())
+    assert upload(client, admin_headers, "pos_sales", content=content, filename="b.csv").status_code == 201
+    run = run_once()
+    closed = client.post(f"/api/ingestion/runs/{run['run_id']}/fail", headers=admin_headers)
+    if closed.status_code == 409:
+        pytest.skip("the run finished before it could be closed, so it did not fail")
+    r = upload(client, admin_headers, "pos_sales", content=content, filename="b.csv")
     assert r.status_code == 201, r.text
 
 
