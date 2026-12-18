@@ -1,0 +1,205 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="deploy-arch" name="Deploy architecture">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1650" pageHeight="920" math="0" shadow="0" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- White background behind everything, so PNG exports are readable on dark viewers -->
+        <mxCell id="bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=none;locked=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="1590" height="910" as="geometry" />
+        </mxCell>
+
+        <!-- ===================== GitHub ===================== -->
+        <mxCell id="gh" value="&lt;b&gt;GitHub Actions&lt;/b&gt;" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#24292f;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=10;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="150" y="60" width="420" height="640" as="geometry" />
+        </mxCell>
+        <mxCell id="secrets" value="&lt;b&gt;Environment &quot;dev&quot;&lt;/b&gt;: secrets + variables" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="170" y="95" width="380" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="runner" value="&lt;b&gt;Runner&lt;/b&gt; (ubuntu-latest)" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;dashed=1;verticalAlign=top;align=left;spacingLeft=8;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="170" y="150" width="380" height="530" as="geometry" />
+        </mxCell>
+        <mxCell id="ci" value="&lt;b&gt;CI&lt;/b&gt; (ci.yml)" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;align=left;spacingLeft=8;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="190" y="185" width="340" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="j1" value="backend" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="200" y="230" width="100" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="j2" value="data-engineering" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="310" y="230" width="100" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="j3" value="frontend" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="420" y="230" width="100" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="deploy" value="&lt;b&gt;Deploy&lt;/b&gt; (deploy.yml)" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="190" y="380" width="340" height="260" as="geometry" />
+        </mxCell>
+
+        <!-- Developer -->
+        <mxCell id="dev" value="Developer" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" vertex="1" parent="1">
+          <mxGeometry x="50" y="205" width="36" height="66" as="geometry" />
+        </mxCell>
+
+        <!-- ===================== AWS ===================== -->
+        <mxCell id="aws" value="&lt;b&gt;AWS account&lt;/b&gt;" style="rounded=1;arcSize=1;whiteSpace=wrap;html=1;fillColor=#fff8f0;strokeColor=#d79b00;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=10;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="680" y="40" width="900" height="760" as="geometry" />
+        </mxCell>
+
+        <!-- Regional services (outside the VPC) -->
+        <mxCell id="cw" value="&lt;b&gt;CloudWatch Logs&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="710" y="130" width="200" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="iam" value="&lt;b&gt;IAM user&lt;/b&gt; (deploy only)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="710" y="380" width="200" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" value="&lt;b&gt;S3&lt;/b&gt; deploy bucket" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="710" y="450" width="200" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ps" value="&lt;b&gt;SSM Parameter Store&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="710" y="520" width="200" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ssm" value="&lt;b&gt;SSM Run Command&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="710" y="590" width="200" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="cf" value="&lt;b&gt;CloudFront&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="710" y="700" width="200" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- VPC > subnet > security group > EC2 -->
+        <mxCell id="vpc" value="&lt;b&gt;VPC&lt;/b&gt;" style="rounded=1;arcSize=1;whiteSpace=wrap;html=1;fillColor=#f3f8ff;strokeColor=#3f51b5;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=10;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="960" y="90" width="590" height="680" as="geometry" />
+        </mxCell>
+        <mxCell id="igw" value="IGW" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3f51b5;strokeColor=#1a237e;fontColor=#ffffff;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="935" y="700" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="subnet" value="&lt;b&gt;Public subnet&lt;/b&gt;" style="rounded=1;arcSize=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#2e7d32;verticalAlign=top;align=left;spacingLeft=10;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="130" width="520" height="620" as="geometry" />
+        </mxCell>
+        <mxCell id="sg" value="&lt;b&gt;Security group&lt;/b&gt;: in 80 (all), 22 (admin IP); out: all" style="rounded=1;arcSize=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#c62828;dashed=1;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=10;fontSize=12;fontColor=#c62828;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="175" width="460" height="530" as="geometry" />
+        </mxCell>
+        <mxCell id="ec2" value="&lt;b&gt;EC2&lt;/b&gt; t3.medium + Elastic IP" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#e65100;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=10;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="215" width="400" height="470" as="geometry" />
+        </mxCell>
+        <mxCell id="agent" value="SSM agent" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff3e0;strokeColor=#e65100;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="255" width="150" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="compose" value="&lt;b&gt;Docker Compose&lt;/b&gt;" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1565c0;verticalAlign=top;align=left;spacingLeft=8;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="320" width="360" height="345" as="geometry" />
+        </mxCell>
+
+        <!-- Compose services: left column = frontend + databases, right column = backend, redis, worker -->
+        <mxCell id="fe" value="frontend (nginx :80)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1565c0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1090" y="360" width="130" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="dp" value="data-postgres (source)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=8;fillColor=#ffffff;strokeColor=#1565c0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1090" y="425" width="130" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="pg" value="postgres (app + staging)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=8;fillColor=#ffffff;strokeColor=#1565c0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1090" y="495" width="130" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="wh" value="postgres-warehouse" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=8;fillColor=#ffffff;strokeColor=#1565c0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1090" y="565" width="130" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="be" value="backend (FastAPI :8000)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1565c0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1300" y="360" width="130" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="redis" value="redis (queue)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=8;fillColor=#ffffff;strokeColor=#1565c0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1300" y="440" width="130" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="etl" value="etl-worker" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1565c0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1300" y="525" width="130" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="mig" value="backend-migrate,&lt;br&gt;warehouse-migrate (run once)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1565c0;dashed=1;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1300" y="595" width="130" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Users -->
+        <mxCell id="users" value="Users (browser)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" vertex="1" parent="1">
+          <mxGeometry x="792" y="830" width="36" height="66" as="geometry" />
+        </mxCell>
+
+        <!-- ===================== Edges ===================== -->
+        <!-- GitHub side -->
+        <mxCell id="e_push" value="push" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;strokeWidth=2;fontSize=11;entryX=0;entryY=0.5;" edge="1" parent="1" source="dev" target="ci">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ci" value="all pass (push to develop)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="ci" target="deploy">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_sec" value="secrets" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;dashed=1;fontSize=10;exitX=1;exitY=0.5;entryX=1;entryY=0.08;" edge="1" parent="1" source="secrets" target="deploy">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="560" y="113" /><mxPoint x="560" y="401" /></Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- GitHub -> AWS -->
+        <mxCell id="e_iam" value="access keys" style="html=1;endArrow=block;fontSize=10;exitX=1;exitY=0.096;entryX=0;entryY=0.5;" edge="1" parent="1" source="deploy" target="iam">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_s3" value="upload release" style="html=1;endArrow=block;fontSize=10;exitX=1;exitY=0.365;entryX=0;entryY=0.5;" edge="1" parent="1" source="deploy" target="s3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ps" value="put .env" style="html=1;endArrow=block;fontSize=10;exitX=1;exitY=0.635;entryX=0;entryY=0.5;" edge="1" parent="1" source="deploy" target="ps">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ssm" value="send-command / poll" style="html=1;endArrow=block;startArrow=block;fontSize=10;exitX=1;exitY=0.904;entryX=0;entryY=0.5;" edge="1" parent="1" source="deploy" target="ssm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- AWS services <-> EC2 -->
+        <mxCell id="e_run" value="run script" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;strokeWidth=2;fontSize=10;exitX=1;exitY=0.5;entryX=0;entryY=0.8;" edge="1" parent="1" source="ssm" target="agent">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1010" y="615" /><mxPoint x="1010" y="287" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_dl" value="download" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;dashed=1;fontSize=10;exitX=0;exitY=0.2;entryX=1;entryY=0.5;" edge="1" parent="1" source="agent" target="s3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="940" y="263" /><mxPoint x="940" y="475" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_env" value="read .env" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;dashed=1;fontSize=10;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="agent" target="ps">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="975" y="275" /><mxPoint x="975" y="545" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_up" value="compose up" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;fontSize=10;exitX=0.5;exitY=1;entryX=0.2;entryY=0;" edge="1" parent="1" source="agent" target="compose">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_logs" value="container logs (awslogs driver)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;dashed=1;fontSize=10;exitX=0.5;exitY=0;entryX=1;entryY=0.5;" edge="1" parent="1" source="ec2" target="cw">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1260" y="155" /></Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Inside Compose -->
+        <mxCell id="c_be_dp" value="inventory" style="html=1;endArrow=block;fontSize=10;exitX=0;exitY=0.2;entryX=1;entryY=0.5;" edge="1" parent="1" source="be" target="dp"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c_be_pg" style="html=1;endArrow=block;exitX=0;exitY=0.5;entryX=1;entryY=0.3;" edge="1" parent="1" source="be" target="pg"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c_be_wh" value="metrics" style="html=1;endArrow=block;fontSize=10;exitX=0;exitY=0.8;entryX=1;entryY=0.3;" edge="1" parent="1" source="be" target="wh"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c_be_rd" value="push run id" style="html=1;endArrow=block;fontSize=10;" edge="1" parent="1" source="be" target="redis"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c_etl_rd" value="take run id" style="html=1;endArrow=block;fontSize=10;" edge="1" parent="1" source="etl" target="redis"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c_etl_pg" value="staging" style="html=1;endArrow=block;fontSize=10;exitX=0;exitY=0.3;entryX=1;entryY=0.7;" edge="1" parent="1" source="etl" target="pg"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c_etl_wh" value="load" style="html=1;endArrow=block;fontSize=10;exitX=0;exitY=0.8;entryX=1;entryY=0.6;" edge="1" parent="1" source="etl" target="wh"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Users -> CloudFront -> IGW -> frontend / backend -->
+        <mxCell id="e_u" value="HTTPS" style="html=1;endArrow=block;strokeWidth=2;fontSize=10;" edge="1" parent="1" source="users" target="cf">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cf" style="html=1;endArrow=block;strokeWidth=2;" edge="1" parent="1" source="cf" target="igw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_igw" value="HTTP :80&lt;br&gt;(page + /api)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;strokeWidth=2;fontSize=10;exitX=1;exitY=0.4;entryX=0;entryY=0.5;" edge="1" parent="1" source="igw" target="fe">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1075" y="720" /><mxPoint x="1075" y="380" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c_fe_be" value="/api → backend:8000 (nginx proxy, to add)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;dashed=1;strokeWidth=2;strokeColor=#2e7d32;fontColor=#2e7d32;fontSize=10;exitX=0.5;exitY=0;entryX=0.5;entryY=0;" edge="1" parent="1" source="fe" target="be">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1155" y="345" /><mxPoint x="1365" y="345" /></Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
